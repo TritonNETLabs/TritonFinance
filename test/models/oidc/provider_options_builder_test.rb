@@ -23,7 +23,7 @@ module Oidc
 
     test "requests groups claim when role mapping is configured" do
       options = ProviderOptionsBuilder.call(base_config(settings: {
-        role_mapping: { super_admin: [ "sure-admins" ] }
+        role_mapping: { super_admin: [ "triton-finance-admins" ] }
       }))
 
       claims = JSON.parse(options.dig(:extra_authorize_params, :claims))
@@ -67,7 +67,7 @@ module Oidc
           issuer: "https://idp.example.com",
           client_id: "client-id",
           client_secret: "client-secret",
-          redirect_uri: "https://sure.example.com/auth/openid_connect/callback",
+          redirect_uri: "https://triton-finance.example.com/auth/openid_connect/callback",
           settings: {}
         }.deep_merge(overrides)
       end

@@ -14,8 +14,8 @@ class MobileDevice < ApplicationRecord
 
   before_validation :set_last_seen_at, on: :create
 
-  CALLBACK_URL = "sureapp://oauth/callback"
-  OAUTH_APPLICATION_NAME = "Sure Mobile"
+  CALLBACK_URL = "tritonfinanceapp://oauth/callback"
+  OAUTH_APPLICATION_NAME = "Triton Finance Mobile"
 
   scope :active, -> { where("last_seen_at > ?", 90.days.ago) }
 

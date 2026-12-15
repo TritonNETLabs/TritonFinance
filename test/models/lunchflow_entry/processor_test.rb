@@ -461,7 +461,7 @@ class LunchflowEntry::ProcessorTest < ActiveSupport::TestCase
     ).process
 
     assert_not_nil result
-    assert_equal BigDecimal("14.97"), result.amount, "Must be positive outflow in Sure convention"
+    assert_equal BigDecimal("14.97"), result.amount, "Must be positive outflow in Triton Finance convention"
     assert_equal "Card Authorization Hold", result.name
     assert_nil result.entryable.merchant
     assert_equal "474836xxxxxx6879 003015315475", result.notes

@@ -44,7 +44,7 @@ class Provider::KrakenTest < ActiveSupport::TestCase
   end
 
   test "private requests send signed post body and auth headers" do
-    response = mock_httparty_response(200, { "error" => [], "result" => { "name" => "Sure read-only" } })
+    response = mock_httparty_response(200, { "error" => [], "result" => { "name" => "Triton Finance read-only" } })
 
     Provider::Kraken.expects(:post)
       .with(
@@ -56,7 +56,7 @@ class Provider::KrakenTest < ActiveSupport::TestCase
       )
       .returns(response)
 
-    assert_equal({ "name" => "Sure read-only" }, @provider.get_api_key_info)
+    assert_equal({ "name" => "Triton Finance read-only" }, @provider.get_api_key_info)
   end
 
   test "get_ledgers sends request to Ledgers endpoint" do

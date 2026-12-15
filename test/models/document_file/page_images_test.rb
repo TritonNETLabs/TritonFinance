@@ -44,7 +44,7 @@ class DocumentFile::PageImagesTest < ActiveSupport::TestCase
   test "pdftoppm gets an empty environment: no keys or database URL" do
     Dir.mktmpdir do |dir|
       binary = fake_pdftoppm(dir, "env > #{dir}/env; exit 1")
-      ENV["SURE_SECRET_PROBE"] = "s3cret"
+      ENV["TRITON_FINANCE_SECRET_PROBE"] = "s3cret"
 
       error = assert_raises(DocumentFile::Error) { DocumentFile::PageImages.render(statement("bac_ocr"), binary:) }
 
@@ -53,7 +53,7 @@ class DocumentFile::PageImagesTest < ActiveSupport::TestCase
       assert_no_match(/s3cret|DATABASE_URL|API_KEY|SECRET_KEY_BASE/, environment)
       assert_operator environment.lines.size, :<=, 3, "only what sh sets itself"
     ensure
-      ENV.delete("SURE_SECRET_PROBE")
+      ENV.delete("TRITON_FINANCE_SECRET_PROBE")
     end
   end
 

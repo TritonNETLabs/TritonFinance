@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/utils/split_math.dart';
+import 'package:triton_finance_mobile/utils/split_math.dart';
 
 BigInt u(String value) => SplitMath.parseUnits(value)!;
 

@@ -10,7 +10,7 @@ class UserPolicyTest < ActiveSupport::TestCase
     @regular_user = users(:family_member)
     @regular_user.update!(role: :member)
 
-    @other_user = users(:sure_support_staff)
+    @other_user = users(:triton_finance_support_staff)
     @other_user.update!(role: :member)
   end
 

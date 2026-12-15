@@ -37,8 +37,8 @@ Unlinked statements (the vault inbox) are visible to every admin and member. A s
 ### Uploading
 
 ```sh
-curl -X POST https://sure.example.com/api/v1/account_statements \
-  -H "X-Api-Key: $SURE_API_KEY" \
+curl -X POST https://triton-finance.example.com/api/v1/account_statements \
+  -H "X-Api-Key: $TRITON_FINANCE_API_KEY" \
   -F "file=@2026-03-statement.pdf" \
   -F "account_id=8f0d5c6e-..."
 ```

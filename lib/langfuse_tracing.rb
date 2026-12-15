@@ -15,7 +15,7 @@ class LangfuseTracing
         }
       ), start_thread_on_boot: auto_flush
     ))
-    @tracer = @provider.tracer("sure.langfuse")
+    @tracer = @provider.tracer("triton-finance.langfuse")
   end
 
   def trace(name:, input:, session_id: nil, user_id: nil, environment: Rails.env, metadata: {}, attributes: {}, start_time: nil)

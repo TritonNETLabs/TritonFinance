@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sure_mobile/providers/categories_provider.dart';
+import 'package:triton_finance_mobile/providers/categories_provider.dart';
 
 /// Serves `GET /api/v1/categories` the way the API pages it: `per_page` outside
 /// 1..100 becomes 25, and categories are named `Category 001`, `Category 002`,

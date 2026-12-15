@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/models/offline_transaction.dart';
-import 'package:sure_mobile/providers/transactions_provider.dart';
-import 'package:sure_mobile/services/connectivity_service.dart';
-import 'package:sure_mobile/services/offline_storage_service.dart';
-import 'package:sure_mobile/services/sync_service.dart';
+import 'package:triton_finance_mobile/models/offline_transaction.dart';
+import 'package:triton_finance_mobile/providers/transactions_provider.dart';
+import 'package:triton_finance_mobile/services/connectivity_service.dart';
+import 'package:triton_finance_mobile/services/offline_storage_service.dart';
+import 'package:triton_finance_mobile/services/sync_service.dart';
 
 /// Local cache keyed by server id; only what the split refresh touches.
 class _FakeStorage implements OfflineStorageService {

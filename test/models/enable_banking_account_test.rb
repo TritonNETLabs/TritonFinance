@@ -165,7 +165,7 @@ class EnableBankingAccountTest < ActiveSupport::TestCase
     assert_nil @account.raw_transactions_payload
   end
 
-  test "ignore! refuses an account that is linked to a Sure account" do
+  test "ignore! refuses an account that is linked to a Triton Finance account" do
     @account.update!(current_balance: 10)
     AccountProvider.create!(account: accounts(:depository), provider: @account)
 

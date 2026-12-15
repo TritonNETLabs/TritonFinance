@@ -6,8 +6,7 @@ module Provider::ExchangeRateConcept
   # Prepended to every provider that includes this concept, so each one, and
   # any added later, only hands callers rates that can convert an amount (see
   # ExchangeRate.valid_rate?). Providers occasionally answer with a zero rate;
-  # stored, it turned every balance in that currency into zero
-  # (we-promise/sure#1187).
+  # stored, it turned every balance in that currency into zero.
   module RateValidation
     # An unusable rate is reported as a failed lookup, which callers already
     # handle, instead of a successful one they would store and convert with.

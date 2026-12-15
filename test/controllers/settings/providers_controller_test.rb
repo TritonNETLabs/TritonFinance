@@ -42,7 +42,7 @@ class Settings::ProvidersControllerTest < ActionDispatch::IntegrationTest
     assert_select "details#financekit-connection" do
       assert_select "a[href=?]", account_path(@source.account), text: "Test Wallet"
       assert_select "span", text: "Sync active"
-      assert_select "dt", text: "Last accepted by Sure"
+      assert_select "dt", text: "Last accepted by Triton Finance"
       assert_select "dt", text: "Last imported into your family"
       assert_select "time[datetime=?]", @item.last_accepted_at.iso8601
       assert_select "time[datetime=?]", @item.last_imported_at.iso8601
@@ -60,7 +60,7 @@ class Settings::ProvidersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "details#financekit-connection" do
-      assert_select "span", text: "Repair required — open the Sure iOS app"
+      assert_select "span", text: "Repair required — open the Triton Finance iOS app"
       assert_select "dd", text: "Not yet", count: 2
       assert_select "a", text: "Test Wallet"
     end
@@ -798,7 +798,7 @@ class Settings::ProvidersControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.title")
       assert_select 'a[href=?][target="_blank"][rel="noopener noreferrer"]',
-                    "https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
+                    "https://github.com/tritonnetlabs/TritonFinance/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
                     minimum: 1
       assert_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.message")
       assert_includes response.body, I18n.t("settings.providers.drawer_trust_statement_encryption_unconfigured")
@@ -819,7 +819,7 @@ class Settings::ProvidersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     refute_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.title")
     assert_select 'a[href=?][target="_blank"][rel="noopener noreferrer"]',
-                  "https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
+                  "https://github.com/tritonnetlabs/TritonFinance/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
                   count: 0
     refute_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.message")
     refute_includes response.body, I18n.t("settings.providers.drawer_trust_statement_encryption_unconfigured")
@@ -931,7 +931,7 @@ class Settings::ProvidersControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.title")
       assert_select 'a[href=?][target="_blank"][rel="noopener noreferrer"]',
-                    "https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
+                    "https://github.com/tritonnetlabs/TritonFinance/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
                     minimum: 1
       assert_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.message")
       assert_includes response.body, I18n.t("settings.providers.drawer_trust_statement_encryption_unconfigured")
@@ -948,7 +948,7 @@ class Settings::ProvidersControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       refute_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.title")
       assert_select 'a[href=?][target="_blank"][rel="noopener noreferrer"]',
-                    "https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
+                    "https://github.com/tritonnetlabs/TritonFinance/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
                     count: 0
       refute_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.message")
       assert_includes response.body, I18n.t("settings.providers.drawer_trust_statement")
@@ -965,7 +965,7 @@ class Settings::ProvidersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     refute_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.title")
     assert_select 'a[href=?][target="_blank"][rel="noopener noreferrer"]',
-                  "https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
+                  "https://github.com/tritonnetlabs/TritonFinance/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
                   count: 0
     refute_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.message")
     assert_includes response.body, I18n.t("settings.providers.drawer_trust_statement")
@@ -981,7 +981,7 @@ class Settings::ProvidersControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.title")
       assert_select 'a[href=?][target="_blank"][rel="noopener noreferrer"]',
-                    "https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
+                    "https://github.com/tritonnetlabs/TritonFinance/blob/main/docs/hosting/docker.md#encrypting-sensitive-data",
                     minimum: 1
       assert_includes response.body, I18n.t("settings.providers.provider_setup_encryption_warning.message")
       refute_includes response.body, I18n.t("wise_items.provider_panel.encryption_warning.title")

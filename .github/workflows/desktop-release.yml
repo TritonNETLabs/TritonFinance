@@ -1,6 +1,6 @@
 name: Desktop Build
 
-# Build the macOS desktop app as part of the normal Sure release. The caller
+# Build the macOS desktop app as part of the normal Triton Finance release. The caller
 # supplies the v* release ref, so desktop versions cannot diverge independently.
 on:
   workflow_call:
@@ -25,7 +25,7 @@ jobs:
           set -euo pipefail
           [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" == v* ]] || exit 1
           VERSION="${GITHUB_REF_NAME#v}"
-          printf '%s\n' "$VERSION" > .sure-version
+          printf '%s\n' "$VERSION" > .triton-finance-version
           echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$' \
             || { echo "::error::invalid version '$VERSION'"; exit 1; }
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -40,7 +40,7 @@ jobs:
           jq --arg v "$VERSION" '.version = $v' desktop/src-tauri/tauri.conf.json > "$tmp"
           mv "$tmp" desktop/src-tauri/tauri.conf.json
           perl -0pi -e 's/(^version = ").*?(")/$1$ENV{VERSION}$2/m' desktop/src-tauri/Cargo.toml
-          perl -0pi -e 's/(name = "sure-desktop"\nversion = ").*?(")/$1$ENV{VERSION}$2/' desktop/src-tauri/Cargo.lock
+          perl -0pi -e 's/(name = "triton-finance-desktop"\nversion = ").*?(")/$1$ENV{VERSION}$2/' desktop/src-tauri/Cargo.lock
 
       # No dependency/build caches on the release workflow: a poisoned Actions
       # cache written by another workflow must never flow into a published .dmg.

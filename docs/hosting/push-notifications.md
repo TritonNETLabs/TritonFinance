@@ -14,7 +14,7 @@ and Sidekiq workers:
 | --- | --- |
 | `APNS_KEY_ID` | Apple APNs signing key ID |
 | `APNS_TEAM_ID` | Apple Developer team owning the app |
-| `APNS_BUNDLE_ID` | Official iOS app topic: `am.sure.insights` |
+| `APNS_BUNDLE_ID` | Official iOS app topic: `com.tritonnetlabs.tritonfinance.insights` |
 | `APNS_PRIVATE_KEY_BASE64` | Base64-encoded APNs `.p8` private key; keep server-side |
 | `APNS_ENABLED` | Set to `false` to stop push delivery after web/worker processes load the updated environment; defaults to enabled when configured |
 | `REDIS_URL` | Shared Redis for Sidekiq and Rails diagnostic cache |
@@ -32,7 +32,7 @@ APNs environments. Registrations select `sandbox` or `production` per device.
 
 ## Send a diagnostic notification
 
-1. Sign into the Sure iOS app with the same hosted account as the super-admin
+1. Sign into the Triton Finance iOS app with the same hosted account as the super-admin
    signed into the web app, and enable push notifications.
 2. Open **System Health → Background jobs → Push notifications** in the web app.
 3. Select **Send test push notification**. This sends only to that account's
@@ -136,7 +136,7 @@ Allow outbound TLS on port 443 to the browser push services: `fcm.googleapis.com
 `updates.push.services.mozilla.com`, subdomains of `push.apple.com`, and subdomains
 of `notify.windows.com`. Registration accepts only those HTTPS destinations,
 without user info, fragments, or nonstandard ports. Provider redirects are rejected.
-The `web-push` gem handles encryption and VAPID signing; Sure does not implement
+The `web-push` gem handles encryption and VAPID signing; Triton Finance does not implement
 its own notification cryptography. Endpoints and subscription keys are filtered
 from request logs and encrypted at rest when Rails encryption is configured.
 
@@ -150,7 +150,7 @@ from request logs and encrypted at rest when Rails encryption is configured.
    installed app, sign in there, and enable notifications there. Web Push requires
    iOS/iPadOS 16.4 or later. Other browser and operating system support varies.
 3. Select **Test this device**. Only the registration bound to this browser's
-   current Sure session can be tested. The control is limited to once per
+   current Triton Finance session can be tested. The control is limited to once per
    30 seconds per registration and twice per minute across the signed-in user's
    devices.
 4. Wait for the displayed result, then check the actual device. **Queued** means
@@ -164,14 +164,14 @@ devices or revoke their sessions in Security settings before adding more.
 Registration requests are limited to 10 per minute per user. Production uses
 the existing shared Rails cache (Redis) to coordinate request limits.
 
-Notifications are bound to the authenticated Sure session. Signing out, revoking
+Notifications are bound to the authenticated Triton Finance session. Signing out, revoking
 that session, deactivating the account, or **30 days of session inactivity** stops
-delivery. Open Sure regularly to refresh the existing session; after expiry,
+delivery. Open Triton Finance regularly to refresh the existing session; after expiry,
 sign in and enable this device again. The normal session timeout is unchanged.
 Disabling preview features also stops sends. Use **Disable this device** before
 changing accounts on shared devices. When a browser is registered under another
 session or user, the existing subscription's two secret keys prove continuity;
-Sure replaces the old row so queued jobs cannot reach the new account through it.
+Triton Finance replaces the old row so queued jobs cannot reach the new account through it.
 
 ## Alerts, privacy, and delivery behavior
 

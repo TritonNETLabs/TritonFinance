@@ -12,7 +12,7 @@ id:
     openid_connect:
       account_linked: "Akun berhasil ditautkan ke %{provider}"
       failed: Tidak dapat mengautentikasi melalui OpenID Connect.
-      legacy_issuer_relink_required: "Koneksi OIDC lama ini perlu diverifikasi ulang. Masukkan kata sandi Sure Anda untuk menyambungkannya kembali; jika Anda tidak memiliki kata sandi lokal, hubungi administrator."
+      legacy_issuer_relink_required: "Koneksi OIDC lama ini perlu diverifikasi ulang. Masukkan kata sandi Triton Finance Anda untuk menyambungkannya kembali; jika Anda tidak memiliki kata sandi lokal, hubungi administrator."
     failure:
       failed: Tidak dapat mengautentikasi.
       sso_provider_unavailable: "Penyedia SSO saat ini tidak tersedia. Silakan coba lagi nanti atau hubungi administrator."
@@ -26,7 +26,7 @@ id:
       forgot_password: Lupa kata sandi?
       password: Kata sandi
       submit: Masuk
-      title: Sure
+      title: Triton Finance
       password_placeholder: Masukkan kata sandi Anda
       openid_connect: Masuk dengan OpenID Connect
       oidc: Masuk dengan OpenID Connect

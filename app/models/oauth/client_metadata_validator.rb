@@ -7,16 +7,17 @@ module Oauth::ClientMetadataValidator
   # or are not OAuth redirects.
   FORBIDDEN_SCHEMES = %w[javascript data file about blob ws wss ftp mailto tel sms intent].freeze
   SCHEME_PATTERN = /\A[a-z][a-z0-9+\-.]*\z/.freeze
-  # Client names containing the word "Sure" are reserved for first-party apps
-  # (e.g. "Sure Mobile"), so a registered client cannot pose as one on the
-  # consent screen or share the mobile app's name.
-  RESERVED_CLIENT_NAME_WORD = "sure"
-  # Lowercase Cyrillic, Greek and Armenian letters that look like the Latin
-  # letters of "sure mobile" (NFKC keeps them apart), e.g. "Ѕurе" with a
-  # Cyrillic Ѕ and е. Uppercase look-alikes such as М and В arrive here
-  # already downcased.
-  CONFUSABLE_LETTERS = "ѕսυуеοоіιӏмвг"
-  CONFUSABLE_LATIN = "suuueooiilmbr"
+  # Client names containing the product name "Triton Finance" are reserved for
+  # first-party apps (e.g. "Triton Finance Mobile"), so a registered client cannot
+  # pose as one on the consent screen or share the mobile app's name. The name is
+  # compared with its words joined, so "Triton Finance" and "TritonFinance" match.
+  RESERVED_CLIENT_NAME_WORD = "tritonfinance"
+  # Lowercase Cyrillic, Greek and Armenian letters (plus the hooked Latin ƒ) that
+  # look like the Latin letters of "triton finance mobile" (NFKC keeps them apart),
+  # e.g. "Тrіton" with a Cyrillic Т and і. Uppercase look-alikes such as Т, М and В
+  # arrive here already downcased.
+  CONFUSABLE_LETTERS = "тτгіιоοոνаαсϲеεмμвβӏƒ"
+  CONFUSABLE_LATIN = "ttriioonnaacceemmbblf"
 
   module_function
 
@@ -39,20 +40,20 @@ module Oauth::ClientMetadataValidator
   end
 
   # Bidi controls can make the consent screen show a name that differs from
-  # the stored text (e.g. U+202E "eruS" renders as "Sure"), so reject them
+  # the stored text (e.g. U+202E "ecnaniF notirT" renders as "Triton Finance"), so reject them
   # instead of stripping them.
   def bidi_control?(name)
     name.to_s.match?(/\p{Bidi_Control}/)
   end
 
-  # Matches "Sure" as a whole word, ignoring case, punctuation, invisible
+  # Matches "Triton Finance" as whole words, ignoring case, punctuation, invisible
   # characters (format characters plus every default-ignorable code point,
   # such as the combining grapheme joiner, variation selectors and Hangul
-  # fillers), combining marks NFKC cannot compose (e.g. U+0332 after "S"), full-width
+  # fillers), combining marks NFKC cannot compose (e.g. U+0332 after "T"), full-width
   # letters and common look-alike letters, plus words starting with
-  # "SureMobile". Consecutive words are joined too, so separators inside the
-  # word ("S u r e", "S.u.r.e", "S-u-r-e") do not get around the check.
-  # "Surefire" or "Measure Mobile" stay allowed.
+  # "TritonFinanceMobile". Consecutive words are joined, so separators inside the
+  # name ("T r i t o n F i n a n c e", "Triton-Finance") do not get around the check.
+  # "Triton Agent", "Triton Financial" or "Finance Mobile" stay allowed.
   def reserved_client_name?(name)
     normalized = name.to_s.unicode_normalize(:nfkc).downcase.gsub(/[\p{Cf}\p{Mn}\p{Me}\p{Default_Ignorable_Code_Point}]/, "")
       .tr(CONFUSABLE_LETTERS, CONFUSABLE_LATIN)

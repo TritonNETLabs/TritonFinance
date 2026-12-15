@@ -98,14 +98,14 @@ class Assistant::External::ClientTest < ActiveSupport::TestCase
         { role: "assistant", content: "Hi there" },
         { role: "user", content: "What is my balance?" }
       ],
-      user: "sure-family-42"
+      user: "triton-finance-family-42"
     ) { |_| }
 
     body = JSON.parse(capture[0].body)
     assert_equal "openclaw/test-agent", body["model"]
     assert_equal true, body["stream"]
     assert_equal 3, body["messages"].size
-    assert_equal "sure-family-42", body["user"]
+    assert_equal "triton-finance-family-42", body["user"]
   end
 
   test "sets authorization header and agent_id header" do

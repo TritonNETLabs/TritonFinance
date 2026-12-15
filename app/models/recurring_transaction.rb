@@ -797,7 +797,7 @@ class RecurringTransaction < ApplicationRecord
       # Same accounts and amount on another day of the month is another series;
       # the day in dedup_scope keeps their unique-index keys apart.
       dedup_scope: "day-#{expected_day}",
-      amount: outflow_entry.amount, # positive (outflow), per Sure sign convention
+      amount: outflow_entry.amount, # positive (outflow), per Triton Finance sign convention
       currency: outflow_entry.currency,
       expected_day_of_month: expected_day,
       last_occurrence_date: outflow_entry.date,

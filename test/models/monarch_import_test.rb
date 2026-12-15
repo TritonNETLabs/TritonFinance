@@ -24,7 +24,7 @@ class MonarchImportTest < ActiveSupport::TestCase
     assert_not @import.reload.publishable?
   end
 
-  test "Sure's recalculated balances match the Monarch history" do
+  test "Triton Finance's recalculated balances match the Monarch history" do
     mapping("Old Savings").update!(choices: { "closed" => true })
     publish!
 
@@ -337,7 +337,7 @@ class MonarchImportTest < ActiveSupport::TestCase
     second.attach_exports!(balances_csv: file_fixture("imports/monarch_balances.csv").read,
       transactions_csv: file_fixture("imports/monarch_transactions.csv").read)
     second.account_mappings.find_by!(key: "Checking").update!(mappable: checking)
-    assert_equal 3, second.conversion.stats["transactions_skipped_already_in_sure"]
+    assert_equal 3, second.conversion.stats["transactions_skipped_already_in_triton_finance"]
   end
 
   test "an existing account takes only one Monarch account" do
@@ -407,8 +407,8 @@ class MonarchImportTest < ActiveSupport::TestCase
       MonarchImport::Exports.new(balances_csv: file_fixture("imports/monarch_balances.csv").read).balances
     end
 
-    # Runs Sure's own balance calculation, then checks every day of the
-    # Monarch history against what Sure stored.
+    # Runs Triton Finance's own balance calculation, then checks every day of the
+    # Monarch history against what Triton Finance stored.
     def assert_balances_match(history, account, sign)
       Balance::Materializer.new(account, strategy: :forward).materialize_balances
       stored = account.balances.where(currency: account.currency).pluck(:date, :balance).to_h

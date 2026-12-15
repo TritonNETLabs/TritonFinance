@@ -9,8 +9,7 @@ class Transaction::Search
 
   class << self
     # Filter by category, supporting the synthetic "Uncategorized" bucket and
-    # its budget-tracking exclusions. Shared with EntrySearch (see
-    # https://github.com/we-promise/sure/issues/1480), so `query` need not be
+    # its budget-tracking exclusions. Shared with EntrySearch, so `query` need not be
     # rooted on Transaction: it only needs a `transactions` table already
     # joined in (EntrySearch adds that join explicitly before calling this).
     #
@@ -33,7 +32,7 @@ class Transaction::Search
       # excludes only the kinds that have nothing to categorize — the paired
       # legs of a Transfer. Shared with Entry.uncategorized_transactions so
       # this list, the uncategorized badge count and the Quick Categorize
-      # wizard can't drift apart. https://github.com/we-promise/sure/issues/2592
+      # wizard can't drift apart.
       #
       # For a non-Transaction entry (Valuation, Trade) `transactions.kind` is
       # NULL (no joined transaction row), so `NOT IN (...)` evaluates to NULL
@@ -131,7 +130,6 @@ class Transaction::Search
       # that expression is also in the select list (PG::InvalidColumnReference).
       # `query` is already scoped to the current family, so the subquery
       # inherits that scoping too.
-      # See https://github.com/we-promise/sure/issues/3174
       tagging_join = "LEFT JOIN taggings ON taggings.taggable_id = transactions.id AND taggings.taggable_type = 'Transaction'"
       tags_join = "LEFT JOIN tags ON tags.id = taggings.tag_id"
 

@@ -120,13 +120,13 @@ class ImportsController < ApplicationController
       return
     end
 
-    if file.present? && sure_import_request?
-      create_sure_import(file)
+    if file.present? && triton_finance_import_request?
+      create_triton_finance_import(file)
       return
     end
 
     # These types require a file; without one (e.g. a dropped multipart part) don't fall through to a bogus TransactionImport.
-    if file.blank? && (document_upload_request? || sure_import_request?)
+    if file.blank? && (document_upload_request? || triton_finance_import_request?)
       redirect_to new_import_path, alert: t("imports.create.missing_upload")
       return
     end
@@ -351,13 +351,13 @@ class ImportsController < ApplicationController
       params.dig(:import, :type) == "DocumentImport"
     end
 
-    def sure_import_request?
-      params.dig(:import, :type) == "SureImport"
+    def triton_finance_import_request?
+      params.dig(:import, :type) == "TritonFinanceImport"
     end
 
-    def create_sure_import(file)
-      if file.size > SureImport.max_ndjson_size
-        redirect_to new_import_path, alert: t("imports.create.file_too_large", max_size: SureImport.max_ndjson_size / 1.megabyte)
+    def create_triton_finance_import(file)
+      if file.size > TritonFinanceImport.max_ndjson_size
+        redirect_to new_import_path, alert: t("imports.create.file_too_large", max_size: TritonFinanceImport.max_ndjson_size / 1.megabyte)
         return
       end
 
@@ -369,12 +369,12 @@ class ImportsController < ApplicationController
 
       content = file.read
       file.rewind
-      unless SureImport.valid_ndjson_first_line?(content)
+      unless TritonFinanceImport.valid_ndjson_first_line?(content)
         redirect_to new_import_path, alert: t("imports.create.invalid_ndjson_file_type")
         return
       end
 
-      import = Current.family.imports.create!(type: "SureImport")
+      import = Current.family.imports.create!(type: "TritonFinanceImport")
       import.ndjson_file.attach(
         io: StringIO.new(content),
         filename: file.original_filename,

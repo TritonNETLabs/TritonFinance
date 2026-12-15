@@ -882,7 +882,7 @@ class Goal < ApplicationRecord
   # into linked savings) net positive, which is the behaviour we want: the
   # user records a pledge, the transfer arrives, balance goes up, pace
   # goes up, status flips off "behind". Excludes user-flagged-excluded
-  # entries. Entry amount sign convention in Sure: inflow is negative.
+  # entries. Entry amount sign convention in Triton Finance: inflow is negative.
   #
   # An account with no counted transaction in that window is measured from its
   # balance instead: the change over the last year, divided by twelve (see

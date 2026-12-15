@@ -73,7 +73,7 @@ class IbkrAccount::FundsAndBondsTest < ActiveSupport::TestCase
     assert_equal BigDecimal("97.25"), bond.cost_basis
     assert_equal BigDecimal("9725"), bond.qty * bond.cost_basis
 
-    stock = holding_for("SURETST")
+    stock = holding_for("TRITTST")
     assert_equal BigDecimal("2000"), stock.amount
   end
 
@@ -435,14 +435,14 @@ class IbkrAccount::FundsAndBondsTest < ActiveSupport::TestCase
     process!
 
     assert_equal BigDecimal("12.5"), holding_for("SURFUND").qty
-    assert_equal BigDecimal("20"), holding_for("SURETST").qty
+    assert_equal BigDecimal("20"), holding_for("TRITTST").qty
     assert_equal BigDecimal("12.5"), @account.entries.find_by!(external_id: "ibkr_trade_9101").entryable.qty
   end
 
   test "bond, fund, stock and commodity in one account each keep their own unit" do
     @statement[:open_positions] << {
       "asset_category" => "CMDTY", "conid" => "900006", "security_id" => "", "security_id_type" => "",
-      "symbol" => "SURMETAL", "description" => "SURE TEST METAL", "position" => "3", "multiplier" => "0.01",
+      "symbol" => "SURMETAL", "description" => "TRITON TEST METAL", "position" => "3", "multiplier" => "0.01",
       "mark_price" => "50.00", "position_value" => "150.00", "currency" => "EUR", "fx_rate_to_base" => "1",
       "cost_basis_price" => "40.00", "report_date" => "2026-05-08", "side" => "Long"
     }
@@ -452,7 +452,7 @@ class IbkrAccount::FundsAndBondsTest < ActiveSupport::TestCase
 
     assert_equal BigDecimal("100"), holding_for("BOND:SURCO 3 1/2 06/15/30:900003").qty
     assert_equal BigDecimal("12.5"), holding_for("SURFUND").qty
-    assert_equal BigDecimal("20"), holding_for("SURETST").qty
+    assert_equal BigDecimal("20"), holding_for("TRITTST").qty
     assert_equal BigDecimal("3"), holding_for("CMDTY:SURMETAL").qty
     assert_equal BigDecimal("150"), holding_for("CMDTY:SURMETAL").amount
   end
@@ -460,7 +460,7 @@ class IbkrAccount::FundsAndBondsTest < ActiveSupport::TestCase
   test "a lowercase category is treated like its upper-case form" do
     @statement[:open_positions] << {
       "asset_category" => "cmdty", "conid" => "900006", "security_id" => "", "security_id_type" => "",
-      "symbol" => "SURMETAL", "description" => "SURE TEST METAL", "position" => "3", "multiplier" => "1",
+      "symbol" => "SURMETAL", "description" => "TRITON TEST METAL", "position" => "3", "multiplier" => "1",
       "mark_price" => "50.00", "position_value" => "150.00", "currency" => "EUR", "fx_rate_to_base" => "1",
       "cost_basis_price" => "40.00", "report_date" => "2026-05-08", "side" => "Long"
     }
@@ -512,7 +512,7 @@ class IbkrAccount::FundsAndBondsTest < ActiveSupport::TestCase
     assert_equal({ "OPT" => 1 }, trades.metadata["skipped_trade_types"])
 
     assert_nil @account.entries.find_by(external_id: "ibkr_trade_9103")
-    assert_nil Security.find_by(ticker: "SURETST 260619C00110000")
+    assert_nil Security.find_by(ticker: "TRITTST 260619C00110000")
   end
 
   test "a statement with only supported positions and trades reports nothing" do

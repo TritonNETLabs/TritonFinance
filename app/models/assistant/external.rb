@@ -81,7 +81,7 @@ class Assistant::External < Assistant::Base
     messages = build_conversation_messages
 
     model = Ai::Sequencer.external_chat(chat.user) do
-      client.chat(messages: messages, user: "sure-family-#{chat.user.family_id}") do |text|
+      client.chat(messages: messages, user: "triton-finance-family-#{chat.user.family_id}") do |text|
         assistant_message.append_text!(text)
       end
     end

@@ -282,7 +282,7 @@ class IbkrAccount::ActivitiesProcessor
     end
 
     # supported_cash_transaction? ensures only known types reach here.
-    # IBKR's amount is negative for money out, Sure's is positive.
+    # IBKR's amount is negative for money out, Triton Finance's is positive.
     def classify_cash_transaction(row, amount)
       type = row[:type].to_s.upcase.strip
 

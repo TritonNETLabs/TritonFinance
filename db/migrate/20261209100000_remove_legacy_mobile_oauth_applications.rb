@@ -1,4 +1,4 @@
-# Releases before the shared Sure Mobile client created a client for every
+# Releases before the shared Triton Finance Mobile client created a client for every
 # device, named "Mobile App - <device id>", and issued that device's tokens
 # under it. RefactorMobileDeviceOauth dropped the link from the device to its
 # client but kept the clients and their tokens, which carry no
@@ -9,7 +9,7 @@
 class RemoveLegacyMobileOauthApplications < ActiveRecord::Migration[8.1]
   LEGACY_CLIENTS = <<~SQL.squish
     SELECT id FROM oauth_applications
-    WHERE name LIKE 'Mobile App - %' AND redirect_uri = 'sureapp://oauth/callback'
+    WHERE name LIKE 'Mobile App - %' AND redirect_uri = 'tritonfinanceapp://oauth/callback'
   SQL
 
   def up

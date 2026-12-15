@@ -4,11 +4,11 @@ class TradeRepublic::AccountEditorComponentTest < ViewComponent::TestCase
   include TradeRepublicSessionTestHelper
 
   # The account fixtures ship unlinked (no account_providers rows); pairing
-  # each with a Sure account puts an item into the fully set up state.
+  # each with a Triton Finance account puts an item into the fully set up state.
   def link_all_accounts(item)
-    sure_accounts = accounts(:investment, :depository, :credit_card)
+    triton_finance_accounts = accounts(:investment, :depository, :credit_card)
     item.trade_republic_accounts.each_with_index do |provider_account, index|
-      AccountProvider.create!(account: sure_accounts.fetch(index), provider: provider_account)
+      AccountProvider.create!(account: triton_finance_accounts.fetch(index), provider: provider_account)
     end
   end
 

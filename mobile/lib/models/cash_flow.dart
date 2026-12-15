@@ -85,7 +85,7 @@ class CashFlowDateRange {
   String get startIso => isoDate(start);
   String get endIso => isoDate(end);
 
-  /// `YYYY-MM-DD`, the format the Sure API expects for dates.
+  /// `YYYY-MM-DD`, the format the Triton Finance API expects for dates.
   static String isoDate(DateTime date) {
     String two(int v) => v.toString().padLeft(2, '0');
     return '${date.year.toString().padLeft(4, '0')}-${two(date.month)}-${two(date.day)}';
@@ -129,7 +129,7 @@ class CashFlowCategory {
   /// the server.
   final double percentage;
 
-  /// Sure category id; `null` for synthetic buckets such as Uncategorized,
+  /// Triton Finance category id; `null` for synthetic buckets such as Uncategorized,
   /// which the transactions API cannot filter on.
   final String? categoryId;
 

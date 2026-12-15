@@ -78,7 +78,7 @@ class Ai::PdfReading::FeatureReadingTest < ActiveSupport::TestCase
     attachment = requests.sole.attachments.sole
     assert_equal [ "image/jpeg", "page-1.jpg" ], [ attachment.content_type, attachment.filename ]
     assert_equal photo_file.clean_image, attachment.data
-    assert_empty Vips::Image.new_from_buffer(attachment.data, "").get_fields.grep(/exif|GPS/), "no location leaves Sure"
+    assert_empty Vips::Image.new_from_buffer(attachment.data, "").get_fields.grep(/exif|GPS/), "no location leaves Triton Finance"
   end
 
   test "with no vision model, OCR transcribes the photo and the text model reads it" do

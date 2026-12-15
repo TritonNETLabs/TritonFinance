@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class Admin::SystemHealthHostedUsageTest < ApplicationSystemTestCase
   setup do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     # Host/deployment combinations are exercised by integration tests. The
     # browser here reaches Capybara's local server, not the production domains.
     HostedUsage.stubs(:available?).returns(true)

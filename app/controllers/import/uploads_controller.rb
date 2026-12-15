@@ -27,8 +27,8 @@ class Import::UploadsController < ApplicationController
   def update
     if @import.is_a?(QifImport)
       handle_qif_upload
-    elsif @import.is_a?(SureImport)
-      update_sure_import_upload
+    elsif @import.is_a?(TritonFinanceImport)
+      update_triton_finance_import_upload
     elsif @import.is_a?(MonarchImport)
       update_monarch_import_upload
     elsif csv_valid?(csv_str)
@@ -47,16 +47,16 @@ class Import::UploadsController < ApplicationController
 
   private
 
-    def update_sure_import_upload
+    def update_triton_finance_import_upload
       uploaded = upload_params[:ndjson_file]
       unless uploaded.present?
-        flash.now[:alert] = t("import.uploads.sure_import.ndjson_invalid", default: "Must be valid NDJSON with at least one record")
+        flash.now[:alert] = t("import.uploads.triton_finance_import.ndjson_invalid", default: "Must be valid NDJSON with at least one record")
         render :show, status: :unprocessable_entity
         return
       end
 
-      if uploaded.size > SureImport.max_ndjson_size
-        flash.now[:alert] = t("imports.create.file_too_large", max_size: SureImport.max_ndjson_size / 1.megabyte)
+      if uploaded.size > TritonFinanceImport.max_ndjson_size
+        flash.now[:alert] = t("imports.create.file_too_large", max_size: TritonFinanceImport.max_ndjson_size / 1.megabyte)
         render :show, status: :unprocessable_entity
         return
       end
@@ -70,7 +70,7 @@ class Import::UploadsController < ApplicationController
         @import.sync_ndjson_rows_count!
         redirect_to import_path(@import), notice: t("imports.create.ndjson_uploaded")
       else
-        flash.now[:alert] = t("import.uploads.sure_import.ndjson_invalid", default: "Must be valid NDJSON with at least one record")
+        flash.now[:alert] = t("import.uploads.triton_finance_import.ndjson_invalid", default: "Must be valid NDJSON with at least one record")
 
         render :show, status: :unprocessable_entity
       end

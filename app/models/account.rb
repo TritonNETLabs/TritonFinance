@@ -375,7 +375,7 @@ class Account < ApplicationRecord
       balance = simplefin_account.current_balance || simplefin_account.available_balance || 0
 
       # SimpleFin returns negative balances for credit cards (liabilities)
-      # But Sure expects positive balances for liabilities
+      # But Triton Finance expects positive balances for liabilities
       if account_type == "CreditCard" || account_type == "Loan"
         balance = balance.abs
       end
@@ -418,7 +418,7 @@ class Account < ApplicationRecord
       balance = enable_banking_account.current_balance || 0
 
       # Enable Banking may return negative balances for liabilities
-      # Sure expects positive balances for liabilities
+      # Triton Finance expects positive balances for liabilities
       if account_type == "CreditCard" || account_type == "Loan"
         balance = balance.abs
       end
@@ -463,7 +463,7 @@ class Account < ApplicationRecord
         skip_initial_sync: true
       )
 
-      # When Sure imports a balance's whole history, it opens at 0 the day
+      # When Triton Finance imports a balance's whole history, it opens at 0 the day
       # before Wise opened it, not at today's balance two years back.
       if (opening_date = wise_account.opening_date)
         manager = Account::OpeningBalanceManager.new(account)

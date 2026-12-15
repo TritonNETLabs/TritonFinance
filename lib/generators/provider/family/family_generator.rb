@@ -489,11 +489,11 @@ class Provider::FamilyGenerator < Rails::Generators::NamedBase
     if investment_provider?
       say "     app/models/#{file_name}_account/holdings_processor.rb"
       say "     app/models/#{file_name}_account/activities_processor.rb"
-      say "     - Map provider field names to Sure fields"
+      say "     - Map provider field names to Triton Finance fields"
       say "     - Customize activity type mappings"
     else
       say "     app/models/#{file_name}_account/transactions/processor.rb"
-      say "     - Map provider transaction format to Sure entries"
+      say "     - Map provider transaction format to Triton Finance entries"
     end
     say ""
     say "  6. Test the integration:"

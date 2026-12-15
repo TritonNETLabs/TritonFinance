@@ -11,7 +11,7 @@ class CategoryImportTest < ActiveSupport::TestCase
     CSV
   end
 
-  test "imports categories from Sure export" do
+  test "imports categories from Triton Finance export" do
     import = @family.imports.create!(type: "CategoryImport", raw_file_str: @csv, col_sep: ",")
     import.generate_rows_from_csv
     assert_equal 3, import.rows.count

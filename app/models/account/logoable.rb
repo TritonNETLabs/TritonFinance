@@ -130,7 +130,7 @@ module Account::Logoable
     end
   end
 
-  # Sure only picks logos nobody chose: an empty slot or its own earlier pick.
+  # Triton Finance only picks logos nobody chose: an empty slot or its own earlier pick.
   def logo_auto_fetchable?
     institution_domain.present? && logo_automatic? && (!logo.attached? || logo_auto?)
   end

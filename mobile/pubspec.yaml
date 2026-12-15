@@ -1,5 +1,5 @@
-name: sure_mobile
-description: A mobile app for Sure personal finance management
+name: triton_finance_mobile
+description: A mobile app for Triton Finance personal finance management
 publish_to: 'none'
 # Development placeholder only. CI supplies platform-specific versions/build numbers.
 version: 0.0.0-dev+0
@@ -50,7 +50,7 @@ flutter:
     - assets/images/
     - assets/icons/lucide/
   # Geist + Geist Mono (SIL OFL-1.1 — see assets/fonts/OFL.txt). The theme
-  # (SureTokens.fontSans/fontMono) already names these families; bundling the
+  # (TritonFinanceTokens.fontSans/fontMono) already names these families; bundling the
   # assets here makes them actually render instead of falling back to the
   # platform system font.
   fonts:

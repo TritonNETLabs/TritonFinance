@@ -6,7 +6,7 @@ class IbkrAccount::HoldingsProcessor
   # at Paxos) and CMDTY (spot metals) have no listing to resolve against and
   # carry no securityID, so they are tracked under a namespace of their own.
   # Anything else is left out and reported (see capture_skipped_positions):
-  # Sure has no model for a short position or for a derivative's contract.
+  # Triton Finance has no model for a short position or for a derivative's contract.
   UNLISTED_ASSET_CATEGORIES = %w[CRYPTO CMDTY].freeze
   SUPPORTED_ASSET_CATEGORIES = (%w[STK FUND BOND] + UNLISTED_ASSET_CATEGORIES).freeze
 
@@ -205,7 +205,7 @@ class IbkrAccount::HoldingsProcessor
       }
     end
 
-    # A position of a category or side Sure does not import, counted so the
+    # A position of a category or side Triton Finance does not import, counted so the
     # sync can report it.
     def unsupported_kind?(row)
       category = asset_category(row)

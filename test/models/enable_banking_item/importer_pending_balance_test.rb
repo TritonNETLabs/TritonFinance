@@ -1,7 +1,7 @@
 require "test_helper"
 
 # A bank that reports only an available (ITAV) balance has already deducted its
-# pending card payments. Sure builds balance history from posted entries only, so
+# pending card payments. Triton Finance builds balance history from posted entries only, so
 # the importer adds those pending payments back before the balance becomes the
 # current anchor. Booked balances are already posted-only and stay as reported.
 class EnableBankingItem::ImporterPendingBalanceTest < ActiveSupport::TestCase
@@ -852,7 +852,7 @@ class EnableBankingItem::ImporterPendingBalanceTest < ActiveSupport::TestCase
     end
 
     # An authorisation hold without identifiers or counterparty, which some
-    # ASPSPs label CRDT. Sure records it as a pending outflow.
+    # ASPSPs label CRDT. Triton Finance records it as a pending outflow.
     def unidentified_hold(amount)
       {
         entry_reference: nil,

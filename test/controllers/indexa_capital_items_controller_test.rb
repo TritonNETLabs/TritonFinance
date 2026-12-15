@@ -355,7 +355,7 @@ class IndexaCapitalItemsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 100, indexa_capital_accounts(:mutual_fund).reload.current_balance
   end
 
-  test "linking an ignored account to an existing Sure account stops ignoring it" do
+  test "linking an ignored account to an existing Triton Finance account stops ignoring it" do
     pension_plan = indexa_capital_accounts(:pension_plan)
     pension_plan.ignore!
     manual_account = Account.create!(family: @family, name: "Manual Pension", balance: 0, currency: "EUR", accountable: Investment.new)

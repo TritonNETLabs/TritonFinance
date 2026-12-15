@@ -2,7 +2,7 @@
 Rails.application.config.to_prepare do
   module ActiveStorageAttachmentAuthorization
     extend ActiveSupport::Concern
-    # STI subclasses (PdfImport, SureImport, ...) are stored under their base class, "Import".
+    # STI subclasses (PdfImport, TritonFinanceImport, ...) are stored under their base class, "Import".
     PROTECTED_RECORD_TYPES = %w[Transaction AccountStatement FamilyExport Import FamilyDocument].freeze
 
     included do

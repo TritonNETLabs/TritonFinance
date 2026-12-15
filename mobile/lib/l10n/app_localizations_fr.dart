@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Sure Finances';
+  String get appTitle => 'Triton Finance';
 
   @override
   String get commonCancel => 'Annuler';
@@ -474,16 +474,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backendConfigSubtitle =>
-      'Modifiez l\'adresse de votre serveur Sure';
+      'Modifiez l\'adresse de votre serveur Triton Finance';
 
   @override
   String get backendConfigExampleUrlsLabel => 'Exemples d\'adresses';
 
   @override
-  String get backendConfigUrlLabel => 'Adresse du serveur Sure';
+  String get backendConfigUrlLabel => 'Adresse du serveur Triton Finance';
 
   @override
-  String get backendConfigUrlHint => 'https://app.sure.am';
+  String get backendConfigUrlHint => 'https://app.tritonfinance.example';
 
   @override
   String get backendConfigProxyHeadersLabel =>
@@ -799,7 +799,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loginOrDivider => 'ou';
 
   @override
-  String get loginServerUrlHeading => 'Adresse du serveur Sure :';
+  String get loginServerUrlHeading => 'Adresse du serveur Triton Finance :';
 
   @override
   String get loginApiKeyLoginButton => 'Connexion par clé d\'API';
@@ -905,7 +905,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Facultatif (par défaut : aujourd\'hui)';
 
   @override
-  String get transactionFormNameHelper => 'Facultatif (par défaut : SureApp)';
+  String get transactionFormNameHelper => 'Facultatif (par défaut : TritonFinanceApp)';
 
   @override
   String get transactionFormCategoryLoading => 'Chargement des catégories…';
@@ -1011,7 +1011,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String backendConfigServerError(int code) {
-    return 'Le serveur a répondu avec le code $code. Vérifiez qu\'il s\'agit bien d\'un serveur Sure.';
+    return 'Le serveur a répondu avec le code $code. Vérifiez qu\'il s\'agit bien d\'un serveur Triton Finance.';
   }
 
   @override
@@ -1148,11 +1148,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get budgetsNoBudgetMessage =>
-      'Les budgets se créent dans Sure, sur le site. Ouvrez-y la page Budgets pour en préparer un pour ce mois.';
+      'Les budgets se créent dans Triton Finance, sur le site. Ouvrez-y la page Budgets pour en préparer un pour ce mois.';
 
   @override
   String get budgetsNotSetUpMessage =>
-      'Aucune limite de dépenses n\'est encore fixée pour ce mois. Fixez-les dans Sure, sur le site.';
+      'Aucune limite de dépenses n\'est encore fixée pour ce mois. Fixez-les dans Triton Finance, sur le site.';
 
   @override
   String get budgetsNoCategories =>
@@ -1269,7 +1269,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cashFlowOffline =>
-      'Vous êtes hors connexion. Les entrées et sorties sont calculées par votre serveur Sure : il faut donc une connexion.';
+      'Vous êtes hors connexion. Les entrées et sorties sont calculées par votre serveur Triton Finance : il faut donc une connexion.';
 
   @override
   String get cashFlowOutdated => 'Pas à jour';

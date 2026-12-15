@@ -234,7 +234,7 @@ class WiseAccount::Transactions::Processor
 
     # The payload speaks for the balance only after an import that fetched
     # everything (nil: nothing was ever stored for it), only if every row was
-    # processed, and only where Sure knows what it fetched (#first_covered_days).
+    # processed, and only where Triton Finance knows what it fetched (#first_covered_days).
     # A closed balance's payload is frozen as it was, and nothing is deleted
     # once the balance's processing lock was lost (WiseAccount#processing_lock_lost?).
     def prune?(payload, failed)
@@ -246,7 +246,7 @@ class WiseAccount::Transactions::Processor
     # this balance by an older rule, a payout Wise cancelled or the balance
     # replay found paid by card, a split part now 0, a statement row of a
     # conversion whose own row books it, an activity a statement row books
-    # under a reference Sure could not match. Entries a person acted
+    # under a reference Triton Finance could not match. Entries a person acted
     # on stay (#protected_entry?). When there are too many (#prune_cap),
     # only those whose rows a sync that re-fetched the whole history moved
     # out of the payload go (WiseAccount#prune_cap_bypass_ids, spent once
@@ -281,10 +281,10 @@ class WiseAccount::Transactions::Processor
     # Wise transaction entries on this balance that no row of the payload
     # expects (each processor's #expected_external_ids, none for a row that
     # books nothing here), booked since the balance was linked to the account
-    # (an older one is an earlier connection's history), dated where Sure
+    # (an older one is an earlier connection's history), dated where Triton Finance
     # fetched every row of their kind (#first_covered_days) and from the
     # payload's earliest row on: before that an entry can stand for a movement
-    # Sure never fetched (a shorter history), unless a row the item holds
+    # Triton Finance never fetched (a shorter history), unless a row the item holds
     # booked it (WiseAccount#prune_cap_bypass_ids). An empty payload has no
     # row to date by, and only the entries of routed rows count there.
     def stale_entries(rows, expected_ids, row_dates)

@@ -1,6 +1,6 @@
 # AI pipeline
 
-Sure's AI calls go through thin transports over RubyLLM. The design is in the v0.8 AI plumbing
+Triton Finance's AI calls go through thin transports over RubyLLM. The design is in the v0.8 AI plumbing
 proposal (#4440, `docs/proposals/v0.8/ai-plumbing-redesign.md` on that branch).
 
 ## Transports and instrumentation
@@ -40,10 +40,10 @@ flowchart LR
 - **Use RubyLLM's public API only**: `RubyLLM.context`, `Context#chat`/`#embed`,
   `Chat#generate`, the `with_*` setters, `RubyLLM::Tool`, `RubyLLM.workflow`,
   `RubyLLM.with_owner`, `RubyLLM::OpenTelemetry.enable`. Nothing marked `:nodoc:`.
-  `test/architecture/ai_transport_contract_test.rb` lists the surface Sure uses.
+  `test/architecture/ai_transport_contract_test.rb` lists the surface Triton Finance uses.
 - **RubyLLM never retries.** Every context has `max_retries = 0`; `Ai::Transport::Base#attempt`
   retries rate limits, 5xx and timeouts up to the endpoint's `max_retries`. RubyLLM retries
-  inside one request with no hook before a retry, so only Sure can stop on a spent balance and
+  inside one request with no hook before a retry, so only Triton Finance can stop on a spent balance and
   check the time budget between tries.
 - **Raise only `Ai::Error`.** Map client errors in the transport (`mapping_errors`). Mapped
   messages are scrubbed of the endpoint's secrets (`Endpoint#secrets`: the key and long static
@@ -96,7 +96,7 @@ flowchart LR
   `ai_feature_available?(:feature)` in a view, guard an action with `requires_ai :feature`, and
   check `Ai.available?(:feature, family:, user:)` in a model or job. Don't test
   `Provider::Registry`, `Setting` or `VectorStore` for availability.
-- **No AI ENV.** The cop `Sure/NoAiEnv` flags `ENV` reads of AI-looking names outside
+- **No AI ENV.** The cop `TritonFinance/NoAiEnv` flags `ENV` reads of AI-looking names outside
   `Ai::LegacyEnvConfig`; read AI configuration through `Ai::Config` instead. The files on its
   allowlist in `.rubocop.yml` still read ENV; the list only shrinks.
 - **A new feature is a row in `Ai::Routes::MATRIX`**, with `sends:` keys described in
@@ -170,7 +170,7 @@ requests) inherit it. A job calls a route's transport directly; a web request as
   once and the run's end once.
 - **Only evals call a model outside a job**, from the command line. `Eval::GenerationClient` and
   `lib/tasks/evals.rake` wrap those runs in `Ai::Capsule.outside { ... }`. The cop
-  `Sure/AiOutsideCapsule` flags that call anywhere except `app/models/eval/**` and
+  `TritonFinance/AiOutsideCapsule` flags that call anywhere except `app/models/eval/**` and
   `lib/tasks/evals.rake`, and flags setting the mark any other way (`within`, `enter`, `leave`,
   `mark`, or writing `Fiber[:ai_capsule]`) everywhere but `Ai::Capsule` and, for `within`,
   `ApplicationJob`. Its test keeps both allowlists to those paths and checks they still need
@@ -311,7 +311,7 @@ flowchart LR
   change and on its heartbeat. `BackgroundJobHealth.model_gate` reads it, for a pending chat's
   "Waiting in line", its watchdog and the typing bubble. Only Sidekiq publishes, and one worker should
   serve a local host: two would overwrite each other.
-- **No prompt heredocs.** `Sure/NoPromptHeredoc` flags heredocs over ten lines in
+- **No prompt heredocs.** `TritonFinance/NoPromptHeredoc` flags heredocs over ten lines in
   `app/models/ai/**` and controllers.
 - **Prompts change only with evals.** `test/architecture/ai_prompts_test.rb` renders each prompt
   folder against its golden text in `test/fixtures/files/ai_prompts/`; a change to the text is its
@@ -439,7 +439,7 @@ flowchart LR
   never leaves it in a provider's Files API; the preset's inline limit
   (`Ai::Config::Endpoint::PDF_LIMITS`) sends a bigger PDF another way. Indexing is separate: with
   OpenAI's vector store, a statement's search copy is uploaded to the Files API (purpose
-  `assistants`), and Sure tries to delete it when the document is removed.
+  `assistants`), and Triton Finance tries to delete it when the document is removed.
 - **Files never enter a `.ai` event.** Events record each file's name and size.
 - **A new way of reading** is a key in `Ai::PdfReading::WAYS`, a reason in `reason_for`, units in
   `units_for`, a "Read as" label in `config/locales/views/imports/en.yml`, and a row in
@@ -456,7 +456,7 @@ flowchart LR
   vectors don't compare with the stored ones.
 - **`MIN_SCORE` (0.3) is a default, not a constant to tune in code.** It's calibrated on OpenAI's
   vector store; pgvector's scores depend on the embedding model, and 0.3 rarely filters there.
-  An embedding model whose dimensions don't match the chunks table is `InvalidOutput`, and Sure
+  An embedding model whose dimensions don't match the chunks table is `InvalidOutput`, and Triton Finance
   sends no `dimensions`.
 - **A feature that reads an upload shares PDF import's reading.** Its matrix row says
   `route_of: :extract_pdf`, so it reads with the same models, OCR entries included, under its own

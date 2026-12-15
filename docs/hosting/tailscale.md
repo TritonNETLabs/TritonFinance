@@ -1,15 +1,15 @@
-# Reaching Sure over HTTPS with Tailscale
+# Reaching Triton Finance over HTTPS with Tailscale
 
-If you use [Tailscale](https://tailscale.com), you can give your Sure instance
-its own name on your tailnet, such as `https://sure.<tailnet>.ts.net`, with a
+If you use [Tailscale](https://tailscale.com), you can give your Triton Finance instance
+its own name on your tailnet, such as `https://triton-finance.<tailnet>.ts.net`, with a
 valid HTTPS certificate, without a domain or a reverse proxy. Tailscale doesn't
-expose anything to the internet, but Sure's own port 3000 is still published as
+expose anything to the internet, but Triton Finance's own port 3000 is still published as
 before; see [Only through Tailscale](#only-through-tailscale) to close it.
 
-This works by adding a small Tailscale container next to Sure in your
+This works by adding a small Tailscale container next to Triton Finance in your
 `compose.yml`. It joins your tailnet as its own machine, gets a certificate from
 Let's Encrypt (and renews it), and forwards requests to the `web` container.
-Sure keeps answering on port 3000 as before.
+Triton Finance keeps answering on port 3000 as before.
 
 ## Before you start
 
@@ -48,7 +48,7 @@ In `compose.yml`, add this service:
 ```yaml
   tailscale:
     image: tailscale/tailscale:latest
-    hostname: sure                      # becomes sure.<tailnet>.ts.net
+    hostname: triton-finance                      # becomes triton-finance.<tailnet>.ts.net
     restart: unless-stopped
     environment:
       TS_AUTHKEY: ${TS_AUTHKEY:-}
@@ -62,7 +62,7 @@ In `compose.yml`, add this service:
     depends_on:
       - web
     networks:
-      - sure_net
+      - triton_finance_net
 ```
 
 and add the volume to the `volumes:` list at the bottom:
@@ -73,7 +73,7 @@ volumes:
   tailscale-state:
 ```
 
-Change `hostname` if you want a different name than `sure`.
+Change `hostname` if you want a different name than `triton-finance`.
 
 ## 3. Add the auth key and start
 
@@ -90,7 +90,7 @@ docker compose up -d
 docker compose logs -f tailscale
 ```
 
-The first request to `https://sure.<tailnet>.ts.net` can take a few seconds
+The first request to `https://triton-finance.<tailnet>.ts.net` can take a few seconds
 while the certificate is issued; the log shows `got cert` when it is done.
 
 ## 4. Clean up
@@ -99,7 +99,7 @@ while the certificate is issued; the log shows `got cert` when it is done.
   `TS_AUTHKEY` from `.env` and revoke the key. If you ever delete the volume,
   you need a new key.
 - Machines added with an auth key expire after a while (180 days by default).
-  To keep Sure on your tailnet, open the machine in the admin console and
+  To keep Triton Finance on your tailnet, open the machine in the admin console and
   [disable key expiry](https://tailscale.com/kb/1028/key-expiry), or use a
   [tagged](https://tailscale.com/kb/1068/tags) auth key.
 
@@ -107,24 +107,23 @@ while the certificate is issued; the log shows `got cert` when it is done.
 
 - **Keep `RAILS_FORCE_SSL` and `RAILS_ASSUME_SSL` at `"false"`**, as in
   `compose.example.yml` (both default to `true` if left out). Tailscale tells
-  Sure when a request came in over HTTPS, so pages on the tailnet name already
+  Triton Finance when a request came in over HTTPS, so pages on the tailnet name already
   link to `https://`. With either set to `"true"`, `http://localhost:3000`
   redirects to `https://localhost:3000`, which doesn't work.
 - **`ALLOWED_HOSTS`**: if you set it, add your Tailscale name (for example
-  `sure.<tailnet>.ts.net`), and `localhost` if you still use port 3000. See
+  `triton-finance.<tailnet>.ts.net`), and `localhost` if you still use port 3000. See
   [Restricting who can reach your instance](docker.md#restricting-who-can-reach-your-instance).
 - **Email links**: if you send email, set `APP_DOMAIN` to the Tailscale name,
-  for example `APP_DOMAIN=sure.<tailnet>.ts.net`, so links in emails point
+  for example `APP_DOMAIN=triton-finance.<tailnet>.ts.net`, so links in emails point
   there (read **Passkeys** below first, as this can affect them). Keep it a
   bare host name, without `https://`, since it is also used
   for host checks, and make sure `compose.yml` passes it to both `web` and
   `worker`; see [Sending email (SMTP)](docker.md#sending-email-smtp). Emails
   are built outside a web request, so with the SSL settings above their links
-  still use `http://`, and this setup only answers on `https://`. Until
-  [#6289](https://github.com/we-promise/sure/issues/6289) is fixed, change
+  still use `http://`, and this setup only answers on `https://`. Change
   `http://` to `https://` in the address bar when you open one.
 - **Passkeys**: a passkey works only on the one domain it was registered for.
-  When `WEBAUTHN_RP_ID` is not set, Sure uses the RP ID from Rails
+  When `WEBAUTHN_RP_ID` is not set, Triton Finance uses the RP ID from Rails
   credentials if there is one, then `APP_DOMAIN`, then `localhost`. So setting
   `APP_DOMAIN` to the Tailscale name can move passkeys from `localhost` to that
   name, and passkeys already registered on `localhost` stop working, even on
@@ -148,15 +147,15 @@ while the certificate is issued; the log shows `got cert` when it is done.
     name): `WEBAUTHN_RP_ID=localhost` and
     `WEBAUTHN_ALLOWED_ORIGINS=http://localhost:3000`.
   - To use passkeys on the Tailscale name instead, and register them again
-    there: `WEBAUTHN_RP_ID=sure.<tailnet>.ts.net` and
-    `WEBAUTHN_ALLOWED_ORIGINS=https://sure.<tailnet>.ts.net`.
+    there: `WEBAUTHN_RP_ID=triton-finance.<tailnet>.ts.net` and
+    `WEBAUTHN_ALLOWED_ORIGINS=https://triton-finance.<tailnet>.ts.net`.
 
   See [WebAuthn MFA Configuration](webauthn.md).
 - <a id="only-through-tailscale"></a>**Only through Tailscale**: to stop other
   machines on your network, or the internet on a public server, from reaching
   port 3000, replace the `web` port mapping with
   `127.0.0.1:${PORT:-3000}:3000`, and remove the `[::]` mapping if you added
-  it for IPv6. The Tailscale container reaches Sure over the Docker network
+  it for IPv6. The Tailscale container reaches Triton Finance over the Docker network
   and doesn't need the published port. On Linux this needs Docker Engine 28.0
   or later: older releases let other machines on the same local network reach
   ports published to `127.0.0.1`.

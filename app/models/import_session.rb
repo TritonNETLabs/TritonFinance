@@ -4,7 +4,7 @@ class ImportSession < ApplicationRecord
   ConflictError = Class.new(StandardError)
   EnqueueError = Class.new(StandardError)
 
-  IMPORT_TYPES = %w[SureImport].freeze
+  IMPORT_TYPES = %w[TritonFinanceImport].freeze
   STATUSES = %w[pending importing complete failed].freeze
 
   belongs_to :family
@@ -78,7 +78,7 @@ class ImportSession < ApplicationRecord
   # Chunks caught by a worker kill between import!'s commit and the
   # complete-status write have their rows attached but still read importing.
   # Mark them complete so a re-publish skips them instead of importing the
-  # same rows twice (SureImport's split path would duplicate child entries).
+  # same rows twice (TritonFinanceImport's split path would duplicate child entries).
   # The chunk's summary was lost with the job; aggregate_chunk_summaries
   # tolerates the empty hash.
   def reconcile_committed_chunks!
@@ -101,11 +101,11 @@ class ImportSession < ApplicationRecord
   end
 
   def self.create_or_find_for!(family:, import_type:, client_session_id:, expected_chunks:)
-    import_type = import_type.presence || "SureImport"
+    import_type = import_type.presence || "TritonFinanceImport"
     expected_chunks = normalize_positive_integer(expected_chunks)
     unless IMPORT_TYPES.include?(import_type)
       session = new(import_type: import_type)
-      session.errors.add(:import_type, "must be SureImport")
+      session.errors.add(:import_type, "must be TritonFinanceImport")
       raise ActiveRecord::RecordInvalid.new(session)
     end
 
@@ -213,7 +213,7 @@ class ImportSession < ApplicationRecord
   def create_chunk!(sequence:, client_chunk_id:, checksum:, content:, filename:, content_type:)
     imports.create!(
       family: family,
-      type: "SureImport",
+      type: "TritonFinanceImport",
       sequence: sequence,
       client_chunk_id: client_chunk_id,
       checksum: checksum
@@ -405,7 +405,7 @@ class ImportSession < ApplicationRecord
     end
 
     def row_count_exceeded?
-      imports.sum(:rows_count) > SureImport.max_row_count
+      imports.sum(:rows_count) > TritonFinanceImport.max_row_count
     end
 
     def validate_publishable_chunks!

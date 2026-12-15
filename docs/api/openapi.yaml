@@ -1,11 +1,11 @@
 ---
 openapi: 3.0.3
 info:
-  title: Sure API
+  title: Triton Finance API
   version: v1
   description: OpenAPI documentation generated from executable request specs.
 servers:
-- url: https://app.sure.am
+- url: https://app.tritonfinance.example
   description: Production
 - url: http://localhost:3000
   description: Local development
@@ -41,7 +41,7 @@ components:
       properties:
         version:
           type: string
-          description: Running Sure version, without a v prefix.
+          description: Running Triton Finance version, without a v prefix.
         commit_sha:
           type: string
           nullable: true
@@ -1363,7 +1363,7 @@ components:
           nullable: true
           description: Merchant logo URL, or null when absent. Uploaded logos use
             GET /api/v1/merchants/{id}/logo with normal API read authentication and
-            a blob-checksum version query. Third-party URLs require no Sure credentials.
+            a blob-checksum version query. Third-party URLs require no Triton Finance credentials.
             Brandfetch URLs use the current instance settings.
     MerchantDetail:
       type: object
@@ -1385,7 +1385,7 @@ components:
           nullable: true
           description: Merchant logo URL, or null when absent. Uploaded logos use
             GET /api/v1/merchants/{id}/logo with normal API read authentication and
-            a blob-checksum version query. Third-party URLs require no Sure credentials.
+            a blob-checksum version query. Third-party URLs require no Triton Finance credentials.
             Brandfetch URLs use the current instance settings.
         type:
           type: string
@@ -2058,13 +2058,13 @@ components:
           type: string
           nullable: true
           description: The importing provider's type for the row, such as IBKR's "Withholding
-            Tax", when one is recorded. For CoinSpot, Sure sets it from the kind of
+            Tax", when one is recorded. For CoinSpot, Triton Finance sets it from the kind of
             movement.
         security_id:
           type: string
           format: uuid
           nullable: true
-          description: Sure security the row relates to (for example the one that
+          description: Triton Finance security the row relates to (for example the one that
             paid a dividend), when the importer recorded it. GET /api/v1/securities/{id}
             finds it only if an account holds or has traded it.
         exchange_rate:
@@ -2382,7 +2382,7 @@ components:
           minimum: 0
     ImportVerificationReadback:
       type: object
-      description: SureImport only. Expected NDJSON counts compared to family-scoped
+      description: TritonFinanceImport only. Expected NDJSON counts compared to family-scoped
         database readback after publish.
       properties:
         status:
@@ -2434,7 +2434,7 @@ components:
           nullable: true
     ImportVerification:
       type: object
-      description: SureImport only. Captured at upload and completed after import
+      description: TritonFinanceImport only. Captured at upload and completed after import
         publish.
       required:
       - expected_record_counts
@@ -2478,15 +2478,15 @@ components:
         rows_count:
           type: integer
           minimum: 0
-          description: CSV parsed non-header rows, or nonblank Sure NDJSON lines.
+          description: CSV parsed non-header rows, or nonblank Triton Finance NDJSON lines.
         valid_rows_count:
           type: integer
           minimum: 0
-          description: SureImport only. Valid NDJSON records.
+          description: TritonFinanceImport only. Valid NDJSON records.
         invalid_rows_count:
           type: integer
           minimum: 0
-          description: SureImport only. Invalid NDJSON records. CSV malformed content
+          description: TritonFinanceImport only. Invalid NDJSON records. CSV malformed content
             returns a 422 instead.
         entity_counts:
           type: object
@@ -2520,7 +2520,7 @@ components:
           - CategoryImport
           - RuleImport
           - MerchantImport
-          - SureImport
+          - TritonFinanceImport
         valid:
           type: boolean
         content:
@@ -2613,7 +2613,7 @@ components:
           - MerchantImport
           - PdfImport
           - QifImport
-          - SureImport
+          - TritonFinanceImport
         status:
           type: string
           enum:
@@ -2672,7 +2672,7 @@ components:
           - MerchantImport
           - PdfImport
           - QifImport
-          - SureImport
+          - TritonFinanceImport
         status:
           type: string
           enum:
@@ -2811,7 +2811,7 @@ components:
         type:
           type: string
           enum:
-          - SureImport
+          - TritonFinanceImport
         status:
           type: string
           enum:
@@ -5065,12 +5065,12 @@ components:
       properties:
         resolution:
           type: string
-          description: "`keep_sure` closes the conflict without mutating the publisher
+          description: "`keep_triton_finance` closes the conflict without mutating the publisher
             stream. `retry_after_repair` closes the conflict, moves the connection
             to repair_required, revokes queued work and credentials, and requires
             POST /repair before uploads resume."
           enum:
-          - keep_sure
+          - keep_triton_finance
           - retry_after_repair
     FinancekitCapabilities:
       type: object
@@ -6501,7 +6501,7 @@ paths:
       - Cash Flow
       description: Server-calculated income, spending, savings, and daily cumulative
         comparison in family currency. Uses the authenticated user’s finance accounts
-        and Sure reporting rules. Browser sessions do not authenticate this public
+        and Triton Finance reporting rules. Browser sessions do not authenticate this public
         API.
       parameters:
       - name: month
@@ -7754,7 +7754,7 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: X-Sure-Payload-SHA256
+      - name: X-Triton-Finance-Payload-SHA256
         in: header
         required: false
         schema:
@@ -8156,7 +8156,7 @@ paths:
   "/api/v1/import_sessions":
     post:
       summary: Create import session
-      description: Create or idempotently retrieve a multi-file SureImport session
+      description: Create or idempotently retrieve a multi-file TritonFinanceImport session
         keyed by client_session_id.
       tags:
       - Import Sessions
@@ -8203,8 +8203,8 @@ paths:
                 type:
                   type: string
                   enum:
-                  - SureImport
-                  description: Import session type. Only SureImport is supported.
+                  - TritonFinanceImport
+                  description: Import session type. Only TritonFinanceImport is supported.
                 client_session_id:
                   type: string
                   nullable: true
@@ -8267,7 +8267,7 @@ paths:
         type: string
     post:
       summary: Upload import session chunk
-      description: Attach an ordered Sure NDJSON chunk to an import session. Chunks
+      description: Attach an ordered Triton Finance NDJSON chunk to an import session. Chunks
         are idempotent by sequence and client_chunk_id with content verification.
       tags:
       - Import Sessions
@@ -8294,7 +8294,7 @@ paths:
                   description: Client-provided idempotency key for this chunk.
                 raw_file_content:
                   type: string
-                  description: Raw Sure NDJSON content. Each chunk is limited to 10MB.
+                  description: Raw Triton Finance NDJSON content. Each chunk is limited to 10MB.
           multipart/form-data:
             schema:
               type: object
@@ -8314,7 +8314,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Multipart Sure NDJSON file upload. Each chunk is limited
+                  description: Multipart Triton Finance NDJSON file upload. Each chunk is limited
                     to 10MB.
       parameters: []
       responses:
@@ -8364,7 +8364,7 @@ paths:
         type: string
     post:
       summary: Publish import session
-      description: Queue ordered chunk processing for a SureImport session. Later
+      description: Queue ordered chunk processing for a TritonFinanceImport session. Later
         chunks can reference source IDs mapped by earlier chunks.
       tags:
       - Import Sessions
@@ -8470,7 +8470,7 @@ paths:
           - MerchantImport
           - PdfImport
           - QifImport
-          - SureImport
+          - TritonFinanceImport
       responses:
         '200':
           description: imports filtered by type
@@ -8486,8 +8486,8 @@ paths:
                 "$ref": "#/components/schemas/ErrorResponse"
     post:
       summary: Create import
-      description: Create a new import from raw CSV content, inline Sure NDJSON content,
-        or an uploaded Sure NDJSON file. CSV content is limited to 10MB.
+      description: Create a new import from raw CSV content, inline Triton Finance NDJSON content,
+        or an uploaded Triton Finance NDJSON file. CSV content is limited to 10MB.
       tags:
       - Imports
       security:
@@ -8532,8 +8532,8 @@ paths:
               properties:
                 raw_file_content:
                   type: string
-                  description: Raw CSV or Sure NDJSON content as a string. CSV content
-                    is limited to 10MB. Required for SureImport unless a multipart
+                  description: Raw CSV or Triton Finance NDJSON content as a string. CSV content
+                    is limited to 10MB. Required for TritonFinanceImport unless a multipart
                     file is uploaded.
                 type:
                   type: string
@@ -8549,7 +8549,7 @@ paths:
                   - MerchantImport
                   - PdfImport
                   - QifImport
-                  - SureImport
+                  - TritonFinanceImport
                   description: Import type (defaults to TransactionImport when omitted).
                     MonarchImport is created in the web app and the API refuses it
                     with 422 unsupported_type. Any other type outside this list returns
@@ -8657,8 +8657,8 @@ paths:
               properties:
                 raw_file_content:
                   type: string
-                  description: Raw CSV or Sure NDJSON content as a string. CSV content
-                    is limited to 10MB. Required for SureImport unless a multipart
+                  description: Raw CSV or Triton Finance NDJSON content as a string. CSV content
+                    is limited to 10MB. Required for TritonFinanceImport unless a multipart
                     file is uploaded.
                 type:
                   type: string
@@ -8674,7 +8674,7 @@ paths:
                   - MerchantImport
                   - PdfImport
                   - QifImport
-                  - SureImport
+                  - TritonFinanceImport
                   description: Import type (defaults to TransactionImport when omitted).
                     MonarchImport is created in the web app and the API refuses it
                     with 422 unsupported_type. Any other type outside this list returns
@@ -8787,7 +8787,7 @@ paths:
     get:
       summary: Retrieve an import
       description: Retrieve detailed information about a specific import, including
-        configuration, row statistics, and SureImport readback verification when available.
+        configuration, row statistics, and TritonFinanceImport readback verification when available.
         An import made from an account statement the user cannot view returns 404.
       tags:
       - Imports
@@ -8873,7 +8873,7 @@ paths:
   "/api/v1/imports/preflight":
     post:
       summary: Validate import content without creating an import
-      description: Validate CSV or Sure NDJSON import content and return counts, headers,
+      description: Validate CSV or Triton Finance NDJSON import content and return counts, headers,
         warnings, and validation errors without persisting an import or enqueueing
         jobs. CSV content is limited to 10MB.
       tags:
@@ -8920,12 +8920,12 @@ paths:
               properties:
                 raw_file_content:
                   type: string
-                  description: Raw CSV or Sure NDJSON content as a string. CSV content
+                  description: Raw CSV or Triton Finance NDJSON content as a string. CSV content
                     is limited to 10MB.
                 file:
                   type: string
                   format: binary
-                  description: CSV or Sure NDJSON upload when using multipart/form-data.
+                  description: CSV or Triton Finance NDJSON upload when using multipart/form-data.
                     CSV files are limited to 10MB.
                 type:
                   type: string
@@ -8939,7 +8939,7 @@ paths:
                   - CategoryImport
                   - RuleImport
                   - MerchantImport
-                  - SureImport
+                  - TritonFinanceImport
                   description: Import type to validate (defaults to TransactionImport)
                 account_id:
                   type: string
@@ -9034,12 +9034,12 @@ paths:
               properties:
                 raw_file_content:
                   type: string
-                  description: Raw CSV or Sure NDJSON content as a string. CSV content
+                  description: Raw CSV or Triton Finance NDJSON content as a string. CSV content
                     is limited to 10MB.
                 file:
                   type: string
                   format: binary
-                  description: CSV or Sure NDJSON upload when using multipart/form-data.
+                  description: CSV or Triton Finance NDJSON upload when using multipart/form-data.
                     CSV files are limited to 10MB.
                 type:
                   type: string
@@ -9053,7 +9053,7 @@ paths:
                   - CategoryImport
                   - RuleImport
                   - MerchantImport
-                  - SureImport
+                  - TritonFinanceImport
                   description: Import type to validate (defaults to TransactionImport)
                 account_id:
                   type: string
@@ -9206,7 +9206,7 @@ paths:
     get:
       summary: List merchants
       parameters:
-      - name: X-Sure-Client
+      - name: X-Triton-Finance-Client
         in: header
         required: false
         description: Optional client category for daily installation telemetry. Also
@@ -9214,7 +9214,7 @@ paths:
         schema:
           type: string
           enum:
-          - sure_cli
+          - triton_finance_cli
           - flutter_android
           - flutter_ios
           - swift_mobile
@@ -10421,7 +10421,7 @@ paths:
         is cut to today and compared with the average of the same number of days from
         each of up to 12 earlier month starts, counting only windows that end before
         the period. The data behind the Reports section "Spending vs normal". Uses
-        the authenticated user''s finance accounts and Sure reporting rules. Experimental:
+        the authenticated user''s finance accounts and Triton Finance reporting rules. Experimental:
         the section is a preview feature, and how normal is defined may still change.'
       parameters:
       - name: start_date
@@ -12028,7 +12028,7 @@ paths:
         required: true
   "/api/v1/version":
     get:
-      summary: Get the running Sure version
+      summary: Get the running Triton Finance version
       tags:
       - Version
       description: Requires read or read_write access. Operators may explicitly enable

@@ -3,7 +3,7 @@
 class Api::V1::ImportSessionsController < Api::V1::BaseController
   before_action :ensure_read_scope, only: [ :show ]
   before_action :ensure_write_scope, only: [ :create, :create_chunk, :publish ]
-  # Import sessions only carry Sure imports, which write family configuration.
+  # Import sessions only carry Triton Finance imports, which write family configuration.
   before_action :reject_guest_writes!, only: [ :create, :create_chunk, :publish ]
   before_action :set_import_session, only: [ :show, :create_chunk, :publish ]
 
@@ -32,7 +32,7 @@ class Api::V1::ImportSessionsController < Api::V1::BaseController
   end
 
   def create_chunk
-    content, filename, content_type = sure_import_upload_attributes
+    content, filename, content_type = triton_finance_import_upload_attributes
     return unless content
 
     @import_session.attach_chunk!(
@@ -89,60 +89,60 @@ class Api::V1::ImportSessionsController < Api::V1::BaseController
       params[:sequence]
     end
 
-    def sure_import_upload_attributes
+    def triton_finance_import_upload_attributes
       if params[:file].present?
-        sure_import_file_upload_attributes(params[:file])
+        triton_finance_import_file_upload_attributes(params[:file])
       elsif params[:raw_file_content].present?
-        sure_import_raw_content_attributes(params[:raw_file_content].to_s)
+        triton_finance_import_raw_content_attributes(params[:raw_file_content].to_s)
       else
-        render_error("missing_content", "Provide a Sure NDJSON file or raw_file_content.", :unprocessable_entity)
+        render_error("missing_content", "Provide a Triton Finance NDJSON file or raw_file_content.", :unprocessable_entity)
         nil
       end
     end
 
-    def sure_import_file_upload_attributes(file)
-      if file.size > SureImport.max_ndjson_size
+    def triton_finance_import_file_upload_attributes(file)
+      if file.size > TritonFinanceImport.max_ndjson_size
         render_error(
           "file_too_large",
-          "File is too large. Maximum size is #{SureImport.max_ndjson_size / 1.megabyte}MB.",
+          "File is too large. Maximum size is #{TritonFinanceImport.max_ndjson_size / 1.megabyte}MB.",
           :unprocessable_entity
         )
         return
       end
 
       extension = File.extname(file.original_filename.to_s).downcase
-      unless SureImport::ALLOWED_NDJSON_CONTENT_TYPES.include?(file.content_type) || extension.in?(%w[.ndjson .json])
-        render_error("invalid_file_type", "Invalid file type. Please upload a Sure NDJSON file.", :unprocessable_entity)
+      unless TritonFinanceImport::ALLOWED_NDJSON_CONTENT_TYPES.include?(file.content_type) || extension.in?(%w[.ndjson .json])
+        render_error("invalid_file_type", "Invalid file type. Please upload a Triton Finance NDJSON file.", :unprocessable_entity)
         return
       end
 
-      sure_import_validated_attributes(
+      triton_finance_import_validated_attributes(
         content: file.read,
-        filename: file.original_filename.presence || "sure-import.ndjson",
+        filename: file.original_filename.presence || "triton-finance-import.ndjson",
         content_type: file.content_type.presence || "application/x-ndjson"
       )
     end
 
-    def sure_import_raw_content_attributes(content)
-      if content.bytesize > SureImport.max_ndjson_size
+    def triton_finance_import_raw_content_attributes(content)
+      if content.bytesize > TritonFinanceImport.max_ndjson_size
         render_error(
           "content_too_large",
-          "Content is too large. Maximum size is #{SureImport.max_ndjson_size / 1.megabyte}MB.",
+          "Content is too large. Maximum size is #{TritonFinanceImport.max_ndjson_size / 1.megabyte}MB.",
           :unprocessable_entity
         )
         return
       end
 
-      sure_import_validated_attributes(
+      triton_finance_import_validated_attributes(
         content: content,
-        filename: "sure-import.ndjson",
+        filename: "triton-finance-import.ndjson",
         content_type: "application/x-ndjson"
       )
     end
 
-    def sure_import_validated_attributes(content:, filename:, content_type:)
-      unless SureImport.valid_ndjson_first_line?(content)
-        render_error("invalid_ndjson", "Invalid Sure NDJSON content.", :unprocessable_entity)
+    def triton_finance_import_validated_attributes(content:, filename:, content_type:)
+      unless TritonFinanceImport.valid_ndjson_first_line?(content)
+        render_error("invalid_ndjson", "Invalid Triton Finance NDJSON content.", :unprocessable_entity)
         return
       end
 

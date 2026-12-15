@@ -14,7 +14,7 @@ module SharesightAccount::TransferLinking
 
       existing = leg_transaction.transfer
       return true if existing && [ existing.inflow_transaction_id, existing.outflow_transaction_id ].include?(other_transaction.id)
-      # Already linked to something else (by you or Sure's matching), so leave it.
+      # Already linked to something else (by you or Triton Finance's matching), so leave it.
       return false if existing || other_transaction.transfer
 
       inflow, outflow = leg.amount.negative? ? [ leg_transaction, other_transaction ] : [ other_transaction, leg_transaction ]

@@ -9,7 +9,7 @@ class <%= class_name %>Account::ProcessorTest < ActiveSupport::TestCase
     # @<%= file_name %>_item = <%= file_name %>_items(:configured_item)
     # @<%= file_name %>_account = <%= file_name %>_accounts(:test_account)
 
-    # Create a linked Sure account for the provider account
+    # Create a linked Triton Finance account for the provider account
     @account = @family.accounts.create!(
       name: "Test Account",
       balance: 10000,
@@ -21,7 +21,7 @@ class <%= class_name %>Account::ProcessorTest < ActiveSupport::TestCase
 <% end -%>
     )
 
-    # TODO: Link the provider account to the Sure account
+    # TODO: Link the provider account to the Triton Finance account
     # @<%= file_name %>_account.ensure_account_provider!(@account)
     # @<%= file_name %>_account.reload
   end

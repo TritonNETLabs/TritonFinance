@@ -47,7 +47,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     assert_equal "Groceries", transaction.category.name
     assert_equal "Market", transaction.merchant.name
     assert_equal [ "Weekly" ], transaction.tags.map(&:name)
-    assert_equal "sure_import_session:#{session.id}", entry.source
+    assert_equal "triton_finance_import_session:#{session.id}", entry.source
     assert_equal "Transaction:txn-1", entry.external_id
     assert_equal 1, session.summary.dig("transactions", "created")
 
@@ -130,7 +130,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     entity_chunk, transaction_chunk = session.imports.ordered_by_sequence.to_a
     assert_equal 1, entity_chunk.expected_record_counts["accounts"]
     assert_equal 1, transaction_chunk.expected_record_counts["transactions"]
-    assert_includes SureImport::VERIFICATION_STATUSES, entity_chunk.readback_verification["status"]
+    assert_includes TritonFinanceImport::VERIFICATION_STATUSES, entity_chunk.readback_verification["status"]
     assert_equal 1, entity_chunk.readback_verification.dig("checked_counts", "accounts")
     assert_equal 1, transaction_chunk.readback_verification.dig("checked_counts", "transactions")
     assert_equal 1, transaction_chunk.readback_verification.dig("actual_delta_counts", "transactions")
@@ -318,7 +318,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     )
     session.imports.update_all(rows_count: 0)
 
-    SureImport.stub(:max_row_count, 1) do
+    TritonFinanceImport.stub(:max_row_count, 1) do
       assert_raises(Import::MaxRowCountExceededError) { session.publish_later }
     end
 
@@ -438,7 +438,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     content = build_ndjson(transaction_records)
     chunk = session.imports.create!(
       family: @family,
-      type: "SureImport",
+      type: "TritonFinanceImport",
       sequence: 1,
       client_chunk_id: "entities",
       checksum: Digest::SHA256.hexdigest(content)
@@ -462,7 +462,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     content = build_ndjson(transaction_records)
     chunk = session.imports.create!(
       family: @family,
-      type: "SureImport",
+      type: "TritonFinanceImport",
       sequence: 1,
       client_chunk_id: "entities",
       checksum: Digest::SHA256.hexdigest(content)
@@ -520,7 +520,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     content = build_ndjson(entity_records)
     existing = session.imports.create!(
       family: @family,
-      type: "SureImport",
+      type: "TritonFinanceImport",
       sequence: 1,
       client_chunk_id: "entities",
       checksum: Digest::SHA256.hexdigest(content)
@@ -557,7 +557,7 @@ class ImportSessionTest < ActiveSupport::TestCase
 
     session = ImportSession.create_or_find_for!(
       family: @family,
-      import_type: "SureImport",
+      import_type: "TritonFinanceImport",
       client_session_id: "race-session",
       expected_chunks: 2
     )
@@ -573,7 +573,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     @family.import_sessions.stub(:find_or_initialize_by, racing_session) do
       session = ImportSession.create_or_find_for!(
         family: @family,
-        import_type: "SureImport",
+        import_type: "TritonFinanceImport",
         client_session_id: "race-session",
         expected_chunks: 2
       )
@@ -590,7 +590,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     error = assert_raises(ImportSession::ConflictError) do
       ImportSession.create_or_find_for!(
         family: @family,
-        import_type: "SureImport",
+        import_type: "TritonFinanceImport",
         client_session_id: "race-session",
         expected_chunks: 3
       )
@@ -626,7 +626,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     assert_equal "(blank)", session.imports.first.error_details["source_id"]
   end
 
-  test "session mode imports rule records exported by Sure packages" do
+  test "session mode imports rule records exported by Triton Finance packages" do
     source_family = Family.create!(name: "Rule Export Source", currency: "USD", locale: "en")
     # Without the matcher and Bayes rules a new family starts with.
     source_family.rules.destroy_all
@@ -676,7 +676,7 @@ class ImportSessionTest < ActiveSupport::TestCase
     assert_not session.valid?
     assert_includes session.errors[:client_session_id], "is too long (maximum is 255 characters)"
 
-    import = @family.imports.build(type: "SureImport", client_chunk_id: "x" * 256)
+    import = @family.imports.build(type: "TritonFinanceImport", client_chunk_id: "x" * 256)
 
     assert_not import.valid?
     assert_includes import.errors[:client_chunk_id], "is too long (maximum is 255 characters)"
@@ -725,7 +725,7 @@ class ImportSessionTest < ActiveSupport::TestCase
 
   test "client idempotency keys are stripped before validation" do
     session = @family.import_sessions.create!(client_session_id: "  session-1  ")
-    import = @family.imports.create!(type: "SureImport", client_chunk_id: "  chunk-1  ")
+    import = @family.imports.create!(type: "TritonFinanceImport", client_chunk_id: "  chunk-1  ")
     category = @family.categories.create!(name: "Mapping Category")
     mapping = session.source_mappings.create!(
       family: @family,
@@ -741,7 +741,7 @@ class ImportSessionTest < ActiveSupport::TestCase
 
   test "session status payloads must remain JSON objects" do
     session = @family.import_sessions.build(summary: [], error_details: "failed")
-    import = @family.imports.build(type: "SureImport", summary: [], error_details: "failed")
+    import = @family.imports.build(type: "TritonFinanceImport", summary: [], error_details: "failed")
 
     assert_not session.valid?
     assert_includes session.errors[:summary], "must be an object"

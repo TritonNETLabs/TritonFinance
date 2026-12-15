@@ -25,7 +25,7 @@ class KrakenAccount::LedgerProcessorTest < ActiveSupport::TestCase
   end
 
   # ---------------------------------------------------------------------------
-  # sign convention: Sure uses negative = inflow, positive = outflow
+  # sign convention: Triton Finance uses negative = inflow, positive = outflow
   # ---------------------------------------------------------------------------
 
   test "creates a deposit entry with negative amount (inflow)" do
@@ -39,7 +39,7 @@ class KrakenAccount::LedgerProcessorTest < ActiveSupport::TestCase
 
     entry = @account.entries.find_by(external_id: "kraken_ledger_LABC01", source: "kraken")
     assert entry, "deposit entry must exist"
-    assert entry.amount.negative?, "deposit is an inflow — must be negative in Sure's convention"
+    assert entry.amount.negative?, "deposit is an inflow — must be negative in Triton Finance's convention"
     assert_in_delta(-1000.0, entry.amount.to_f, 0.01)
     assert_equal "USD", entry.currency
     assert_match(/Deposit.*USD/, entry.name)
@@ -62,7 +62,7 @@ class KrakenAccount::LedgerProcessorTest < ActiveSupport::TestCase
 
     entry = @account.entries.find_by(external_id: "kraken_ledger_LWIT01", source: "kraken")
     assert entry
-    assert entry.amount.positive?, "withdrawal is an outflow — must be positive in Sure's convention"
+    assert entry.amount.positive?, "withdrawal is an outflow — must be positive in Triton Finance's convention"
     assert_in_delta 500.0, entry.amount.to_f, 0.01
     assert_match(/Withdrawal.*USD/, entry.name)
     assert_equal "Withdrawal",    entry.entryable.investment_activity_label

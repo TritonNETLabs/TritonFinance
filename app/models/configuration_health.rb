@@ -96,7 +96,7 @@ class ConfigurationHealth
 
     def email_sender_configured?
       sender = Mail::Address.new(ApplicationMailer.default[:from].to_s)
-      sender.local.present? && sender.domain.present? && sender.address != "sender@sure.local"
+      sender.local.present? && sender.domain.present? && sender.address != "sender@tritonfinance.local"
     rescue Mail::Field::ParseError
       false
     end

@@ -155,11 +155,11 @@ class SophtronEntry::Processor
 
     # Parses and converts the transaction amount.
     #
-    # Sure stores outflows as positive and inflows as negative. Most Sophtron
+    # Triton Finance stores outflows as positive and inflows as negative. Most Sophtron
     # feeds sign amounts from the account holder's side (negative = money out),
     # so the amount is negated. A credit card feed signed from the lender's side
     # already reports charges as positive and payments as negative, which is
-    # Sure's convention, so its amounts are kept as reported.
+    # Triton Finance's convention, so its amounts are kept as reported.
     #
     # @return [BigDecimal] The converted amount
     # @raise [ArgumentError] if the amount cannot be parsed

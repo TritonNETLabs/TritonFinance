@@ -134,7 +134,7 @@ pl:
       coming_soon: Wprowadzenie już wkrótce
       description: Pracujemy nad bogatszym wprowadzeniem, które pozna Twoje cele,
         kamienie milowe i codzienne potrzeby. Na razie przejdź do czatu w panelu bocznym,
-        aby porozmawiać z Sure i powiedzieć, na jakim etapie finansowej podróży jesteś.
+        aby porozmawiać z Triton Finance i powiedzieć, na jakim etapie finansowej podróży jesteś.
       not_authorized: Wprowadzenie jest dostępne tylko dla użytkowników gościnnych.
       start_chatting: Rozpocznij rozmowę
       welcome: Witaj!
@@ -144,20 +144,20 @@ pl:
       title: Polityka prywatności
     redis_configuration_error:
       heading: Wymagana konfiguracja Redis
-      page_title: Wymagana konfiguracja Redis - Sure
+      page_title: Wymagana konfiguracja Redis - Triton Finance
       refresh_hint: Po skonfigurowaniu Redis odśwież tę stronę, aby kontynuować.
       refresh_page: Odśwież stronę
       setup_guide_hint: Skonfiguruj Redis według naszego pełnego przewodnika Docker
-      subheading: Twoja samodzielnie hostowana instalacja Sure wymaga poprawnie skonfigurowanego
+      subheading: Twoja samodzielnie hostowana instalacja Triton Finance wymaga poprawnie skonfigurowanego
         Redis.
       view_setup_guide: Zobacz przewodnik konfiguracji
-      why_required_body: Sure używa Redis do obsługi zadań Sidekiq w tle, takich jak
+      why_required_body: Triton Finance używa Redis do obsługi zadań Sidekiq w tle, takich jak
         synchronizacja danych kont, przetwarzanie importów i inne operacje utrzymujące
         aktualność Twoich danych finansowych.
       why_required_title: Dlaczego Redis jest wymagany?
     release_notes_unavailable:
       body_html: "<p>Nie udało się teraz pobrać najnowszych informacji o wydaniu.
-        Spróbuj ponownie później albo odwiedź bezpośrednio naszą <a href='https://github.com/we-promise/sure/releases'
+        Spróbuj ponownie później albo odwiedź bezpośrednio naszą <a href='https://github.com/tritonnetlabs/TritonFinance/releases'
         target='_blank' rel='noopener noreferrer'>stronę wydań na GitHubie</a>.</p>"
       name: Informacje o wydaniu niedostępne
     terms:

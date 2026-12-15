@@ -4,7 +4,7 @@ require "test_helper"
 
 class FamilyPolicyTest < ActiveSupport::TestCase
   def setup
-    @super_admin = users(:sure_support_staff)
+    @super_admin = users(:triton_finance_support_staff)
 
     @regular_user = users(:family_member)
     @regular_user.update!(role: :member)

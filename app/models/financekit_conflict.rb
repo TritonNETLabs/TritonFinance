@@ -8,7 +8,7 @@ class FinancekitConflict < ApplicationRecord
   scope :open, -> { where(status: "open") }
 
   def resolve!(user:, resolution:)
-    Financekit.require!(%w[keep_sure retry_after_repair].include?(resolution), "invalid_resolution")
+    Financekit.require!(%w[keep_triton_finance retry_after_repair].include?(resolution), "invalid_resolution")
     financekit_item.with_lock do
       lock!
       Financekit.require!(status == "open", "conflict_already_resolved", 409)

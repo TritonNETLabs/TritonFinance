@@ -1,5 +1,5 @@
-import 'package:sure_mobile/models/category.dart';
-import 'package:sure_mobile/services/categories_service.dart';
+import 'package:triton_finance_mobile/models/category.dart';
+import 'package:triton_finance_mobile/services/categories_service.dart';
 
 /// Answers `GET /api/v1/categories` lookups without the network.
 class FakeCategoriesService extends CategoriesService {

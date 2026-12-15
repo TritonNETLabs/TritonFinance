@@ -16,7 +16,7 @@
 class Provider::Questrade
   include HTTParty
 
-  headers "User-Agent" => "Sure Finance Questrade Client"
+  headers "User-Agent" => "Triton Finance Questrade Client"
   default_options.merge!(verify: true, ssl_verify_mode: OpenSSL::SSL::VERIFY_PEER, timeout: 120)
 
   LOGIN_URL         = "https://login.questrade.com/oauth2/token"
@@ -60,7 +60,7 @@ class Provider::Questrade
     get_json("v1/accounts")
   end
 
-  # GET /v1/accounts/:id/positions  (Sure calls these "holdings")
+  # GET /v1/accounts/:id/positions  (Triton Finance calls these "holdings")
   def get_holdings(account_id:)
     get_json("v1/accounts/#{account_id}/positions")
   end

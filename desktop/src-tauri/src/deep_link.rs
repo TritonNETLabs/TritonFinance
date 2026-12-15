@@ -5,17 +5,17 @@ pub struct DeepLinkTarget {
     pub path: String,
 }
 
-/// The result of an SSO handoff deep link: `sure://sso/callback?code=...` returns
-/// `Ok(code)`, `sure://sso/callback?error=...` returns `Err(error)`.
+/// The result of an SSO handoff deep link: `tritonfinance://sso/callback?code=...` returns
+/// `Ok(code)`, `tritonfinance://sso/callback?error=...` returns `Err(error)`.
 pub enum SsoCallback {
     Code(String),
     Error(String),
 }
 
-/// Parse a `sure://sso/callback` deep link, or None if it is not one.
+/// Parse a `tritonfinance://sso/callback` deep link, or None if it is not one.
 pub fn parse_sso_callback(url: &str) -> Option<SsoCallback> {
     let parsed = Url::parse(url).ok()?;
-    if parsed.scheme() != "sure" || parsed.host_str() != Some("sso") || parsed.path() != "/callback" {
+    if parsed.scheme() != "tritonfinance" || parsed.host_str() != Some("sso") || parsed.path() != "/callback" {
         return None;
     }
     let mut code = None;
@@ -35,11 +35,11 @@ pub fn parse_sso_callback(url: &str) -> Option<SsoCallback> {
 }
 
 pub fn parse(url: &str) -> Option<DeepLinkTarget> {
-    if !url.starts_with("sure://") {
+    if !url.starts_with("tritonfinance://") {
         return None;
     }
     let parsed = Url::parse(url).ok()?;
-    if parsed.scheme() != "sure" {
+    if parsed.scheme() != "tritonfinance" {
         return None;
     }
     let host = parsed.host_str()?;

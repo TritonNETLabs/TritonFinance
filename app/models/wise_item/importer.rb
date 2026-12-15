@@ -31,10 +31,10 @@ class WiseItem::Importer
   # syncs ("wise_missing_count" on its stored copy), then left as stored.
   MISSING_TRANSFER_REREADS = 3
 
-  # What Sure attaches to a stored transfer row: the activity Wise shows for
+  # What Triton Finance attaches to a stored transfer row: the activity Wise shows for
   # the transfer and the refund credit of a refunded payout.
   ENRICHMENT_KEYS = %w[wise_activity wise_refund_activity].freeze
-  # A re-fetched copy of a row keeps what Sure attached to the stored copy
+  # A re-fetched copy of a row keeps what Triton Finance attached to the stored copy
   # unless it brings its own, so a sync whose activities do not reach that
   # far back (or failed) loses nothing: the enrichment, the balance replay's
   # marks, which only the replay changes (WiseItem::BalanceReplay), and the
@@ -56,7 +56,7 @@ class WiseItem::Importer
   PaginationError = Class.new(StandardError)
 
   # How many syncs in a row both balance lists must arrive in full without a
-  # stored balance before Sure takes it as closed.
+  # stored balance before Triton Finance takes it as closed.
   CLOSURE_ABSENCES = 2
 
   attr_reader :wise_item, :wise_provider, :sync_start_date
@@ -227,7 +227,7 @@ class WiseItem::Importer
       wise_account.update!(raw_payload: payload.except("closed_at", "absent_count"))
       if payload["closed_at"].present?
         capture_debug_log(category: "provider_sync", level: "info", wise_account: wise_account, operation: "balances",
-                          message: "WiseItem::Importer - Wise lists a balance Sure had marked closed again; it is open again")
+                          message: "WiseItem::Importer - Wise lists a balance Triton Finance had marked closed again; it is open again")
       end
       true
     end
@@ -240,7 +240,7 @@ class WiseItem::Importer
         wise_account.update!(current_balance: 0, reserved_balance: 0,
                              raw_payload: payload.merge("absent_count" => absences, "closed_at" => Time.current.utc.iso8601))
         capture_debug_log(category: "provider_sync", level: "info", wise_account: wise_account, operation: "balances",
-                          message: "WiseItem::Importer - Wise no longer lists a balance; Sure marks it closed at 0",
+                          message: "WiseItem::Importer - Wise no longer lists a balance; Triton Finance marks it closed at 0",
                           absent_count: absences)
       end
       true
@@ -522,7 +522,7 @@ class WiseItem::Importer
       end
     end
 
-    # Where the history Sure imports starts: the given full history start,
+    # Where the history Triton Finance imports starts: the given full history start,
     # unless a sync start date (the sync's or the item's) says otherwise;
     # an item that imports the whole history starts at the earlier of the
     # two. A start date is where the history starts, not where every sync
@@ -654,7 +654,7 @@ class WiseItem::Importer
     # /v1/transfers and activity rows) hand their movements over to the
     # statement rows that carry them (WiseItem::StatementMigration).
     #
-    # A 403 Sure cannot get past (#statements_refused?) means the token
+    # A 403 Triton Finance cannot get past (#statements_refused?) means the token
     # cannot read statements this sync: the other balances without statement
     # rows are not asked, and it is logged once, not counted as a failure. A
     # balance that holds statement rows is still asked, and a 403 on it (also
@@ -796,7 +796,7 @@ class WiseItem::Importer
 
     # Each statement row carries the balance after it (runningBalance), so
     # consecutive rows chain: previous + amount = running. A break suggests
-    # Sure reads the amounts wrongly (a credit's amount is taken as already
+    # Triton Finance reads the amounts wrongly (a credit's amount is taken as already
     # net of its fee), so it is logged for support: counts only, and how
     # many breaks the row's own fee would explain. Rows at the same time may
     # come in any order, so a row chains from any row of its own time or of
@@ -837,7 +837,7 @@ class WiseItem::Importer
     end
 
     # A 403 without an SCA challenge (the token may not read statements at
-    # all), or with one Sure cannot sign as no SCA key is configured
+    # all), or with one Triton Finance cannot sign as no SCA key is configured
     # (Provider::Wise answers a challenge with a signed retry whenever one
     # is, so with a key a challenged 403 is Wise refusing that answer).
     def statements_refused?(error)
@@ -1032,7 +1032,7 @@ class WiseItem::Importer
     # way (a conversion's copy on every balance, interest copied to every
     # jar, a payout Wise cancelled), and the entries of rows handed over to
     # statement rows or that book nothing here now. The balance's entries a
-    # row Sure holds can have booked (#booked_external_ids of the balance's
+    # row Triton Finance holds can have booked (#booked_external_ids of the balance's
     # stored rows and of every payload this sync stores, item_ids), added to
     # what an earlier such sync left, are kept on the balance until a
     # clean-up after a complete import has used them (WiseAccount
@@ -1148,7 +1148,7 @@ class WiseItem::Importer
     # holdings move without rows), without statement coverage (statement rows
     # are not replayed), no jar in its currency (jar moves and interest), no
     # other open balance in its currency, no stored credit for a transfer
-    # Sure does not have (it may be a transfer Wise lists late), and Wise
+    # Triton Finance does not have (it may be a transfer Wise lists late), and Wise
     # held the same amount before and after the fetch.
     def balances_to_replay(payloads)
       return [] unless full_history? && @fetch_failures.zero? && @live_amounts.any?
@@ -1184,7 +1184,7 @@ class WiseItem::Importer
       covered && payload.none? { |row| unmatched_transfer_activity?(row) }
     end
 
-    # Activities of transfers are stored only for transfers Sure does not
+    # Activities of transfers are stored only for transfers Triton Finance does not
     # have (#transfer_activity_route).
     def unmatched_transfer_activity?(row)
       WiseActivity::Processor.activity_row?(row) &&
@@ -1233,7 +1233,7 @@ class WiseItem::Importer
 
         message =
           if outcome.success?
-            "replays to its live amount, but part of it went into a split payment share Sure cannot confirm " \
+            "replays to its live amount, but part of it went into a split payment share Triton Finance cannot confirm " \
               "(#{outcome.funding_withheld}); its funding marks stay as they were"
           else
             "does not replay to its live amount (#{outcome.reason}); its funding and split marks stay as they were"
@@ -1335,7 +1335,7 @@ class WiseItem::Importer
 
     # The times whose rows each balance takes, { wise_account id => { from:,
     # before:, through:, debits_from:, credits_before: } }. A closed balance
-    # takes the rows created until Sure found it closed (`through`), and a jar
+    # takes the rows created until Triton Finance found it closed (`through`), and a jar
     # those from a day before Wise opened it (`from`). Wise keeps one STANDARD
     # balance per currency, so two of them mean the currency was closed and
     # opened again under a new balance id: the older one takes the rows from
@@ -1429,12 +1429,12 @@ class WiseItem::Importer
       activities.max_by { |activity| [ activity_created_at(activity)&.to_f || -Float::INFINITY, activity["id"].to_s ] }
     end
 
-    # Tells support about transfers Sure cannot book in full, once per change
-    # (a new transfer, a new status, a new enrichment): a status Sure does not
+    # Tells support about transfers Triton Finance cannot book in full, once per change
+    # (a new transfer, a new status, a new enrichment): a status Triton Finance does not
     # book (Wise's "unknown" or an undocumented one), several activities
     # sharing a transfer's id, and pay-ins whose activity shows a debit or
     # another currency. Another balance may have paid such a pay-in ("send to
-    # myself"), but Wise does not say, so Sure books only the credit.
+    # myself"), but Wise does not say, so Triton Finance books only the credit.
     def report_transfer_notes(transfers, stored_transfers, transfer_activities)
       unknown_status = []
       shared = []
@@ -1455,7 +1455,7 @@ class WiseItem::Importer
       end
 
       log_transfer_note(unknown_status, level: "warn",
-                                        message: "have a status Sure does not book; they stay unbooked until Wise moves them on",
+                                        message: "have a status Triton Finance does not book; they stay unbooked until Wise moves them on",
                                         statuses: unknown_status.map { |transfer| transfer["status"].to_s }.uniq)
       log_transfer_note(shared, level: "info",
                                 message: "share their id with several activities; the one created closest to the transfer that fits its direction is used",
@@ -1498,7 +1498,7 @@ class WiseItem::Importer
       )
     end
 
-    # A re-fetched row replaces its stored copy but keeps what Sure attached
+    # A re-fetched row replaces its stored copy but keeps what Triton Finance attached
     # to that copy (STICKY_ROW_KEYS) unless it brings its own.
     def merge_transaction_payloads(transactions)
       transactions.each_with_object({}) do |transaction, merged|
@@ -1624,7 +1624,7 @@ class WiseItem::Importer
     # The jar a move between a balance and a jar belongs to, decided once
     # per sync and activity: { jar: } or { state: } when there is none:
     #   :conversion    a conversion between two balances, no jar named
-    #   :unidentified  a move in one currency whose jar Sure cannot tell
+    #   :unidentified  a move in one currency whose jar Triton Finance cannot tell
     #   :ambiguous     several jars fit (`candidates:`)
     # A move first routed to a jar stays with it (#routing_decision). Else
     # the title decides: a jar in the currency of the move's jar side
@@ -1805,10 +1805,10 @@ class WiseItem::Importer
     #   :conversion  both sides of a move between the profile's own balances
     #   :holding     interest, cashback and fees on holdings
     #   :single_leg  the balance(s) that paid or received it
-    #   :transfer    none: it enriches a transfer Sure has (#enrich_transfer)
+    #   :transfer    none: it enriches a transfer Triton Finance has (#enrich_transfer)
     #   :deferred    none yet: a credit for a transfer this sync could not
     #                look for, as its transfer list did not arrive
-    #   :unbooked    none: a type Sure does not book (wrapper types whose
+    #   :unbooked    none: a type Triton Finance does not book (wrapper types whose
     #                money moves as /v1/transfers transfers, card checks,
     #                types not seen yet), or a debit for an unknown transfer
     def activity_route(activity, stored: false)
@@ -1821,7 +1821,7 @@ class WiseItem::Importer
       end
     end
 
-    # The activity of a transfer Sure has only enriches it. A credit for one
+    # The activity of a transfer Triton Finance has only enriches it. A credit for one
     # it does not have (paid into the account details from a bank or another
     # Wise profile, which /v1/transfers does not list) is booked, but a new
     # one only when this sync's transfer list would show that transfer: not
@@ -1867,7 +1867,7 @@ class WiseItem::Importer
       wise_account.jar? != WiseActivity::Processor.jar_deposit?(activity)
     end
 
-    # Transfers Sure has: listed or read this sync, or stored on any balance.
+    # Transfers Triton Finance has: listed or read this sync, or stored on any balance.
     def known_transfer_ids(transfers)
       stored = wise_item.wise_accounts.flat_map do |wise_account|
         Array(wise_account.raw_transactions_payload).select { |row| transfer_row?(row) }
@@ -1918,7 +1918,7 @@ class WiseItem::Importer
     end
 
     # Tells support, once per sync, about this sync's activities that book on
-    # no balance or that Sure books on its own judgement: types it does not
+    # no balance or that Triton Finance books on its own judgement: types it does not
     # book (counted per type), credits for transfers it does not have
     # (booked, or deferred while the transfer list failed), activities in a
     # currency no balance holds, split payments in a currency none of their
@@ -1972,7 +1972,7 @@ class WiseItem::Importer
         category: "provider_sync",
         level: unclear.positive? ? "warn" : "info",
         message: "WiseItem::Importer - Wise activities this sync that book on no balance or on one side only, or that " \
-                 "are booked as payments into the account for transfers Sure does not have",
+                 "are booked as payments into the account for transfers Triton Finance does not have",
         operation: "activity_routing",
         unbooked_type_counts: unbooked.presence,
         unmatched_transfer_count: unmatched.nonzero?,

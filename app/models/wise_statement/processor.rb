@@ -13,7 +13,7 @@ class WiseStatement::Processor
   # What a statement row's entries are keyed by (wise_statement_<id>). Wise
   # reuses a transfer's reference on its refund, so rows after the first
   # with a reference carry their own id ("wise_statement_id", see
-  # WiseItem::StatementMigration). Sure's own marks stay out of the
+  # WiseItem::StatementMigration). Triton Finance's own marks stay out of the
   # fallback digest, as they change between syncs.
   def self.transaction_id(statement)
     statement["wise_statement_id"].presence || statement["referenceNumber"].presence || statement["id"].presence ||
@@ -159,7 +159,7 @@ class WiseStatement::Processor
     end
 
     # Wise statements use a signed amount: credits are positive and debits are
-    # negative. Sure uses the opposite sign convention for imported entries.
+    # negative. Triton Finance uses the opposite sign convention for imported entries.
     # A debit's amount is its whole balance impact, so the fee (booked on its
     # own) is taken out to match the transfer importer's net amount. A
     # credit's amount is what reached the balance, already net of its fee,

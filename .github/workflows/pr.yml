@@ -12,7 +12,7 @@ on:
       - '!charts/**'
       - '!mobile/**'
       - '!desktop/**'
-      - 'charts/sure/Chart.yaml'
+      - 'charts/triton-finance/Chart.yaml'
       - 'mobile/pubspec.yaml'
 
 permissions:

@@ -15,7 +15,7 @@ class Provider::Wise
   RETRIES = 3
   RETRY_MAX_WAIT = 60
 
-  headers "User-Agent" => "Sure Finance Wise Client"
+  headers "User-Agent" => "Triton Finance Wise Client"
   default_options.merge!({ timeout: 120 }.merge(httparty_ssl_options))
 
   # Wise header carrying the one-time-token challenge on a 403 that requires

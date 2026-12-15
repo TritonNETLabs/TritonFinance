@@ -206,22 +206,22 @@ class TradeRepublicItemTest < ActiveSupport::TestCase
       currency: "EUR"
     )
 
-    cash_sure = item.family.accounts.create!(
+    cash_triton_finance = item.family.accounts.create!(
       name: "TR Cash Order",
       balance: 0,
       cash_balance: 0,
       currency: "EUR",
       accountable: Depository.new
     )
-    portfolio_sure = item.family.accounts.create!(
+    portfolio_triton_finance = item.family.accounts.create!(
       name: "TR Portfolio Order",
       balance: 0,
       cash_balance: 0,
       currency: "EUR",
       accountable: Investment.new
     )
-    cash.ensure_account_provider!(cash_sure)
-    portfolio.ensure_account_provider!(portfolio_sure)
+    cash.ensure_account_provider!(cash_triton_finance)
+    portfolio.ensure_account_provider!(portfolio_triton_finance)
 
     processed_kinds = []
     fake_processor = Object.new

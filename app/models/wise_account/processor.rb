@@ -79,12 +79,12 @@ class WiseAccount::Processor
       Sentry.capture_exception(e) { |s| s.set_tags(wise_account_id: wise_account.id) }
     end
 
-    # A balance whose whole history Sure has imported was 0 the day before
+    # A balance whose whole history Triton Finance has imported was 0 the day before
     # Wise opened it (WiseAccount#opening_date), so its opening anchor (made
     # at the live balance, two years back, when the account was created) is
     # moved there, or to the day before an entry booked even earlier. Only
     # after a complete import whose coverage reaches the balance's creation,
-    # for an anchor Sure set (#set_by_sure?), on an account holding nothing
+    # for an anchor Triton Finance set (#set_by_triton_finance?), on an account holding nothing
     # but Wise transactions. Never raises.
     def repair_opening_anchor
       return unless import_complete
@@ -101,11 +101,11 @@ class WiseAccount::Processor
       date = [ opening_date, manager.oldest_entry_date&.prev_day ].compact.min
       return if anchor.date == date && anchor.amount.zero?
 
-      unless set_by_sure?(anchor)
+      unless set_by_triton_finance?(anchor)
         capture_debug_log(
           category: "provider_sync",
           level: "info",
-          message: "WiseAccount::Processor - Kept an opening balance Sure does not recognise as its own, although the Wise history starts at 0 on another day",
+          message: "WiseAccount::Processor - Kept an opening balance Triton Finance does not recognise as its own, although the Wise history starts at 0 on another day",
           operation: "opening_anchor",
           opening_date: date.iso8601,
           kept_opening_date: anchor.date.iso8601
@@ -144,12 +144,12 @@ class WiseAccount::Processor
       )
     end
 
-    # An opening anchor is Sure's to move when it is as Sure last set it
-    # (WiseAccount#written_opening_anchor) or, on an account Sure never set
+    # An opening anchor is Triton Finance's to move when it is as Triton Finance last set it
+    # (WiseAccount#written_opening_anchor) or, on an account Triton Finance never set
     # one for, still the default made with the account (#default_anchor?).
     # One a person changed is theirs: the valuation drawer saves an edit
     # without marking it user_modified.
-    def set_by_sure?(anchor)
+    def set_by_triton_finance?(anchor)
       return false if anchor.user_modified?
 
       written = wise_account.written_opening_anchor

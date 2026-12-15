@@ -6,7 +6,7 @@
 # --------
 #
 # This file is an example Docker Compose configuration for self hosting
-# Sure on your local machine or on a cloud VPS.
+# Triton Finance on your local machine or on a cloud VPS.
 #
 # The configuration below is a "standard" setup that works out of the box,
 # but if you're running this outside of a local network, it is recommended
@@ -17,14 +17,14 @@
 #
 # To run this, you should read the setup guide:
 #
-# https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md
+# https://github.com/tritonnetlabs/TritonFinance/blob/main/docs/hosting/docker.md
 #
 # Troubleshooting:
 # ----------------
 #
-# Problems? Swing by our Discord or open a Discussion here:
+# Problems? Open a Discussion here:
 #
-# https://github.com/we-promise/sure/discussions/categories/general
+# https://github.com/tritonnetlabs/TritonFinance/discussions/categories/general
 #
 # IPv6 Note (Yahoo Finance Sync, others?):
 # ----------------------------------------
@@ -47,9 +47,9 @@
 x-db-image: &db_image postgres:18
 
 x-db-env: &db_env
-  POSTGRES_USER: ${POSTGRES_USER:-sure_user}
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sure_password}
-  POSTGRES_DB: ${POSTGRES_DB:-sure_production}
+  POSTGRES_USER: ${POSTGRES_USER:-triton_finance_user}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-triton_finance_password}
+  POSTGRES_DB: ${POSTGRES_DB:-triton_finance_production}
 
 x-rails-env: &rails_env
   <<: *db_env
@@ -61,7 +61,7 @@ x-rails-env: &rails_env
   # it already runs with (the old default if you never set one), or data
   # already encrypted under keys derived from it becomes unreadable. See
   # "Upgrading an install that is already running" in docs/hosting/docker.md.
-  SECRET_KEY_BASE: "${SECRET_KEY_BASE:?Set SECRET_KEY_BASE in your .env file. New install: openssl rand -hex 64. Existing install: keep the key it already runs with, do not generate a new one; see https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md#upgrading-an-install-that-is-already-running-keep-your-secret_key_base}"
+  SECRET_KEY_BASE: "${SECRET_KEY_BASE:?Set SECRET_KEY_BASE in your .env file. New install: openssl rand -hex 64. Existing install: keep the key it already runs with, do not generate a new one; see https://github.com/tritonnetlabs/TritonFinance/blob/main/docs/hosting/docker.md#upgrading-an-install-that-is-already-running-keep-your-secret_key_base}"
   # Optional but recommended: set these explicitly instead of relying on the
   # SECRET_KEY_BASE auto-derivation fallback. Generate with: bin/rails db:encryption:init
   # Set all three or none. Adding them to an instance that already has data
@@ -104,7 +104,7 @@ x-rails-env: &rails_env
 
 services:
   web:
-    image: ghcr.io/we-promise/sure:${SURE_IMAGE_TAG:-stable}
+    image: ghcr.io/tritonnetlabs/tritonfinance:${TRITON_FINANCE_IMAGE_TAG:-stable}
     volumes:
       - app-storage:/rails/storage
     ports:
@@ -126,10 +126,10 @@ services:
       - 8.8.8.8
       - 1.1.1.1
     networks:
-      - sure_net
+      - triton_finance_net
 
   worker:
-    image: ghcr.io/we-promise/sure:${SURE_IMAGE_TAG:-stable}
+    image: ghcr.io/tritonnetlabs/tritonfinance:${TRITON_FINANCE_IMAGE_TAG:-stable}
     command: bundle exec sidekiq
     volumes:
       - app-storage:/rails/storage
@@ -145,7 +145,7 @@ services:
     environment:
       <<: *rails_env
     networks:
-      - sure_net
+      - triton_finance_net
 
   db-version-check:
     # Runs before `db`. If the data volume was created by another PostgreSQL
@@ -159,9 +159,9 @@ services:
     command:
       - |
         want=$$PG_MAJOR
-        if [ -f /pgdata/.sure-upgrade-incomplete ]; then
-          echo "ERROR: a 'sure-backup upgrade-postgres' run did not finish. Your data is safe."
-          echo "Run it again for the steps to put the data back: sh sure-backup upgrade-postgres"
+        if [ -f /pgdata/.triton-finance-upgrade-incomplete ]; then
+          echo "ERROR: a 'triton-finance-backup upgrade-postgres' run did not finish. Your data is safe."
+          echo "Run it again for the steps to put the data back: sh triton-finance-backup upgrade-postgres"
           exit 1
         fi
         root=""
@@ -190,13 +190,13 @@ services:
         echo "Nothing was changed and your data is safe."
         if [ "$$found" -lt "$$want" ]; then
           echo "To upgrade it (a backup is taken first), run this from the folder with your compose file:"
-          echo "  curl -fsSL -o sure-backup https://raw.githubusercontent.com/we-promise/sure/main/bin/sure-backup"
-          echo "  sh sure-backup upgrade-postgres"
+          echo "  curl -fsSL -o triton-finance-backup https://raw.githubusercontent.com/tritonnetlabs/TritonFinance/main/bin/triton-finance-backup"
+          echo "  sh triton-finance-backup upgrade-postgres"
           echo "To stay on PostgreSQL $$found instead, set x-db-image AND the db volume mount back."
         else
           echo "Set x-db-image and the db volume mount to match PostgreSQL $$found."
         fi
-        echo "Details: https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md#postgresql-major-version-upgrades"
+        echo "Details: https://github.com/tritonnetlabs/TritonFinance/blob/main/docs/hosting/docker.md#postgresql-major-version-upgrades"
         exit 1
     volumes:
       - postgres-data:/pgdata:ro
@@ -217,7 +217,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - sure_net
+      - triton_finance_net
 
   backup:
     # Full-instance backups (database, uploaded files, .env and compose.yml),
@@ -228,10 +228,10 @@ services:
     # See docs/hosting/docker.md "Backups, upgrades and rollbacks".
     profiles:
       - backup
-    image: ghcr.io/we-promise/sure:${SURE_IMAGE_TAG:-stable}
+    image: ghcr.io/tritonnetlabs/tritonfinance:${TRITON_FINANCE_IMAGE_TAG:-stable}
     # Root so it can write the host's backup folder; uploaded files keep their owner.
     user: "0"
-    entrypoint: ["bin/sure-backup"]
+    entrypoint: ["bin/triton-finance-backup"]
     restart: unless-stopped
     volumes:
       - ${BACKUP_DIR:-./backups}:/backups
@@ -248,7 +248,7 @@ services:
       db:
         condition: service_healthy
     networks:
-      - sure_net
+      - triton_finance_net
 
   backup-offsite:
     # Optional: copies the backup folder to any rclone remote (S3, R2, B2, SFTP,
@@ -283,7 +283,7 @@ services:
       RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${RCLONE_CONFIG_S3_SECRET_ACCESS_KEY:-} # pipelock:ignore
       RCLONE_CONFIG_S3_ENDPOINT: ${RCLONE_CONFIG_S3_ENDPOINT:-}
     networks:
-      - sure_net
+      - triton_finance_net
 
   redis:
     image: redis:latest
@@ -296,7 +296,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - sure_net
+      - triton_finance_net
 
 volumes:
   app-storage:
@@ -304,5 +304,5 @@ volumes:
   redis-data:
 
 networks:
-  sure_net:
+  triton_finance_net:
     driver: bridge

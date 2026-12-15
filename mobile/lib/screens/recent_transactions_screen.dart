@@ -6,7 +6,7 @@ import '../models/account.dart';
 import '../providers/transactions_provider.dart';
 import '../providers/accounts_provider.dart';
 import '../providers/auth_provider.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../providers/privacy_provider.dart';
 import '../utils/amount_parser.dart';
 import '../utils/money_masker.dart';
@@ -203,11 +203,11 @@ class _RecentTransactionsScreenState extends State<RecentTransactionsScreen> {
     }
 
     // Determine display properties based on final amount. The semantic color
-    // comes from the Sure design-system tokens (success/destructive/subdued)
+    // comes from the Triton Finance design-system tokens (success/destructive/subdued)
     // via MoneyTrend, instead of raw Colors.green/red.
     final isPositive = amount == null || amount >= 0;
-    final moneyTrend = SureMoney.trendForAmount(amount);
-    final amountColor = SureMoney.color(context, moneyTrend);
+    final moneyTrend = TritonFinanceMoney.trendForAmount(amount);
+    final amountColor = TritonFinanceMoney.color(context, moneyTrend);
     final sign = amount == null
         ? ''
         : isPositive
@@ -243,7 +243,7 @@ class _RecentTransactionsScreenState extends State<RecentTransactionsScreen> {
       ),
       title: Text(
         transaction.name,
-        style: const TextStyle(fontWeight: SureTokens.weightMedium),
+        style: const TextStyle(fontWeight: TritonFinanceTokens.weightMedium),
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,7 +288,7 @@ class _RecentTransactionsScreenState extends State<RecentTransactionsScreen> {
         ),
         trend: moneyTrend,
         style: const TextStyle(
-          fontWeight: SureTokens.weightMedium,
+          fontWeight: TritonFinanceTokens.weightMedium,
           fontSize: 16,
         ),
       ),

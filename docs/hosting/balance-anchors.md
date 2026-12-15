@@ -1,6 +1,6 @@
 # Linked-account balance anchoring
 
-`BALANCE_REUSE_EXPLAINED_ANCHOR` controls how Sure handles a linked account's stale, provider-reported balance anchor.
+`BALANCE_REUSE_EXPLAINED_ANCHOR` controls how Triton Finance handles a linked account's stale, provider-reported balance anchor.
 
 ## Default: off
 

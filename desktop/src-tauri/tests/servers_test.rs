@@ -1,4 +1,4 @@
-use sure_desktop_lib::servers::{
+use triton_finance_desktop_lib::servers::{
     base_candidates, base_covers, health_check_url, is_healthy_status, normalize_server_url,
     MAX_MOUNT_DEPTH,
 };
@@ -15,12 +15,12 @@ fn preserves_explicit_http_scheme_and_port() {
 
 #[test]
 fn keeps_the_sub_path_a_server_is_mounted_under() {
-    assert_eq!(normalize_server_url("https://s.example.com/sure").unwrap(), "https://s.example.com/sure");
+    assert_eq!(normalize_server_url("https://s.example.com/triton-finance").unwrap(), "https://s.example.com/triton-finance");
 }
 
 #[test]
 fn strips_trailing_slash_query_and_fragment() {
-    assert_eq!(normalize_server_url("https://s.example.com/sure/").unwrap(), "https://s.example.com/sure");
+    assert_eq!(normalize_server_url("https://s.example.com/triton-finance/").unwrap(), "https://s.example.com/triton-finance");
     assert_eq!(normalize_server_url("https://s.example.com/?a=1#x").unwrap(), "https://s.example.com");
 }
 
@@ -32,7 +32,7 @@ fn rejects_empty_input() {
 #[test]
 fn builds_health_url() {
     assert_eq!(health_check_url("https://s.example.com"), "https://s.example.com/up");
-    assert_eq!(health_check_url("https://s.example.com/sure"), "https://s.example.com/sure/up");
+    assert_eq!(health_check_url("https://s.example.com/triton-finance"), "https://s.example.com/triton-finance/up");
 }
 
 #[test]
@@ -55,8 +55,8 @@ fn walks_a_pasted_deep_link_back_up_to_the_origin() {
 #[test]
 fn keeps_the_port_on_every_candidate() {
     assert_eq!(
-        base_candidates("http://localhost:3000/sure"),
-        vec!["http://localhost:3000/sure", "http://localhost:3000"]
+        base_candidates("http://localhost:3000/triton-finance"),
+        vec!["http://localhost:3000/triton-finance", "http://localhost:3000"]
     );
 }
 
@@ -64,14 +64,14 @@ fn keeps_the_port_on_every_candidate() {
 fn a_base_covers_itself_and_what_sits_under_it() {
     assert!(base_covers("https://s.example.com", "https://s.example.com"));
     assert!(base_covers("https://s.example.com", "https://s.example.com/accounts"));
-    assert!(base_covers("https://s.example.com/sure", "https://s.example.com/sure/accounts"));
+    assert!(base_covers("https://s.example.com/triton-finance", "https://s.example.com/triton-finance/accounts"));
 }
 
 #[test]
 fn a_base_does_not_cover_a_lookalike_host_or_a_sibling_path() {
     assert!(!base_covers("https://s.example.com", "https://s.example.com.evil.test/accounts"));
-    assert!(!base_covers("https://s.example.com/sure", "https://s.example.com/surely"));
-    assert!(!base_covers("https://s.example.com/sure", "https://s.example.com"));
+    assert!(!base_covers("https://s.example.com/triton-finance", "https://s.example.com/triton-finance2"));
+    assert!(!base_covers("https://s.example.com/triton-finance", "https://s.example.com"));
 }
 
 // A deep link is probed against the address as typed and against every mount
@@ -92,20 +92,20 @@ fn probes_the_typed_address_and_every_supported_mount_depth() {
 
 #[test]
 fn probes_the_shallow_mount_a_deep_link_sits_under() {
-    let candidates = base_candidates("https://s.example.com/sure/transactions/123/edit");
+    let candidates = base_candidates("https://s.example.com/triton-finance/transactions/123/edit");
     assert!(
-        candidates.contains(&"https://s.example.com/sure".to_string()),
+        candidates.contains(&"https://s.example.com/triton-finance".to_string()),
         "the mount base was dropped: {candidates:?}"
     );
-    assert_eq!(candidates[0], "https://s.example.com/sure/transactions/123/edit");
+    assert_eq!(candidates[0], "https://s.example.com/triton-finance/transactions/123/edit");
     assert_eq!(candidates.last().unwrap(), "https://s.example.com");
 }
 
 #[test]
 fn a_multi_segment_mount_is_reached_through_a_deep_link() {
-    let candidates = base_candidates("https://s.example.com/apps/finance/sure/accounts/42");
+    let candidates = base_candidates("https://s.example.com/apps/finance/triton-finance/accounts/42");
     assert!(
-        candidates.contains(&"https://s.example.com/apps/finance/sure".to_string()),
+        candidates.contains(&"https://s.example.com/apps/finance/triton-finance".to_string()),
         "a {MAX_MOUNT_DEPTH}-segment mount was dropped: {candidates:?}"
     );
 }

@@ -14,7 +14,7 @@ class WiseEntry::Processor
   INCOMING_BOOKED_STATUSES = %w[outgoing_payment_sent].freeze
   REFUNDED_STATUS = "funds_refunded"
 
-  # The statuses Wise documents with a meaning Sure acts on. Any other status,
+  # The statuses Wise documents with a meaning Triton Finance acts on. Any other status,
   # Wise's own "unknown" included, books nothing and is reported.
   KNOWN_STATUSES = %w[
     incoming_payment_waiting incoming_payment_initiated processing funds_converted outgoing_payment_sent
@@ -338,8 +338,8 @@ class WiseEntry::Processor
         I18n.t("wise_items.entries.default_name")
     end
 
-    # Expenses (outgoing) → positive amount in Sure convention.
-    # Incomes (incoming)  → negative amount in Sure convention.
+    # Expenses (outgoing) → positive amount in Triton Finance convention.
+    # Incomes (incoming)  → negative amount in Triton Finance convention.
     # Incoming cross-currency transfers use targetValue (what actually arrived) not sourceValue.
     def main_amount
       if outgoing?

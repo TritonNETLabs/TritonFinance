@@ -8,7 +8,7 @@ class CustomProxyHeader {
     'authorization',
     'content-type',
     'x-api-key',
-    'x-sure-client',
+    'x-triton-finance-client',
   };
 
   final String name;

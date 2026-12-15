@@ -191,7 +191,7 @@ class LoanPayoffChartTest < ApplicationSystemTestCase
     end
   end
 
-  # we-promise/sure#3958: stopped on a scheduled payment, the tooltip says what
+  # Stopped on a scheduled payment, the tooltip says what
   # that payment is made of. The first stop is origination, the amount
   # borrowed rather than a payment, so it has no split; the second is the
   # first payment.
@@ -248,7 +248,7 @@ class LoanPayoffChartTest < ApplicationSystemTestCase
     end
   end
 
-  # Codex on we-promise/sure#3474: d3's default time ticks print English month
+  # D3's default time ticks print English month
   # names, so a German page showed a German tooltip over an English axis. A
   # one-year window ticks by month; each month tick must read as the browser's
   # own German short month, and never as d3's English month name.
@@ -280,7 +280,7 @@ class LoanPayoffChartTest < ApplicationSystemTestCase
     end
   end
 
-  # Codex on we-promise/sure#3474: the heading showed the cursor's own month
+  # The heading showed the cursor's own month
   # while every row showed the nearest point's balance, so a cursor just before
   # a payment date named one month over the next payment's figures. The pointer
   # now snaps to the payment dates, as the keyboard does.

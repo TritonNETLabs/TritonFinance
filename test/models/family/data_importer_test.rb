@@ -1803,7 +1803,7 @@ class Family::DataImporterTest < ActiveSupport::TestCase
       amount: -10,
       currency: "USD",
       name: "Original transaction",
-      source: "sure_import_session:#{session.id}",
+      source: "triton_finance_import_session:#{session.id}",
       external_id: "Transaction:txn-1",
       entryable: Transaction.new(kind: "standard")
     )
@@ -1824,7 +1824,7 @@ class Family::DataImporterTest < ActiveSupport::TestCase
       amount: -10,
       currency: "USD",
       name: "Other transaction",
-      source: "sure_import_session:#{other_session.id}",
+      source: "triton_finance_import_session:#{other_session.id}",
       external_id: "Transaction:txn-1",
       entryable: Transaction.new(kind: "standard")
     )

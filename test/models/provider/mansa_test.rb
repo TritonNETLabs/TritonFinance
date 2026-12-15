@@ -54,7 +54,7 @@ class Provider::MansaTest < ActiveSupport::TestCase
   end
 
   test "search_securities searches every exchange when no MIC is given, matching the real controller call" do
-    # Sure's trade-form combobox never passes exchange_operating_mic on search
+    # Triton Finance's trade-form combobox never passes exchange_operating_mic on search
     # (see app/views/trades/_form.html.erb).
     body = {
       success: true,

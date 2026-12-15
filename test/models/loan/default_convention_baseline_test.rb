@@ -4,7 +4,7 @@ require "digest"
 # The default convention must charge exactly what the engine charged before
 # day-count conventions existed, on every path that reaches Loan::Simulator.
 #
-# Each expected figure below was captured from we-promise/sure `main` at
+# Each expected figure below was captured from tritonnetlabs/TritonFinance `main` at
 # 20352e1a0, whose engine has no day-count convention, by running this file
 # with BASELINE_CAPTURE=1. They are not read back out of the patched engine, so
 # a default that moved by a cent on any row fails here.

@@ -3,11 +3,11 @@ require "test_helper"
 class UpAccount::Transactions::CategoryMatcherTest < ActiveSupport::TestCase
   setup do
     @family = families(:empty)
-    @family.categories.bootstrap! # creates Sure's default categories
+    @family.categories.bootstrap! # creates Triton Finance's default categories
     @matcher = UpAccount::Transactions::CategoryMatcher.new(@family.categories.to_a)
   end
 
-  test "maps high-confidence Up categories to default Sure categories" do
+  test "maps high-confidence Up categories to default Triton Finance categories" do
     expectations = {
       "groceries"                => "Groceries",
       "takeaway"                 => "Food & Drink",

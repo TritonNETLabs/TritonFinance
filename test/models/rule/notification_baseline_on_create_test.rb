@@ -119,7 +119,7 @@ class Rule::NotificationBaselineOnCreateTest < ActiveSupport::TestCase
     assert_equal [], emailed_ids(rule) { RuleJob.perform_now(rule) }
   end
 
-  test "a Sure import naming a new email rule twice still records its baseline" do
+  test "a Triton Finance import naming a new email rule twice still records its baseline" do
     Family::DataImporter.new(@family, [ rule_ndjson("cafe"), rule_ndjson("cafe") ].join("\n")).import!
 
     rule = @family.rules.find_by!(name: "Cafe alerts")
@@ -127,14 +127,14 @@ class Rule::NotificationBaselineOnCreateTest < ActiveSupport::TestCase
     assert_equal [], emailed_ids(rule) { RuleJob.perform_now(rule) }
   end
 
-  test "a Sure import records the baseline for a new email rule" do
+  test "a Triton Finance import records the baseline for a new email rule" do
     Family::DataImporter.new(@family, rule_ndjson("cafe")).import!
 
     rule = @family.rules.find_by!(name: "Cafe alerts")
     assert_equal [ @bakery.id, @cafe.id ].sort, delivered_ids(rule)
   end
 
-  test "an identical Sure re-import keeps the baseline, so a pending match is still emailed" do
+  test "an identical Triton Finance re-import keeps the baseline, so a pending match is still emailed" do
     session = @family.import_sessions.create!(expected_chunks: 2)
     Family::DataImporter.new(@family, rule_ndjson("cafe"), import_session: session).import!
     rule = @family.rules.find_by!(name: "Cafe alerts")

@@ -81,7 +81,7 @@ class JobsQueuedBeforeTheUpgradeTest < ActiveJob::TestCase
     test "#{job_class.name} from main is dropped, not retried, when its family is gone" do
       job = job_class.new(@family, transaction_ids: [ @transaction.id ])
       data = job.serialize
-      data["arguments"][0]["_aj_globalid"] = "gid://sure/Family/#{SecureRandom.uuid}"
+      data["arguments"][0]["_aj_globalid"] = "gid://triton-finance/Family/#{SecureRandom.uuid}"
 
       assert_no_enqueued_jobs { ActiveJob::Base.execute(data) }
     end

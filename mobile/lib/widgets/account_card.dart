@@ -3,13 +3,13 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/account.dart';
 import '../providers/privacy_provider.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../utils/account_type_label.dart';
 import '../utils/money_masker.dart';
 import 'money_text.dart';
-import 'sure_card.dart';
-import 'sure_icon.dart';
+import 'triton_finance_card.dart';
+import 'triton_finance_icon.dart';
 
 class AccountCard extends StatelessWidget {
   final Account account;
@@ -26,25 +26,25 @@ class AccountCard extends StatelessWidget {
   String _getAccountIconName() {
     switch (account.accountType) {
       case 'depository':
-        return SureIcons.landmark;
+        return TritonFinanceIcons.landmark;
       case 'credit_card':
-        return SureIcons.creditCard;
+        return TritonFinanceIcons.creditCard;
       case 'investment':
-        return SureIcons.trendingUp;
+        return TritonFinanceIcons.trendingUp;
       case 'loan':
-        return SureIcons.receipt;
+        return TritonFinanceIcons.receipt;
       case 'property':
-        return SureIcons.house;
+        return TritonFinanceIcons.house;
       case 'vehicle':
-        return SureIcons.car;
+        return TritonFinanceIcons.car;
       case 'crypto':
-        return SureIcons.bitcoin;
+        return TritonFinanceIcons.bitcoin;
       case 'other_asset':
-        return SureIcons.shapes;
+        return TritonFinanceIcons.shapes;
       case 'other_liability':
-        return SureIcons.handCoins;
+        return TritonFinanceIcons.handCoins;
       default:
-        return SureIcons.wallet;
+        return TritonFinanceIcons.wallet;
     }
   }
 
@@ -52,9 +52,9 @@ class AccountCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     if (account.isAsset) {
-      return SureColors.of(context).palette.success;
+      return TritonFinanceColors.of(context).palette.success;
     } else if (account.isLiability) {
-      return SureColors.of(context).palette.destructive;
+      return TritonFinanceColors.of(context).palette.destructive;
     }
     return colorScheme.primary;
   }
@@ -65,7 +65,7 @@ class AccountCard extends StatelessWidget {
     final accountColor = _getAccountColor(context);
     final hideAmounts = context.watch<PrivacyProvider>().hidden;
 
-    final cardContent = SureCard(
+    final cardContent = TritonFinanceCard(
       margin: const EdgeInsets.only(bottom: 12),
       onTap: onTap,
       child: Row(
@@ -78,10 +78,10 @@ class AccountCard extends StatelessWidget {
               color: accountColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: SureIcon(
+            child: TritonFinanceIcon(
               _getAccountIconName(),
               color: accountColor,
-              size: SureIconSize.lg,
+              size: TritonFinanceIconSize.lg,
             ),
           ),
           const SizedBox(width: 16),
@@ -94,7 +94,7 @@ class AccountCard extends StatelessWidget {
                 Text(
                   account.name,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: SureTokens.weightMedium,
+                    fontWeight: TritonFinanceTokens.weightMedium,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -117,11 +117,11 @@ class AccountCard extends StatelessWidget {
             children: [
               Text(
                 MoneyMasker.mask(account.balance, hidden: hideAmounts),
-                style: SureMoney.tabular(
+                style: TritonFinanceMoney.tabular(
                   Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: SureTokens.weightMedium,
+                    fontWeight: TritonFinanceTokens.weightMedium,
                     color: account.isLiability
-                        ? SureColors.of(context).palette.destructive
+                        ? TritonFinanceColors.of(context).palette.destructive
                         : null,
                   ),
                 ),
@@ -155,15 +155,15 @@ class AccountCard extends StatelessWidget {
           padding: const EdgeInsets.only(right: 20),
           decoration: BoxDecoration(
             color: Colors.blue,
-            borderRadius: BorderRadius.circular(SureTokens.radiusLg),
+            borderRadius: BorderRadius.circular(TritonFinanceTokens.radiusLg),
           ),
           child: const Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SureIcon(
-                SureIcons.receipt,
+              TritonFinanceIcon(
+                TritonFinanceIcons.receipt,
                 color: Colors.white,
-                size: SureIconSize.xl,
+                size: TritonFinanceIconSize.xl,
               ),
               SizedBox(height: 4),
               Text(

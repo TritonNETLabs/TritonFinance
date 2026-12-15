@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:sure_mobile/services/telemetry_service.dart';
+import 'package:triton_finance_mobile/services/telemetry_service.dart';
 
 void main() {
   group('TelemetryConfig', () {
@@ -44,7 +44,7 @@ void main() {
         'transaction_id': 'txn_123',
         'accountId': 'acct_123',
         'amount': '123.45',
-        'backend_url': 'https://sure.example.test',
+        'backend_url': 'https://triton-finance.example.test',
         'message': 'raw response body',
         'page_count': 3,
         'success_message': 'finished',
@@ -76,7 +76,7 @@ void main() {
         'pagination': {
           'page': 1,
           'transaction_id': 'txn_123',
-          'backend_url': 'https://sure.example.test',
+          'backend_url': 'https://triton-finance.example.test',
         },
         'items': [
           {'success': true, 'account_id': 'acct_123'},
@@ -138,7 +138,7 @@ void main() {
       );
       expect(TelemetryService.sanitizeUserId('user@example.com'), isNull);
       expect(
-        TelemetryService.sanitizeUserId('https://sure.example.test/user/1'),
+        TelemetryService.sanitizeUserId('https://triton-finance.example.test/user/1'),
         isNull,
       );
       expect(TelemetryService.sanitizeUserId('Bearer token'), isNull);
@@ -164,7 +164,7 @@ void main() {
 
     test('drops HTTP breadcrumbs instead of preserving URLs or headers', () {
       final crumb = Breadcrumb.http(
-        url: Uri.parse('https://sure.example.test/api/transactions'),
+        url: Uri.parse('https://triton-finance.example.test/api/transactions'),
         method: 'GET',
       );
 
@@ -221,11 +221,11 @@ void main() {
         exceptions: const [
           SentryException(
             type: 'StateError',
-            value: 'backendUrl=https://sure.example.test',
+            value: 'backendUrl=https://triton-finance.example.test',
           ),
         ],
         request: SentryRequest(
-          url: 'https://sure.example.test/api/transactions',
+          url: 'https://triton-finance.example.test/api/transactions',
           method: 'POST',
           data: {'name': 'Coffee'},
           headers: {'Authorization': 'Bearer secret-token'},
@@ -246,7 +246,7 @@ void main() {
       expect(filtered.message!.formatted, isNot(contains('user@example.com')));
       expect(filtered.message!.formatted, isNot(contains('123.45')));
       expect(
-          filtered.exceptions!.single.value, isNot(contains('sure.example')));
+          filtered.exceptions!.single.value, isNot(contains('triton-finance.example')));
       expect(filtered.request!.url, '/api/transactions');
       expect(filtered.request!.data, isNull);
       expect(filtered.request!.headers, isEmpty);

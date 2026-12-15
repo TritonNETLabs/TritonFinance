@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/budget.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_spacing.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_spacing.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../utils/money_masker.dart';
 import 'budget_progress_bar.dart';
 import 'money_text.dart';
@@ -35,7 +35,7 @@ class BudgetCategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final textTheme = Theme.of(context).textTheme;
     final bc = budgetCategory;
     final color = parseCategoryColor(bc.category.color) ?? palette.textSubdued;
@@ -70,10 +70,10 @@ class BudgetCategoryRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
-          indented ? SureSpacing.xl + SureSpacing.huge : SureSpacing.xl,
-          SureSpacing.lg,
-          SureSpacing.xl,
-          SureSpacing.lg,
+          indented ? TritonFinanceSpacing.xl + TritonFinanceSpacing.huge : TritonFinanceSpacing.xl,
+          TritonFinanceSpacing.lg,
+          TritonFinanceSpacing.xl,
+          TritonFinanceSpacing.lg,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +83,7 @@ class BudgetCategoryRow extends StatelessWidget {
               color: color,
               size: indented ? 28 : 36,
             ),
-            const SizedBox(width: SureSpacing.lg),
+            const SizedBox(width: TritonFinanceSpacing.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,7 +96,7 @@ class BudgetCategoryRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodyLarge?.copyWith(
-                            fontWeight: SureTokens.weightMedium,
+                            fontWeight: TritonFinanceTokens.weightMedium,
                             color: palette.textPrimary,
                           ),
                         ),
@@ -113,7 +113,7 @@ class BudgetCategoryRow extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: SureSpacing.sm),
+                  const SizedBox(height: TritonFinanceSpacing.sm),
                   BudgetProgressBar(
                     fraction: bc.spentFraction,
                     color: color,
@@ -121,7 +121,7 @@ class BudgetCategoryRow extends StatelessWidget {
                     nearLimit: near,
                     hidden: hideAmounts,
                   ),
-                  const SizedBox(height: SureSpacing.sm),
+                  const SizedBox(height: TritonFinanceSpacing.sm),
                   Row(
                     children: [
                       Expanded(
@@ -129,7 +129,7 @@ class BudgetCategoryRow extends StatelessWidget {
                           spentLine,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: SureMoney.tabular(
+                          style: TritonFinanceMoney.tabular(
                             textTheme.bodySmall?.copyWith(
                               color: palette.textSecondary,
                             ),
@@ -137,18 +137,18 @@ class BudgetCategoryRow extends StatelessWidget {
                         ),
                       ),
                       if (trailing.isNotEmpty) ...[
-                        const SizedBox(width: SureSpacing.md),
+                        const SizedBox(width: TritonFinanceSpacing.md),
                         Expanded(
                           child: Text(
                             trailing,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.end,
-                            style: SureMoney.tabular(
+                            style: TritonFinanceMoney.tabular(
                               textTheme.bodySmall?.copyWith(
                                 color: trailingColor,
                                 fontWeight:
-                                    over ? SureTokens.weightMedium : null,
+                                    over ? TritonFinanceTokens.weightMedium : null,
                               ),
                             ),
                           ),
@@ -159,10 +159,10 @@ class BudgetCategoryRow extends StatelessWidget {
                   if (bc.hasDerivedAmounts &&
                       !bc.inheritsParentBudget &&
                       (bc.rolledOverAmountCents ?? 0) > 0) ...[
-                    const SizedBox(height: SureSpacing.xs),
+                    const SizedBox(height: TritonFinanceSpacing.xs),
                     Text(
                       l.budgetsRolledOver(_money(bc.rolledOverAmount)),
-                      style: SureMoney.tabular(
+                      style: TritonFinanceMoney.tabular(
                         textTheme.bodySmall?.copyWith(
                           color: palette.textSubdued,
                         ),
@@ -209,7 +209,7 @@ class _CategoryAvatar extends StatelessWidget {
         initial,
         style: TextStyle(
           color: color,
-          fontWeight: SureTokens.weightSemibold,
+          fontWeight: TritonFinanceTokens.weightSemibold,
           fontSize: size * 0.42,
         ),
       ),
@@ -226,20 +226,20 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsetsDirectional.only(start: SureSpacing.md),
+      margin: const EdgeInsetsDirectional.only(start: TritonFinanceSpacing.md),
       padding: const EdgeInsets.symmetric(
-        horizontal: SureSpacing.sm,
+        horizontal: TritonFinanceSpacing.sm,
         vertical: 2,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(SureTokens.radiusMd),
+        borderRadius: BorderRadius.circular(TritonFinanceTokens.radiusMd),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: color,
-              fontWeight: SureTokens.weightMedium,
+              fontWeight: TritonFinanceTokens.weightMedium,
             ),
       ),
     );

@@ -13,9 +13,9 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 // requests, each minting a new session + CSRF token, which race and cause
 // "Can't verify CSRF token authenticity" on the POST.
 function goToServer(url: string) {
-  const w = window as unknown as { __sureNav?: string };
-  if (w.__sureNav) return;
-  w.__sureNav = url;
+  const w = window as unknown as { __tritonFinanceNav?: string };
+  if (w.__tritonFinanceNav) return;
+  w.__tritonFinanceNav = url;
   // Navigate to the server root: Rails serves the dashboard if the session
   // cookie is still valid, or redirects to the login page if not — so a
   // relaunch with a live session resumes without re-logging in.
@@ -99,7 +99,7 @@ async function boot() {
   } catch (e) {
     // Don't let a failed read abort startup and leave a blank onboarding window.
     // eslint-disable-next-line no-console
-    console.error("[sure] failed to read active server", e);
+    console.error("[triton-finance] failed to read active server", e);
   }
   if (active) {
     goToServer(active);

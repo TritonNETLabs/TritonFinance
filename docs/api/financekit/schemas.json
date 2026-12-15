@@ -1051,9 +1051,9 @@
     "properties": {
       "resolution": {
         "type": "string",
-        "description": "`keep_sure` closes the conflict without mutating the publisher stream. `retry_after_repair` closes the conflict, moves the connection to repair_required, revokes queued work and credentials, and requires POST /repair before uploads resume.",
+        "description": "`keep_triton_finance` closes the conflict without mutating the publisher stream. `retry_after_repair` closes the conflict, moves the connection to repair_required, revokes queued work and credentials, and requires POST /repair before uploads resume.",
         "enum": [
-          "keep_sure",
+          "keep_triton_finance",
           "retry_after_repair"
         ]
       }

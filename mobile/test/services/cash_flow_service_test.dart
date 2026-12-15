@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sure_mobile/models/cash_flow.dart';
-import 'package:sure_mobile/services/cash_flow_service.dart';
-import 'package:sure_mobile/services/transactions_service.dart';
+import 'package:triton_finance_mobile/models/cash_flow.dart';
+import 'package:triton_finance_mobile/services/cash_flow_service.dart';
+import 'package:triton_finance_mobile/services/transactions_service.dart';
 
 import '../support/cash_flow_fixture.dart';
 

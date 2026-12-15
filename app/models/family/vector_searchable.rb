@@ -71,7 +71,7 @@ module Family::VectorSearchable
     max_results ? allowed.first(max_results) : allowed
   end
 
-  # Without a user (MCP, the tool's own call): every hit Sure has a row for.
+  # Without a user (MCP, the tool's own call): every hit Triton Finance has a row for.
   def tracked_documents(results, max_results: nil)
     file_ids = results.filter_map { |result| result[:file_id] }.uniq
     return results if file_ids.empty?

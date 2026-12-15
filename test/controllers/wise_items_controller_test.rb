@@ -31,7 +31,7 @@ class WiseItemsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to accounts_url
   end
 
-  # Linking a balance to a Sure account
+  # Linking a balance to a Triton Finance account
 
   # A sync in flight has already picked the accounts it processes, and
   # sync_later only reuses it, so the new account used to stay empty until the

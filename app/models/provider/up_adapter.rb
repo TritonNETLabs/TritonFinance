@@ -7,7 +7,7 @@ class Provider::UpAdapter < Provider::Base
                       metadata: { region: "AU", kinds: %w[Bank], maturity: :beta, logo_text: "UP", logo_color: "#ea580c", domain: "up.com.au" },
                       lists: { settings_page: %i[active ordered], settings_panel: %i[active ordered] }
 
-  # Sure accountable types that can be created from Up accounts.
+  # Triton Finance accountable types that can be created from Up accounts.
   def self.supported_account_types
     %w[Depository Loan]
   end

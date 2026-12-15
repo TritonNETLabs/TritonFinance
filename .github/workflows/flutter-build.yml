@@ -62,8 +62,8 @@ jobs:
             version="$(sed -n 's/^version: *//p' mobile/pubspec.yaml)"
             version="${version%%+*}"
           fi
-          printf '%s\n' "$version" > .sure-version
-          echo "SURE_BUILD_NAME=$version" >> "$GITHUB_ENV"
+          printf '%s\n' "$version" > .triton-finance-version
+          echo "TRITON_FINANCE_BUILD_NAME=$version" >> "$GITHUB_ENV"
 
       - name: Resolve Android build number
         shell: bash
@@ -77,14 +77,14 @@ jobs:
             echo "::error::Android build number outside the supported range: $build_number"
             exit 1
           fi
-          echo "SURE_BUILD_NUMBER=$build_number" >> "$GITHUB_ENV"
+          echo "TRITON_FINANCE_BUILD_NUMBER=$build_number" >> "$GITHUB_ENV"
           echo "Android version code: $build_number"
 
       - name: Get dependencies
         working-directory: mobile
         run: flutter pub get
 
-      - name: Copy Sure icons from public/
+      - name: Copy Triton Finance icons from public/
         run: cp public/android-chrome-512x512.png mobile/assets/icon/app_icon.png
 
       - name: Generate app icons
@@ -130,10 +130,10 @@ jobs:
         run: |
           if [ "${{ steps.check_secrets.outputs.has_keystore }}" == "true" ]; then
             echo "Building signed release APK..."
-            flutter build apk --release --build-name="$SURE_BUILD_NAME" --build-number="$SURE_BUILD_NUMBER"
+            flutter build apk --release --build-name="$TRITON_FINANCE_BUILD_NAME" --build-number="$TRITON_FINANCE_BUILD_NUMBER"
           else
             echo "Building debug-signed APK..."
-            flutter build apk --debug --build-name="$SURE_BUILD_NAME" --build-number="$SURE_BUILD_NUMBER"
+            flutter build apk --debug --build-name="$TRITON_FINANCE_BUILD_NAME" --build-number="$TRITON_FINANCE_BUILD_NUMBER"
           fi
 
       - name: Upload APK artifact
@@ -149,7 +149,7 @@ jobs:
       - name: Build App Bundle (Release)
         if: steps.check_secrets.outputs.has_keystore == 'true'
         working-directory: mobile
-        run: flutter build appbundle --release --build-name="$SURE_BUILD_NAME" --build-number="$SURE_BUILD_NUMBER"
+        run: flutter build appbundle --release --build-name="$TRITON_FINANCE_BUILD_NAME" --build-number="$TRITON_FINANCE_BUILD_NUMBER"
 
       - name: Upload AAB artifact
         if: steps.check_secrets.outputs.has_keystore == 'true'
@@ -191,14 +191,14 @@ jobs:
             version="$(sed -n 's/^version: *//p' mobile/pubspec.yaml)"
             version="${version%%+*}"
           fi
-          printf '%s\n' "$version" > .sure-version
-          echo "SURE_BUILD_NAME=${version%%-*}" >> "$GITHUB_ENV"
+          printf '%s\n' "$version" > .triton-finance-version
+          echo "TRITON_FINANCE_BUILD_NAME=${version%%-*}" >> "$GITHUB_ENV"
 
       - name: Get dependencies
         working-directory: mobile
         run: flutter pub get
 
-      - name: Copy Sure icons from public/
+      - name: Copy Triton Finance icons from public/
         run: cp public/android-chrome-512x512.png mobile/assets/icon/app_icon.png
 
       - name: Generate app icons
@@ -220,7 +220,7 @@ jobs:
       - name: Build iOS (No Code Signing)
         working-directory: mobile
         # Unsigned validation artifact, not a store upload; do not inherit the +0 placeholder.
-        run: flutter build ios --release --no-codesign --build-name="$SURE_BUILD_NAME" --build-number=1
+        run: flutter build ios --release --no-codesign --build-name="$TRITON_FINANCE_BUILD_NAME" --build-number=1
 
       - name: Create IPA archive info
         working-directory: mobile

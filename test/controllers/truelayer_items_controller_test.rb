@@ -20,10 +20,10 @@ class TruelayerItemsControllerTest < ActionDispatch::IntegrationTest
   test "updating credentials keeps the secret when it is left blank" do
     item = credentials_item
 
-    patch truelayer_item_url(item), params: { truelayer_item: { client_id: "sure-new", client_secret: "" } }
+    patch truelayer_item_url(item), params: { truelayer_item: { client_id: "triton-finance-new", client_secret: "" } }
 
     item.reload
-    assert_equal "sure-new", item.client_id
+    assert_equal "triton-finance-new", item.client_id
     assert_equal "secret", item.client_secret
   end
 

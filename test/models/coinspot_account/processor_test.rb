@@ -68,7 +68,7 @@ class CoinspotAccount::ProcessorTest < ActiveSupport::TestCase
     assert_equal true, result[:success], result.inspect
 
     buy = @account.entries.find_by!(external_id: "coinspot_order_buy_BTC_2026-01-02_buy-1", source: "coinspot")
-    # Sure records a buy as cash leaving the account (positive) and a sell as
+    # Triton Finance records a buy as cash leaving the account (positive) and a sell as
     # cash arriving (negative), the same way the AUD withdrawal and deposit are.
     assert_equal 100.to_d, buy.amount
     assert_equal 0.001.to_d, buy.trade.qty

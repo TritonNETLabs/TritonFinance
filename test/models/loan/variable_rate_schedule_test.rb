@@ -196,7 +196,7 @@ class Loan::VariableRateScheduleTest < ActiveSupport::TestCase
       "the month ending on the rate change must still be billed at the old rate"
   end
 
-  # Regression for we-promise/sure#3296's second blocking finding. A segment
+  # A segment
   # spanning a single 30-day month is `floor(30 / 30.44) == 0` payments under
   # average-month arithmetic, and was silently skipped. This engine counts real
   # payment dates, so the segment cannot vanish -- pinned end-to-end on the
@@ -362,7 +362,7 @@ class Loan::VariableRateScheduleTest < ActiveSupport::TestCase
       "a change effective on the first payment resizes nothing in-term"
   end
 
-  # CodeRabbit on we-promise/sure#3473: `re_amortising?` answered on event
+  # `re_amortising?` answered on event
   # presence, so a recorded change that never moves the repayment (the same
   # rate again, or one effective on the first payment) labelled a constant
   # payment "Opening Payment".
@@ -437,7 +437,7 @@ class Loan::VariableRateScheduleTest < ActiveSupport::TestCase
     assert_equal({ "2027-01-01" => "0.0", "2028-01-01" => "100.0" }, loan.variable_rate_schedule)
   end
 
-  # CodeRabbit on we-promise/sure#3474: the schedule is memoised on the loan.
+  # The schedule is memoised on the loan.
   # Assigning any input it is built from must drop it, or a later read on the
   # same instance answers with the old terms.
   test "changing an input the schedule is built from rebuilds the schedule" do

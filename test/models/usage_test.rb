@@ -39,7 +39,7 @@ class UsageTest < ActiveSupport::TestCase
     assert_equal %w[ai_assistant_served_daily job_served_daily mcp_call_served_daily], @events.pluck(:event)
     assert_equal 1, @events.pluck(:distinct_id).uniq.size
     assert_match(/\A[0-9a-f]{64}\z/, @events.first[:distinct_id])
-    assert_equal({ sure_version: Sure.version.to_s, "$process_person_profile" => false,
+    assert_equal({ triton_finance_version: TritonFinance.version.to_s, "$process_person_profile" => false,
                    "$geoip_disable" => true }, @events.first[:properties])
     assert_equal 3, @claims.size
   end
@@ -65,11 +65,11 @@ class UsageTest < ActiveSupport::TestCase
     assert_equal assistant[:distinct_id], job[:distinct_id]
     assert_equal assistant[:distinct_id], mcp[:distinct_id]
     assert_not_equal web[:distinct_id], assistant[:distinct_id]
-    assert_equal({ sure_version: Sure.version.to_s, preview_features_enabled: user.preview_features_enabled?,
+    assert_equal({ triton_finance_version: TritonFinance.version.to_s, preview_features_enabled: user.preview_features_enabled?,
                    "$process_person_profile" => false, "$geoip_disable" => false,
                    "$ip" => "203.0.113.42" }, web[:properties])
     [ assistant, job, mcp ].each do |event|
-      assert_equal({ sure_version: Sure.version.to_s, "$process_person_profile" => false,
+      assert_equal({ triton_finance_version: TritonFinance.version.to_s, "$process_person_profile" => false,
                      "$geoip_disable" => true }, event[:properties])
     end
     assert_equal true, cache.read([ "daily-web-usage", web[:distinct_id] ])
@@ -143,7 +143,7 @@ class UsageTest < ActiveSupport::TestCase
     assert_equal 1, @events.pluck(:distinct_id).uniq.size
     assert_equal 6, @claims.size
     travel 1.day do
-      Usage.capture("api_served_daily", client: "sure_cli")
+      Usage.capture("api_served_daily", client: "triton_finance_cli")
     end
     assert_equal 7, @events.size
     assert_equal 1, @events.pluck(:distinct_id).uniq.size
@@ -164,7 +164,7 @@ class UsageTest < ActiveSupport::TestCase
   test "API opt out does not read installation metadata or claim Redis" do
     Rails.configuration.x.posthog.stubs(:feedback_enabled).returns(false)
     InstallationIdentity.expects(:telemetry_id).never
-    Usage.capture("api_served_daily", client: "sure_cli")
+    Usage.capture("api_served_daily", client: "triton_finance_cli")
     assert_empty @claims
     assert_empty @events
   end

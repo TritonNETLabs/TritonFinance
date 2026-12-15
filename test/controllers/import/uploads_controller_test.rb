@@ -18,7 +18,7 @@ class Import::UploadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "text/csv", response.media_type
   end
 
-  [ PdfImport, QifImport, MonarchImport, SureImport ].each do |import_type|
+  [ PdfImport, QifImport, MonarchImport, TritonFinanceImport ].each do |import_type|
     test "sample_csv redirects for #{import_type} without a CSV template" do
       import = import_type.create!(family: @user.family)
 
@@ -53,7 +53,7 @@ class Import::UploadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "CSV uploaded successfully.", flash[:notice]
   end
 
-  test "re-importing a Sure transactions.csv export keeps transfer directions" do
+  test "re-importing a Triton Finance transactions.csv export keeps transfer directions" do
     family = @user.family
     source = family.accounts.create!(name: "Export Source", accountable: Depository.new, balance: 1000, currency: "USD")
     destination = family.accounts.create!(name: "Export Destination", accountable: Depository.new, balance: 0, currency: "USD")
@@ -105,18 +105,18 @@ class Import::UploadsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'select[name="import[account_id]"] option', text: "Plaid Depository Account", count: 0
   end
 
-  test "respects SURE_IMPORT_MAX_NDJSON_SIZE_MB when uploading Sure import file (#3010)" do
+  test "respects TRITON_FINANCE_IMPORT_MAX_NDJSON_SIZE_MB when uploading Triton Finance import file (#3010)" do
     configured_limit = 2.megabytes
-    SureImport.stubs(:max_ndjson_size).returns(configured_limit)
+    TritonFinanceImport.stubs(:max_ndjson_size).returns(configured_limit)
 
-    sure_import = imports(:sure)
+    triton_finance_import = imports(:triton_finance)
     oversized_file = Rack::Test::UploadedFile.new(
       StringIO.new("x" * (configured_limit + 1)),
       "application/x-ndjson",
       original_filename: "all.ndjson"
     )
 
-    patch import_upload_url(sure_import), params: {
+    patch import_upload_url(triton_finance_import), params: {
       import: { ndjson_file: oversized_file }
     }
 

@@ -194,7 +194,7 @@ class SophtronItem < ApplicationRecord
       provider.create_customer(
         unique_id: generated_customer_unique_id,
         name: generated_customer_name,
-        source: "Sure"
+        source: "Triton Finance"
       )
     )
 
@@ -368,11 +368,11 @@ class SophtronItem < ApplicationRecord
   end
 
   def generated_customer_unique_id
-    "sure-family-#{family.id}"
+    "triton-finance-family-#{family.id}"
   end
 
   def generated_customer_name
-    "Sure family #{family.id}"
+    "Triton Finance family #{family.id}"
   end
 
   private

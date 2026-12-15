@@ -3,7 +3,7 @@
 #
 # A new account gets the Monarch history as an opening balance plus balance
 # valuations wherever its transactions don't explain Monarch's balance. An
-# existing Sure account gets the same, computed on top of the entries it
+# existing Triton Finance account gets the same, computed on top of the entries it
 # already has, and its opening balance moves to the start of the Monarch
 # history when it falls inside it.
 #
@@ -21,18 +21,18 @@ class MonarchImport::Converter
   # external_id: provider sync only claims entries without one, so a bank
   # connection linked later matches these entries instead of duplicating them.
   EXTRA_KEY = "monarch".freeze
-  # How the Monarch to Sure API tool's import sessions identify transactions.
-  SESSION_SOURCE_PREFIX = "sure_import_session:".freeze
+  # How the Monarch to Triton Finance API tool's import sessions identify transactions.
+  SESSION_SOURCE_PREFIX = "triton_finance_import_session:".freeze
   SESSION_EXTERNAL_ID_PREFIX = "Transaction:monarch-transaction:".freeze
   LIABILITY_TYPES = %w[CreditCard Loan OtherLiability].freeze
-  # Sure's balance calculator ignores transactions in these accounts (see
+  # Triton Finance's balance calculator ignores transactions in these accounts (see
   # Balance::BaseCalculator), so only valuations set their balance.
   VALUATION_ONLY_TYPES = %w[Property Vehicle OtherAsset OtherLiability].freeze
 
   # What the person picked for one Monarch account. name is Monarch's, and
-  # account_name what a new Sure account is called. target is an existing
+  # account_name what a new Triton Finance account is called. target is an existing
   # manual Account to import into, or nil to create one. current_balance is
-  # today's balance as Sure shows it, with amounts owed positive.
+  # today's balance as Triton Finance shows it, with amounts owed positive.
   Choice = Data.define(:name, :type, :closed, :include, :transactions, :current_balance, :target, :account_name) do
     def initialize(account_name: nil, **attributes)
       super(account_name: account_name || attributes[:name], **attributes)
@@ -109,7 +109,7 @@ class MonarchImport::Converter
         elsif row[:amount].nil? then "no_amount"
         end
         next @stats["transactions_skipped_#{skipped}"] += 1 if skipped
-        next @stats["transactions_skipped_already_in_sure"] += 1 if already_in_sure?(choice.target, row)
+        next @stats["transactions_skipped_already_in_triton_finance"] += 1 if already_in_triton_finance?(choice.target, row)
 
         flows[row[:account]][row[:date]] += row[:amount] if choice.transactions_move_balance?
 
@@ -118,7 +118,7 @@ class MonarchImport::Converter
           "id" => "monarch-transaction:#{row[:id]}",
           "account_id" => self.class.source_id(row[:account]),
           "date" => row[:date].iso8601,
-          # Sure records outflows as positive amounts; Monarch as negative.
+          # Triton Finance records outflows as positive amounts; Monarch as negative.
           "amount" => money(-row[:amount]),
           "name" => row[:merchant].presence || row[:original_statement].presence || "Imported transaction",
           "notes" => row[:notes].presence,
@@ -145,12 +145,12 @@ class MonarchImport::Converter
 
     # Whether an existing account already holds this Monarch transaction:
     # first by its Monarch ID from an earlier import (natively or through the
-    # API tool), then by Sure's own duplicate matcher (same date, amount and
+    # API tool), then by Triton Finance's own duplicate matcher (same date, amount and
     # currency). Entries with a Monarch ID only match by it, and each other
     # entry matches at most one row, so two genuine identical purchases stay
     # two. A skipped row is already in the account's balance, so it adds no
     # flow.
-    def already_in_sure?(account, row)
+    def already_in_triton_finance?(account, row)
       return false if account.nil?
 
       return true if imported_monarch_ids(account).key?(row[:id])
@@ -200,7 +200,7 @@ class MonarchImport::Converter
     def convert_account(choice, flows)
       return unless choice.include
 
-      sign = choice.liability? ? -1 : 1 # Sure stores amounts owed as positive
+      sign = choice.liability? ? -1 : 1 # Triton Finance stores amounts owed as positive
       history = exports.balances.fetch(choice.name, {})
       current_balance = choice.current_balance && choice.current_balance * sign
 
@@ -232,7 +232,7 @@ class MonarchImport::Converter
       opening = entries.find { |entry| entry.valuation? && entry.entryable.opening_anchor? }
       others = entries.reject(&:valuation?)
 
-      # Balances come from the entries Sure's calculator uses, in the
+      # Balances come from the entries Triton Finance's calculator uses, in the
       # account's currency.
       calculated_valuations, calculated_others = Balance::SyncCache.new(account).entries.partition(&:valuation?)
       # The calculator takes a day's first valuation.
@@ -273,7 +273,7 @@ class MonarchImport::Converter
       add_valuations(choice, anchors, sign, first_kind: "reconciliation")
     end
 
-    # The family's date, but never later than the server's: Sure leaves entries
+    # The family's date, but never later than the server's: Triton Finance leaves entries
     # dated after Date.current out of the balance until that day arrives.
     def default_today
       [ Time.current.in_time_zone(family.resolved_time_zone).to_date, Date.current ].min
@@ -329,7 +329,7 @@ class MonarchImport::Converter
       { "type" => type, "data" => data }
     end
 
-    # Two decimals, rounding half to even like the Monarch to Sure tool, and
+    # Two decimals, rounding half to even like the Monarch to Triton Finance tool, and
     # never "-0.00".
     def money(value)
       rounded = value.to_d.round(2, BigDecimal::ROUND_HALF_EVEN)

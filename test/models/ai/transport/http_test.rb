@@ -61,7 +61,7 @@ class Ai::Transport::HttpTest < ActiveSupport::TestCase
   end
 
   test "headers leave out per-chat {session_id} values" do
-    endpoint = ai_endpoint(extra_headers: { "X-Team" => "home", "X-Session" => "sure-{session_id}" })
+    endpoint = ai_endpoint(extra_headers: { "X-Team" => "home", "X-Session" => "triton-finance-{session_id}" })
 
     assert_equal({ "X-Team" => "home" }, Http.headers(endpoint))
   end

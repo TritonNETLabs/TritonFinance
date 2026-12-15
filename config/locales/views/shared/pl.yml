@@ -3,7 +3,7 @@ pl:
   concerns:
     self_hostable:
       redis_configured: Redis jest teraz poprawnie skonfigurowany! Możesz teraz skonfigurować
-        aplikację Sure.
+        aplikację Triton Finance.
   shared:
     cancel: Anuluj
     confirm_modal:

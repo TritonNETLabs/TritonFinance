@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/l10n/app_localizations.dart';
-import 'package:sure_mobile/theme/sure_theme.dart';
-import 'package:sure_mobile/widgets/currency_filter.dart';
-import 'package:sure_mobile/widgets/sure_chip.dart';
+import 'package:triton_finance_mobile/l10n/app_localizations.dart';
+import 'package:triton_finance_mobile/theme/triton_finance_theme.dart';
+import 'package:triton_finance_mobile/widgets/currency_filter.dart';
+import 'package:triton_finance_mobile/widgets/triton_finance_chip.dart';
 
-// Proof that migrating the filter chips to SureChip preserved the selection
+// Proof that migrating the filter chips to TritonFinanceChip preserved the selection
 // behavior (per-currency toggle + the "All" reset).
 void main() {
   Future<void> pump(
@@ -15,7 +15,7 @@ void main() {
   }) {
     return tester.pumpWidget(
       MaterialApp(
-        theme: SureTheme.light,
+        theme: TritonFinanceTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
@@ -29,10 +29,10 @@ void main() {
     );
   }
 
-  testWidgets('renders an "All" chip plus one SureChip per currency',
+  testWidgets('renders an "All" chip plus one TritonFinanceChip per currency',
       (tester) async {
     await pump(tester, selected: const {}, onChanged: (_) {});
-    expect(find.byType(SureChip), findsNWidgets(4)); // All + 3 currencies
+    expect(find.byType(TritonFinanceChip), findsNWidgets(4)); // All + 3 currencies
     expect(find.text('All'), findsOneWidget);
   });
 

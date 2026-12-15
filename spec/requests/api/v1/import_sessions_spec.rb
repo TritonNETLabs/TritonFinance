@@ -57,7 +57,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
 
   path '/api/v1/import_sessions' do
     post 'Create import session' do
-      description 'Create or idempotently retrieve a multi-file SureImport session keyed by client_session_id.'
+      description 'Create or idempotently retrieve a multi-file TritonFinanceImport session keyed by client_session_id.'
       tags 'Import Sessions'
       security [ { apiKeyAuth: [] } ]
       consumes 'application/json'
@@ -68,8 +68,8 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
         properties: {
           type: {
             type: :string,
-            enum: %w[SureImport],
-            description: 'Import session type. Only SureImport is supported.'
+            enum: %w[TritonFinanceImport],
+            description: 'Import session type. Only TritonFinanceImport is supported.'
           },
           client_session_id: {
             type: :string,
@@ -90,7 +90,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
 
         let(:body) do
           {
-            type: 'SureImport',
+            type: 'TritonFinanceImport',
             client_session_id: 'docs-session-1',
             expected_chunks: 2
           }
@@ -103,7 +103,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
         schema '$ref' => '#/components/schemas/ErrorResponse'
 
         let(:'X-Api-Key') { nil }
-        let(:body) { { type: 'SureImport' } }
+        let(:body) { { type: 'TritonFinanceImport' } }
 
         run_test!
       end
@@ -112,7 +112,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
         schema '$ref' => '#/components/schemas/ErrorResponse'
 
         let(:'X-Api-Key') { api_key_without_write_scope.plain_key }
-        let(:body) { { type: 'SureImport' } }
+        let(:body) { { type: 'TritonFinanceImport' } }
 
         run_test!
       end
@@ -129,7 +129,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
 
         let(:body) do
           {
-            type: 'SureImport',
+            type: 'TritonFinanceImport',
             client_session_id: 'docs-session-conflict',
             expected_chunks: 2
           }
@@ -200,7 +200,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
     let(:id) { import_session.id }
 
     post 'Upload import session chunk' do
-      description 'Attach an ordered Sure NDJSON chunk to an import session. Chunks are idempotent by sequence and client_chunk_id with content verification.'
+      description 'Attach an ordered Triton Finance NDJSON chunk to an import session. Chunks are idempotent by sequence and client_chunk_id with content verification.'
       tags 'Import Sessions'
       security [ { apiKeyAuth: [] } ]
       consumes 'application/json', 'multipart/form-data'
@@ -225,7 +225,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
                 },
                 raw_file_content: {
                   type: :string,
-                  description: 'Raw Sure NDJSON content. Each chunk is limited to 10MB.'
+                  description: 'Raw Triton Finance NDJSON content. Each chunk is limited to 10MB.'
                 }
               }
             }
@@ -248,7 +248,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
                 file: {
                   type: :string,
                   format: :binary,
-                  description: 'Multipart Sure NDJSON file upload. Each chunk is limited to 10MB.'
+                  description: 'Multipart Triton Finance NDJSON file upload. Each chunk is limited to 10MB.'
                 }
               }
             }
@@ -340,7 +340,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
     let(:id) { import_session.id }
 
     post 'Publish import session' do
-      description 'Queue ordered chunk processing for a SureImport session. Later chunks can reference source IDs mapped by earlier chunks.'
+      description 'Queue ordered chunk processing for a TritonFinanceImport session. Later chunks can reference source IDs mapped by earlier chunks.'
       tags 'Import Sessions'
       security [ { apiKeyAuth: [] } ]
       produces 'application/json'
@@ -389,7 +389,7 @@ RSpec.describe 'API V1 Import Sessions', type: :request do
             content_type: 'application/x-ndjson'
           )
           # Publish recounts rows from the uploaded chunks, so lower the limit instead.
-          allow(SureImport).to receive(:max_row_count).and_return(0)
+          allow(TritonFinanceImport).to receive(:max_row_count).and_return(0)
         end
 
         run_test!

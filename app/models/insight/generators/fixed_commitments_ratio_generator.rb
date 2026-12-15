@@ -133,7 +133,7 @@ class Insight::Generators::FixedCommitmentsRatioGenerator < Insight::Generator
                                .find_by(dedup_key: DEDUP_KEY)&.metadata || {}
     end
 
-    # Only a start Sure actually saw counts as new. A series known before the
+    # Only a start Triton Finance actually saw counts as new. A series known before the
     # reference date was in force then. One confirmed since is traced back
     # through its earliest occurrence or a past first due date, but history is
     # backfilled for a limited window only, so a start within one cycle of

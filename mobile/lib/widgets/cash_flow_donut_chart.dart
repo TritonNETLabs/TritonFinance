@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../theme/sure_colors.dart';
+import '../theme/triton_finance_colors.dart';
 
 /// One slice of a [CashFlowDonutChart].
 class DonutSegment {
@@ -40,7 +40,7 @@ class CashFlowDonutChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     return Semantics(
       label: semanticLabel,
       image: true,

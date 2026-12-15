@@ -5,12 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sure_mobile/models/offline_transaction.dart';
-import 'package:sure_mobile/services/accounts_service.dart';
-import 'package:sure_mobile/services/database_helper.dart';
-import 'package:sure_mobile/services/offline_storage_service.dart';
-import 'package:sure_mobile/services/sync_service.dart';
-import 'package:sure_mobile/services/transactions_service.dart';
+import 'package:triton_finance_mobile/models/offline_transaction.dart';
+import 'package:triton_finance_mobile/services/accounts_service.dart';
+import 'package:triton_finance_mobile/services/database_helper.dart';
+import 'package:triton_finance_mobile/services/offline_storage_service.dart';
+import 'package:triton_finance_mobile/services/sync_service.dart';
+import 'package:triton_finance_mobile/services/transactions_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +18,7 @@ void main() {
   late Directory temp;
 
   setUp(() async {
-    temp = await Directory.systemTemp.createTemp('sure-sync-');
+    temp = await Directory.systemTemp.createTemp('triton-finance-sync-');
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
     await databaseFactory.setDatabasesPath(temp.path);

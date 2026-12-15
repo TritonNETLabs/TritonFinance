@@ -188,7 +188,7 @@ jobs:
         id: version_file
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
-        run: printf '%s\n' "$VERSION" > .sure-version
+        run: printf '%s\n' "$VERSION" > .triton-finance-version
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
@@ -215,9 +215,9 @@ jobs:
             org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
             org.opencontainers.image.created=${{ steps.date.outputs.date }}
             org.opencontainers.image.ref.name=${{ github.ref_name }}
-            org.opencontainers.image.vendor=we-promise
-            org.opencontainers.image.title=Sure
-            org.opencontainers.image.description=A multi-arch Docker image for the Sure Rails app
+            org.opencontainers.image.vendor=tritonnetlabs
+            org.opencontainers.image.title=Triton Finance
+            org.opencontainers.image.description=A multi-arch Docker image for the Triton Finance Rails app
 
       - name: Publish 'linux/${{ matrix.platform }}' image by digest
         uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f # v7.1.0
@@ -328,10 +328,10 @@ jobs:
             'index:org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}'
             "index:org.opencontainers.image.revision=${COMMIT}"
             "index:org.opencontainers.image.ref.name=${REF_NAME}"
-            'index:org.opencontainers.image.vendor=we-promise'
+            'index:org.opencontainers.image.vendor=tritonnetlabs'
             'index:org.opencontainers.image.licenses=AGPL-3.0'
-            'index:org.opencontainers.image.title=Sure'
-            'index:org.opencontainers.image.description=A multi-arch Docker image for the Sure Rails app'
+            'index:org.opencontainers.image.title=Triton Finance'
+            'index:org.opencontainers.image.description=A multi-arch Docker image for the Triton Finance Rails app'
           )
           annotation_args=()
           for annotation in "${annotations[@]}"; do
@@ -458,7 +458,7 @@ jobs:
 
 
   deploy_app:
-    name: Deploy stable to Render sure-app
+    name: Deploy stable to Render triton-finance-app
     if: needs.prepare.outputs.release == 'true' && needs.prepare.outputs.stable == 'true'
     needs: [prepare, merge]
 
@@ -467,10 +467,10 @@ jobs:
 
     environment:
       name: stable
-      url: https://sure-web-6y53.onrender.com
+      url: https://triton-finance-web-6y53.onrender.com
 
     concurrency:
-      group: render-sure-app-stable
+      group: render-triton-finance-app-stable
       cancel-in-progress: false
 
     permissions:
@@ -481,7 +481,7 @@ jobs:
       - name: Verify Render deployment configuration
         id: render_config
         env:
-          APP_URL: https://sure-web-6y53.onrender.com
+          APP_URL: https://triton-finance-web-6y53.onrender.com
           WEB_DEPLOY_HOOK_URL: ${{ secrets.RENDER_APP_WEB_DEPLOY_HOOK_URL }}
           WORKER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_APP_WORKER_DEPLOY_HOOK_URL }}
         shell: bash
@@ -518,7 +518,7 @@ jobs:
       - name: Wait for web service
         if: steps.render_config.outputs.configured == 'true'
         env:
-          APP_URL: https://sure-web-6y53.onrender.com
+          APP_URL: https://triton-finance-web-6y53.onrender.com
         shell: bash
         run: |
           app_url="${APP_URL%/}"
@@ -543,7 +543,7 @@ jobs:
       - name: Smoke test sign-in page
         if: steps.render_config.outputs.configured == 'true'
         env:
-          APP_URL: https://sure-web-6y53.onrender.com
+          APP_URL: https://triton-finance-web-6y53.onrender.com
         shell: bash
         run: |
           curl --fail --location --silent --show-error --max-time 30 \
@@ -650,13 +650,13 @@ jobs:
 
           # Copy debug APK if it exists
           if [ -f "${{ runner.temp }}/mobile-artifacts/app-debug.apk" ]; then
-            cp "${{ runner.temp }}/mobile-artifacts/app-debug.apk" "${{ runner.temp }}/release-assets/sure-${REF_NAME}-debug.apk"
+            cp "${{ runner.temp }}/mobile-artifacts/app-debug.apk" "${{ runner.temp }}/release-assets/triton-finance-${REF_NAME}-debug.apk"
             echo "✓ Debug APK prepared"
           fi
 
           # Copy release APK if it exists
           if [ -f "${{ runner.temp }}/mobile-artifacts/app-release.apk" ]; then
-            cp "${{ runner.temp }}/mobile-artifacts/app-release.apk" "${{ runner.temp }}/release-assets/sure-${REF_NAME}.apk"
+            cp "${{ runner.temp }}/mobile-artifacts/app-release.apk" "${{ runner.temp }}/release-assets/triton-finance-${REF_NAME}.apk"
             echo "✓ Release APK prepared"
           fi
 
@@ -664,7 +664,7 @@ jobs:
           # Path preserves directory structure from artifact upload
           if [ -d "${{ runner.temp }}/ios-build/ios/iphoneos/Runner.app" ]; then
             cd "${{ runner.temp }}/ios-build/ios/iphoneos"
-            zip -r "${{ runner.temp }}/release-assets/sure-${REF_NAME}-ios-unsigned.zip" Runner.app
+            zip -r "${{ runner.temp }}/release-assets/triton-finance-${REF_NAME}-ios-unsigned.zip" Runner.app
             echo "✓ iOS build archive prepared"
           fi
 

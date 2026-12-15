@@ -1,6 +1,6 @@
 # A database-backed identity independent of Redis, deployment secrets and releases.
 class InstallationIdentity
-  METADATA_KEY = "sure_installation_id".freeze
+  METADATA_KEY = "triton_finance_installation_id".freeze
 
   def self.telemetry_id
     metadata = ActiveRecord::Base.connection_pool.internal_metadata
@@ -22,7 +22,7 @@ class InstallationIdentity
       return if value.blank?
 
       # Domain-separated pseudonym; no Rails secret or calendar date involved.
-      Digest::SHA256.hexdigest("sure-installation-telemetry:v1:#{value}")
+      Digest::SHA256.hexdigest("triton-finance-installation-telemetry:v1:#{value}")
     end
   end
 end

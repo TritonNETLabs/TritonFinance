@@ -420,7 +420,7 @@ class AiHealth::ProbeTest < ActiveSupport::TestCase
                       message: {
                         role: "assistant",
                         tool_calls: [
-                          { id: "call_1", type: "function", function: { name: "sure_health_check", arguments: '{"status":"ok"}' } }
+                          { id: "call_1", type: "function", function: { name: "triton_finance_health_check", arguments: '{"status":"ok"}' } }
                         ]
                       }
                     }
@@ -542,7 +542,7 @@ class AiHealth::ProbeTest < ActiveSupport::TestCase
                 status: 200,
                 headers: { "Content-Type" => "application/json" },
                 body: { id: "resp_1", model: "gpt-4.1", status: "completed",
-                        output: [ { type: "function_call", id: "fc_1", call_id: "call_1", name: "sure_health_check", arguments: '{"status":"ok"}' } ] }.to_json
+                        output: [ { type: "function_call", id: "fc_1", call_id: "call_1", name: "triton_finance_health_check", arguments: '{"status":"ok"}' } ] }.to_json
               )
 
     result = @probe.function_calling(
@@ -562,7 +562,7 @@ class AiHealth::ProbeTest < ActiveSupport::TestCase
               .with { |req| JSON.parse(req.body).dig("tools", 0, "input_schema") == Ai::Transport::Base::PROBE_TOOL_SCHEMA.deep_stringify_keys }
               .to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: {
                 id: "msg_1", type: "message", role: "assistant", model: "claude-sonnet-4-6", stop_reason: "tool_use",
-                content: [ { type: "tool_use", id: "toolu_1", name: "sure_health_check", input: { status: "ok" } } ],
+                content: [ { type: "tool_use", id: "toolu_1", name: "triton_finance_health_check", input: { status: "ok" } } ],
                 usage: { input_tokens: 20, output_tokens: 10 }
               }.to_json)
 

@@ -93,7 +93,7 @@ fr:
     providers:
       truelayer_panel:
         client_id_label: ID client
-        client_id_placeholder: ex. sure-abc123 (sandbox-... pour la Mock Bank)
+        client_id_placeholder: ex. triton-finance-abc123 (sandbox-... pour la Mock Bank)
         client_secret_label: Secret client
         client_secret_placeholder_new: Collez votre secret client
         client_secret_placeholder_update: Laissez vide pour conserver le secret actuel
@@ -106,8 +106,8 @@ fr:
         save_credentials: Enregistrer les identifiants
         step_1_html: Créez une application sur %{link} et copiez son ID client et son secret.
         step_2_html: Ajoutez %{callback_url} aux URI de redirection autorisées (Allowed redirect URIs) de l'application.
-        step_3: Enregistrez les identifiants ci-dessous, puis connectez une banque. Sure importe l'historique complet dans les minutes qui suivent votre autorisation d'accès.
-        step_4: Les banques britanniques vous demandent de vous reconnecter tous les 90 jours ; Sure affiche un bouton Reconnecter avant l'expiration de l'accès.
+        step_3: Enregistrez les identifiants ci-dessous, puis connectez une banque. Triton Finance importe l'historique complet dans les minutes qui suivent votre autorisation d'accès.
+        step_4: Les banques britanniques vous demandent de vous reconnecter tous les 90 jours ; Triton Finance affiche un bouton Reconnecter avant l'expiration de l'accès.
         sync: Synchroniser
         syncing: Synchronisation...
         update_credentials: Mettre à jour les identifiants

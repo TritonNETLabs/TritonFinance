@@ -16,7 +16,7 @@ class WiseActivity::Processor
   ].freeze
 
   # The activity of a transfer. For a /v1/transfers transfer it only enriches
-  # that transfer; a credit for a transfer Sure does not have (a bank payment
+  # that transfer; a credit for a transfer Triton Finance does not have (a bank payment
   # into the account details, money from another Wise profile) is booked like
   # a single-leg activity (see WiseItem::Importer#activity_route).
   TRANSFER_TYPES = %w[TRANSFER BALANCE_DEPOSIT].freeze
@@ -231,13 +231,13 @@ class WiseActivity::Processor
   end
 
   # What the activity books on this balance, { external_id:, amount:,
-  # currency: } with Sure's sign (positive = money out), or nil when it
+  # currency: } with Triton Finance's sign (positive = money out), or nil when it
   # books nothing here. Needs no linked account.
   def booking
     { external_id: external_id, amount: amount, currency: currency } unless skip_reason
   end
 
-  # Sure used to name a jar's leg of a move "_inflow" and a balance's
+  # Triton Finance used to name a jar's leg of a move "_inflow" and a balance's
   # "_outflow" whichever way the money went, the leg of a conversion on its
   # target balance included. Its side now follows the money, so the entry
   # booked the old way is renamed in place (WiseAccount::Transactions
@@ -382,8 +382,8 @@ class WiseActivity::Processor
       conversion.present? && conversion[:target] == wise_account.currency
     end
 
-    # Expenses (outflow) → positive in Sure.
-    # Incomes (inflow / interest) → negative in Sure.
+    # Expenses (outflow) → positive in Triton Finance.
+    # Incomes (inflow / interest) → negative in Triton Finance.
     # A conversion's source pays its secondary amount, every other leg moves
     # the primary one.
     def amount

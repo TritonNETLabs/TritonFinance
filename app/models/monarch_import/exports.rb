@@ -1,5 +1,5 @@
 # Monarch's two CSV exports, parsed: daily balances per account, and
-# transactions. Also suggests a Sure type and closure for each account, which
+# transactions. Also suggests a Triton Finance type and closure for each account, which
 # the person confirms before importing.
 class MonarchImport::Exports
   BALANCE_COLUMNS = %w[Date Balance Account].freeze

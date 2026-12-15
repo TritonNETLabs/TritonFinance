@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Maps Redbark's fixed bank-category codes (GET /v1/categories, the `category` field on a
-# transaction) onto the family's existing Sure categories. The MCC fallback table is the
+# transaction) onto the family's existing Triton Finance categories. The MCC fallback table is the
 # shared Transactions::MccTaxonomy.
 #
 # Redbark assigns one of 16 fixed, CDR-enriched codes to every transaction. Unlike a
@@ -18,13 +18,13 @@
 # quietly degrade to MCC-only rather than failing loudly. CategoryMatcherTest pins the v1
 # codes so that migration breaks a test instead.
 #
-# Codes with no honest Sure equivalent are intentionally absent:
+# Codes with no honest Triton Finance equivalent are intentionally absent:
 #
-# * TRANSFER_IN / TRANSFER_OUT -- money movement, not spending; Sure's transfer matcher
+# * TRANSFER_IN / TRANSFER_OUT -- money movement, not spending; Triton Finance's transfer matcher
 #   pairs these up instead.
 # * MERCHANDISE -- too coarse to trust: it covers everything from groceries to electronics,
 #   and guessing "Shopping" for all of it would misclassify routine grocery runs.
-# * RENT_AND_UTILITIES -- Sure keeps "Mortgage / Rent" and "Utilities" as separate
+# * RENT_AND_UTILITIES -- Triton Finance keeps "Mortgage / Rent" and "Utilities" as separate
 #   defaults; Redbark's single code can't be split between them with any confidence.
 # * GOVERNMENT_AND_NON_PROFIT -- lumps tax/government payments together with charitable
 #   donations, two categories with nothing in common.
@@ -35,7 +35,7 @@
 # when the card is linked, transfer detection classifies the payment as a cc_payment, and
 # Transaction::BUDGET_EXCLUDED_KINDS keeps those out of budget analytics whatever category
 # sits on them. Excluding the code would instead lose a useful category on every repayment
-# to a loan or card Sure does not hold.
+# to a loan or card Triton Finance does not hold.
 #
 # A wrong auto-category is worse than none: the import adapter applies matches via
 # enrich_attribute, so anything left unmapped simply stays uncategorised for the user's own
@@ -45,7 +45,7 @@ module RedbarkAccount::Transactions::CategoryTaxonomy
 
   # Each group carries two ways of finding the user's category:
   #
-  # * `key` is the Sure default-category translation key
+  # * `key` is the Triton Finance default-category translation key
   #   (Category::DEFAULT_CATEGORY_TRANSLATION_KEYS), so the matcher can compare against
   #   the category name as the family actually sees it in their own locale.
   # * `aliases` are English fallbacks, matched case/punctuation-insensitively, which also

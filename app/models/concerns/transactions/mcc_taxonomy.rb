@@ -1,21 +1,21 @@
 # frozen_string_literal: true
 
-# Maps Merchant Category Codes (ISO 18245) onto Sure's default categories.
+# Maps Merchant Category Codes (ISO 18245) onto Triton Finance's default categories.
 #
 # An MCC describes the merchant's line of business, not what the money was for, so this
 # table is deliberately conservative: only codes whose meaning maps cleanly onto one of
-# Sure's default categories are listed. Providers that already assign a spending category
+# Triton Finance's default categories are listed. Providers that already assign a spending category
 # (Redbark) use this only as a fallback or a refinement; providers that report nothing but
 # the MCC (Monobank) use it as their only signal.
 #
-# Codes with no honest Sure equivalent are intentionally absent, and that includes ones it
+# Codes with no honest Triton Finance equivalent are intentionally absent, and that includes ones it
 # would be tempting to guess at:
 #
 # * 6011 / 6012 / 4829 / 6051 -- cash withdrawals, transfers and quasi-cash. These are
-#   money movement, not spending; Sure's transfer matcher pairs them up instead.
+#   money movement, not spending; Triton Finance's transfer matcher pairs them up instead.
 # * 5921 / 5993 / 7995 -- alcohol, tobacco and gambling, which most people track under
 #   their own categories if at all.
-# * 8211 / 8220 -- education, which has no Sure default category.
+# * 8211 / 8220 -- education, which has no Triton Finance default category.
 # * 5815 -- digital goods (books, films, music). These are as often one-off purchases as
 #   subscriptions, and the code cannot tell which, so neither "Subscriptions" nor
 #   "Shopping" is honest. It was the only code under :subscriptions, so that group is gone.
@@ -31,7 +31,7 @@
 module Transactions::MccTaxonomy
   # Each group carries two ways of finding the user's category:
   #
-  # * `key` is the Sure default-category translation key
+  # * `key` is the Triton Finance default-category translation key
   #   (Category::DEFAULT_CATEGORY_TRANSLATION_KEYS), so a locale-aware matcher can compare
   #   against the category name as the family actually sees it.
   # * `aliases` are English fallbacks, matched case/punctuation-insensitively, which also

@@ -159,7 +159,7 @@ module TransactionsHelper
     [
       "transaction_row",
       TRANSACTION_ROW_SOURCES_DIGEST,
-      ENV["BUILD_COMMIT_SHA"].presence || (@app_version ||= Sure.version.to_s),
+      ENV["BUILD_COMMIT_SHA"].presence || (@app_version ||= TritonFinance.version.to_s),
       I18n.locale,
       Current.user&.id,
       Current.family&.currency,

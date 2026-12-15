@@ -28,7 +28,7 @@ module DocumentFile::ImageCleaner
   # bytes that aren't that type, :too_large past MAX_PIXELS.
   def call(data, content_type:)
     unless accepts?(content_type)
-      raise DocumentFile::Error.new("not an image Sure takes: #{content_type.presence || "unknown"}", code: :unsupported)
+      raise DocumentFile::Error.new("not an image Triton Finance takes: #{content_type.presence || "unknown"}", code: :unsupported)
     end
 
     Tempfile.create([ "photo", ".#{content_type.split("/").last}" ], binmode: true) do |source|

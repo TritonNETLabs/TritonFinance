@@ -12,7 +12,7 @@ module ApiUsageTracking
       return unless @authentication_method.in?([ :oauth, :api_key ]) && current_resource_owner
       return unless response.status.between?(200, 299)
 
-      Usage.capture("api_served_daily", client: request.headers["X-Sure-Client"])
+      Usage.capture("api_served_daily", client: request.headers["X-Triton-Finance-Client"])
     rescue StandardError => error
       Rails.logger.debug("Daily API usage capture skipped: #{error.class}")
     end

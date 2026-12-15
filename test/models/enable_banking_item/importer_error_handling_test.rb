@@ -219,7 +219,7 @@ class EnableBankingItem::ImporterErrorHandlingTest < ActiveSupport::TestCase
     assert_equal 1, debug_log.metadata["transactions_kept"]
   end
 
-  # Regression for we-promise/sure#2828 review feedback (jjmata): the PDNG-unsupported
+  # Regression: the PDNG-unsupported
   # rescue in fetch_and_store_transactions already tolerates both :validation_error and
   # :bad_request, but fetch_paginated_transactions is the shared method behind both the
   # BOOK and PDNG fetches — without this, a :bad_request mid-PDNG-pagination would raise

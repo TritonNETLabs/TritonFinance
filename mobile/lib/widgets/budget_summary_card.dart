@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/budget.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_spacing.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_spacing.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../utils/money_masker.dart';
 import 'budget_progress_bar.dart';
 import 'money_text.dart';
-import 'sure_card.dart';
+import 'triton_finance_card.dart';
 
 /// Month totals for a budget: budgeted, actual and remaining spending with an
 /// overall progress bar, plus actual vs. expected income.
@@ -28,11 +28,11 @@ class BudgetSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final textTheme = Theme.of(context).textTheme;
     final over = budget.isOverBudget;
 
-    return SureCard(
+    return TritonFinanceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -62,7 +62,7 @@ class BudgetSummaryCard extends StatelessWidget {
             ],
           ),
           if (budget.initialized) ...[
-            const SizedBox(height: SureSpacing.lg),
+            const SizedBox(height: TritonFinanceSpacing.lg),
             BudgetProgressBar(
               fraction: budget.spentFraction,
               overBudget: over,
@@ -71,9 +71,9 @@ class BudgetSummaryCard extends StatelessWidget {
               height: 8,
             ),
           ],
-          const SizedBox(height: SureSpacing.lg),
+          const SizedBox(height: TritonFinanceSpacing.lg),
           Divider(height: 1, color: palette.borderSecondary),
-          const SizedBox(height: SureSpacing.lg),
+          const SizedBox(height: TritonFinanceSpacing.lg),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -83,7 +83,7 @@ class BudgetSummaryCard extends StatelessWidget {
                   color: palette.textSecondary,
                 ),
               ),
-              const SizedBox(width: SureSpacing.lg),
+              const SizedBox(width: TritonFinanceSpacing.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -94,7 +94,7 @@ class BudgetSummaryCard extends StatelessWidget {
                       textAlign: TextAlign.end,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: SureTokens.weightMedium,
+                        fontWeight: TritonFinanceTokens.weightMedium,
                       ),
                     ),
                     if (budget.expectedIncome != null)
@@ -103,7 +103,7 @@ class BudgetSummaryCard extends StatelessWidget {
                         textAlign: TextAlign.end,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: SureMoney.tabular(
+                        style: TritonFinanceMoney.tabular(
                           textTheme.bodySmall?.copyWith(
                             color: palette.textSubdued,
                           ),
@@ -135,7 +135,7 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment:
@@ -145,7 +145,7 @@ class _Stat extends StatelessWidget {
           label,
           style: textTheme.bodySmall?.copyWith(color: palette.textSecondary),
         ),
-        const SizedBox(height: SureSpacing.xs),
+        const SizedBox(height: TritonFinanceSpacing.xs),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: alignEnd
@@ -154,9 +154,9 @@ class _Stat extends StatelessWidget {
           child: Text(
             value,
             maxLines: 1,
-            style: SureMoney.tabular(
+            style: TritonFinanceMoney.tabular(
               textTheme.titleMedium?.copyWith(
-                fontWeight: SureTokens.weightSemibold,
+                fontWeight: TritonFinanceTokens.weightSemibold,
                 color: valueColor ?? palette.textPrimary,
               ),
             ),

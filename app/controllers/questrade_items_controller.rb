@@ -125,7 +125,7 @@ class QuestradeItemsController < ApplicationController
         next
       end
 
-      # Create Sure account and link
+      # Create Triton Finance account and link
       link_questrade_account(questrade_account, accountable_type)
       created_count += 1
     rescue => e

@@ -97,7 +97,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin cannot invite their own email and keeps the super admin role" do
-    sign_in staff = users(:sure_support_staff)
+    sign_in staff = users(:triton_finance_support_staff)
 
     assert_no_difference("Invitation.count") do
       post invitations_url, params: { invitation: { email: staff.email, role: "member" } }

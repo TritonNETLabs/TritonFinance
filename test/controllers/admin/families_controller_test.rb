@@ -2,7 +2,7 @@ require "test_helper"
 
 class Admin::FamiliesControllerTest < ActionDispatch::IntegrationTest
   setup do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
   end
 
   test "destroy deletes an unused family" do

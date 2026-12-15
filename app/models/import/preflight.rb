@@ -55,7 +55,7 @@ class Import::Preflight
     type = preflight_import_type
     return invalid_import_type_response unless type
 
-    type == "SureImport" ? sure_import_response : csv_import_response(type)
+    type == "TritonFinanceImport" ? triton_finance_import_response : csv_import_response(type)
   rescue PreflightError => e
     Response.new(status: e.status, payload: e.payload)
   end
@@ -80,15 +80,15 @@ class Import::Preflight
       )
     end
 
-    def sure_import_response
-      upload_attributes = sure_import_upload_attributes
-      return missing_sure_content_response unless upload_attributes
+    def triton_finance_import_response
+      upload_attributes = triton_finance_import_upload_attributes
+      return missing_triton_finance_content_response unless upload_attributes
 
       content, filename, content_type = upload_attributes
       Response.new(
         status: :ok,
         payload: {
-          data: sure_import_preflight_payload(content, filename, content_type)
+          data: triton_finance_import_preflight_payload(content, filename, content_type)
         }
       )
     end
@@ -202,37 +202,37 @@ class Import::Preflight
       [ content, "import.csv", "text/csv" ]
     end
 
-    def sure_import_upload_attributes
+    def triton_finance_import_upload_attributes
       if params[:file].present?
-        sure_import_file_upload_attributes(params[:file])
+        triton_finance_import_file_upload_attributes(params[:file])
       elsif params[:raw_file_content].present?
-        sure_import_raw_content_attributes(params[:raw_file_content].to_s)
+        triton_finance_import_raw_content_attributes(params[:raw_file_content].to_s)
       end
     end
 
-    def sure_import_file_upload_attributes(file)
-      raise_response sure_file_too_large_response if file.size > SureImport.max_ndjson_size
+    def triton_finance_import_file_upload_attributes(file)
+      raise_response triton_finance_file_too_large_response if file.size > TritonFinanceImport.max_ndjson_size
 
       extension = File.extname(file.original_filename.to_s).downcase
-      unless SureImport::ALLOWED_NDJSON_CONTENT_TYPES.include?(file.content_type) || extension.in?(%w[.ndjson .json])
-        raise_response invalid_sure_file_type_response
+      unless TritonFinanceImport::ALLOWED_NDJSON_CONTENT_TYPES.include?(file.content_type) || extension.in?(%w[.ndjson .json])
+        raise_response invalid_triton_finance_file_type_response
       end
 
       [
         file.read,
-        file.original_filename.presence || "sure-import.ndjson",
+        file.original_filename.presence || "triton-finance-import.ndjson",
         file.content_type.presence || "application/x-ndjson"
       ]
     end
 
-    def sure_import_raw_content_attributes(content)
-      raise_response sure_content_too_large_response if content.bytesize > SureImport.max_ndjson_size
+    def triton_finance_import_raw_content_attributes(content)
+      raise_response triton_finance_content_too_large_response if content.bytesize > TritonFinanceImport.max_ndjson_size
 
-      [ content, "sure-import.ndjson", "application/x-ndjson" ]
+      [ content, "triton-finance-import.ndjson", "application/x-ndjson" ]
     end
 
-    def sure_import_preflight_payload(content, filename, content_type)
-      result = SureImport::Preflight.new(
+    def triton_finance_import_preflight_payload(content, filename, content_type)
+      result = TritonFinanceImport::Preflight.new(
         family: family,
         content: content
       ).call
@@ -243,10 +243,10 @@ class Import::Preflight
       # contract-generated clients can still deserialize it.
       warnings = result.warnings.map { |warning| warning.is_a?(Hash) ? warning[:message] : warning }
       warnings << "No importable records were found." if stats[:rows_count].positive? && (stats[:entity_counts] || {}).values.sum.zero?
-      warnings << "Row count exceeds this import type's publish limit." if stats[:rows_count] > SureImport.max_row_count
+      warnings << "Row count exceeds this import type's publish limit." if stats[:rows_count] > TritonFinanceImport.max_row_count
 
       {
-        type: "SureImport",
+        type: "TritonFinanceImport",
         valid: result.valid?,
         content: content_payload(filename, content_type, content),
         stats: stats,
@@ -325,12 +325,12 @@ class Import::Preflight
       )
     end
 
-    def missing_sure_content_response
+    def missing_triton_finance_content_response
       Response.new(
         status: :unprocessable_entity,
         payload: {
           error: "missing_content",
-          message: "Provide a Sure NDJSON file or raw_file_content."
+          message: "Provide a Triton Finance NDJSON file or raw_file_content."
         }
       )
     end
@@ -365,32 +365,32 @@ class Import::Preflight
       )
     end
 
-    def sure_file_too_large_response
+    def triton_finance_file_too_large_response
       Response.new(
         status: :unprocessable_entity,
         payload: {
           error: "file_too_large",
-          message: "File is too large. Maximum size is #{SureImport.max_ndjson_size / 1.megabyte}MB."
+          message: "File is too large. Maximum size is #{TritonFinanceImport.max_ndjson_size / 1.megabyte}MB."
         }
       )
     end
 
-    def sure_content_too_large_response
+    def triton_finance_content_too_large_response
       Response.new(
         status: :unprocessable_entity,
         payload: {
           error: "content_too_large",
-          message: "Content is too large. Maximum size is #{SureImport.max_ndjson_size / 1.megabyte}MB."
+          message: "Content is too large. Maximum size is #{TritonFinanceImport.max_ndjson_size / 1.megabyte}MB."
         }
       )
     end
 
-    def invalid_sure_file_type_response
+    def invalid_triton_finance_file_type_response
       Response.new(
         status: :unprocessable_entity,
         payload: {
           error: "invalid_file_type",
-          message: "Invalid file type. Please upload a Sure NDJSON file."
+          message: "Invalid file type. Please upload a Triton Finance NDJSON file."
         }
       )
     end
@@ -404,7 +404,7 @@ class Import::Preflight
         status: :unprocessable_entity,
         payload: {
           error: "unsupported_import_type",
-          message: "Preflight supports CSV import types and SureImport."
+          message: "Preflight supports CSV import types and TritonFinanceImport."
         }
       )
     end

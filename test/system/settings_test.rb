@@ -50,7 +50,7 @@ class SettingsTest < ApplicationSystemTestCase
   end
 
   test "can update self hosting settings" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     Rails.application.config.app_mode.stubs(:self_hosted?).returns(true)
     Provider::Registry.stubs(:get_provider).with(:openai).returns(nil)
     Provider::Registry.stubs(:get_provider).with(:anthropic).returns(nil)

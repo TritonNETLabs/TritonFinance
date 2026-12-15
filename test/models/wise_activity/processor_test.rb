@@ -18,14 +18,14 @@ class WiseActivity::ProcessorTest < ActiveSupport::TestCase
       currency: "EUR",
       raw_payload: { "type" => "SAVINGS", "name" => "Jar" }
     )
-    @jar_sure_account = Account.create!(
+    @jar_triton_finance_account = Account.create!(
       family: @family,
       name: "Jar",
       accountable: Depository.new(subtype: "savings"),
       balance: 0,
       currency: "EUR"
     )
-    AccountProvider.create!(account: @jar_sure_account, provider: @jar_account)
+    AccountProvider.create!(account: @jar_triton_finance_account, provider: @jar_account)
 
     @standard_account = WiseAccount.create!(
       wise_item: @wise_item,
@@ -34,14 +34,14 @@ class WiseActivity::ProcessorTest < ActiveSupport::TestCase
       currency: "EUR",
       raw_payload: { "type" => "STANDARD", "recipient_id" => 99999001 }
     )
-    @standard_sure_account = Account.create!(
+    @standard_triton_finance_account = Account.create!(
       family: @family,
       name: "Wise EUR",
       accountable: Depository.new(subtype: "checking"),
       balance: 0,
       currency: "EUR"
     )
-    AccountProvider.create!(account: @standard_sure_account, provider: @standard_account)
+    AccountProvider.create!(account: @standard_triton_finance_account, provider: @standard_account)
   end
 
   # INTERBALANCE — JAR side
@@ -117,7 +117,7 @@ class WiseActivity::ProcessorTest < ActiveSupport::TestCase
                  [ withdrawal.external_id, withdrawal.amount, withdrawal.currency, withdrawal.name ]
   end
 
-  # Sure used to book a jar's leg as "_inflow" and a balance's as "_outflow"
+  # Triton Finance used to book a jar's leg as "_inflow" and a balance's as "_outflow"
   # whichever way the money went, a conversion's leg on its target balance
   # too; the entry of a leg booked that way is renamed in place
   # (WiseAccount::Transactions::Processor), not replaced.
@@ -436,7 +436,7 @@ class WiseActivity::ProcessorTest < ActiveSupport::TestCase
     assert_equal :skipped, processor.process
     assert_empty processor.expected_external_ids
     assert_nil processor.booking
-    assert_empty @standard_sure_account.entries
+    assert_empty @standard_triton_finance_account.entries
   end
 
   # A cancelled activity is not booked.
@@ -466,7 +466,7 @@ class WiseActivity::ProcessorTest < ActiveSupport::TestCase
     assert_equal({ "split_part" => true, "split_estimated" => true }, split_flags(gbp_entry))
   end
 
-  # Documented limitation: without a replay (no full history) Sure cannot tell
+  # Documented limitation: without a replay (no full history) Triton Finance cannot tell
   # the parts, so the merchant-currency balance books the whole amount.
   test "without replayed parts a split payment books its full amount on the merchant-currency balance only" do
     gbp_account = create_standard_account(currency: "GBP", balance_id: "10000003")
@@ -506,7 +506,7 @@ class WiseActivity::ProcessorTest < ActiveSupport::TestCase
   # A person's share of a split entry is not a copy of a new Wise row of the
   # same amount and day, so it is never claimed for it.
   test "books a card payment of a split part's amount and day as its own entry" do
-    parent = @standard_sure_account.entries.create!(date: Date.new(2025, 9, 17), amount: 37.5, currency: "EUR", name: "Market",
+    parent = @standard_triton_finance_account.entries.create!(date: Date.new(2025, 9, 17), amount: 37.5, currency: "EUR", name: "Market",
                                                     entryable: Transaction.new)
     parent.split!([ { name: "Groceries", amount: 25, category_id: nil }, { name: "Household", amount: 12.5, category_id: nil } ])
     household = parent.child_entries.find_by!(name: "Household")
@@ -631,12 +631,12 @@ class WiseActivity::ProcessorTest < ActiveSupport::TestCase
     entry2 = WiseActivity::Processor.new(activity, wise_account: @jar_account).process
 
     assert_equal entry1.id, entry2.id
-    assert_equal 1, @jar_sure_account.entries.where(source: "wise").count
+    assert_equal 1, @jar_triton_finance_account.entries.where(source: "wise").count
   end
 
   # Skips without linked account
 
-  test "returns skipped when JAR has no linked Sure account" do
+  test "returns skipped when JAR has no linked Triton Finance account" do
     unlinked = WiseAccount.create!(
       wise_item: @wise_item,
       balance_id: "10000099",

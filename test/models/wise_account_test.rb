@@ -38,7 +38,7 @@ class WiseAccountTest < ActiveSupport::TestCase
 
   # upsert_wise_snapshot!
 
-  # Card holds sit in reservedAmount and Sure books a card payment only once
+  # Card holds sit in reservedAmount and Triton Finance books a card payment only once
   # Wise completes it, so the live balance counts the holds back in.
   test "upsert_wise_snapshot! updates balance from STANDARD response" do
     balance_data = {
@@ -97,8 +97,8 @@ class WiseAccountTest < ActiveSupport::TestCase
   end
 
   # A failed borderless/multi-currency-account lookup must not drop the ids
-  # that decide transfer direction, nor Sure's own markers on the payload. A
-  # pending clean-up cap bypass and the opening anchor Sure last set are among
+  # that decide transfer direction, nor Triton Finance's own markers on the payload. A
+  # pending clean-up cap bypass and the opening anchor Triton Finance last set are among
   # those markers.
   test "upsert_wise_snapshot! keeps stored ids and markers the new payload lacks" do
     written = { "entry_id" => "f3a6c1d2-0000-4000-8000-000000000001", "date" => "2026-04-30", "amount" => "0.0" }
@@ -135,7 +135,7 @@ class WiseAccountTest < ActiveSupport::TestCase
   end
 
   # Activity titles name a jar as it was called then, so a jar Wise renamed
-  # keeps the names Sure saw before.
+  # keeps the names Triton Finance saw before.
   test "upsert_wise_snapshot! keeps the names a renamed jar had" do
     @jar.update!(raw_payload: { "type" => "SAVINGS", "name" => "Holiday" })
     savings = ->(name) { { "id" => "10000002", "type" => "SAVINGS", "name" => name, "totalWorth" => { "value" => 1.0, "currency" => "EUR" } } }
@@ -149,7 +149,7 @@ class WiseAccountTest < ActiveSupport::TestCase
 
     assert_equal %w[Holiday Trip], @jar.reload.raw_payload["name_history"]
     assert_equal "Summer", @jar.raw_payload["name"]
-    # The name Sure stored when it first saw the balance counts too.
+    # The name Triton Finance stored when it first saw the balance counts too.
     assert_equal %w[Summer Holiday Trip Jar], @jar.known_names
     # Only the name Wise gives it now is its current one.
     assert_equal "Summer", @jar.current_name
@@ -260,7 +260,7 @@ class WiseAccountTest < ActiveSupport::TestCase
     assert_not payload.key?("prune_cap_bypass")
   end
 
-  test "closed_at and creation_time read Sure's and Wise's timestamps" do
+  test "closed_at and creation_time read Triton Finance's and Wise's timestamps" do
     @checking.update!(raw_payload: { "type" => "STANDARD", "creationTime" => "2024-07-10T14:00:00.123Z" })
     assert_nil @checking.closed_at
     assert_equal Time.utc(2024, 7, 10, 14, 0, 0.123r), @checking.creation_time

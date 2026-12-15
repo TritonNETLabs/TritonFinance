@@ -9,7 +9,7 @@ class Provider::Sophtron < Provider
 
   DEFAULT_BASE_URL = "https://api.sophtron.com/api"
   ALLOWED_BASE_URLS = [ DEFAULT_BASE_URL ].freeze
-  USER_AGENT = "Sure Finance Sophtron Client"
+  USER_AGENT = "Triton Finance Sophtron Client"
   FAILURE_JOB_STATUSES = %w[Completed Timeout Failed Failure Error].freeze
 
   headers "User-Agent" => USER_AGENT
@@ -154,7 +154,7 @@ class Provider::Sophtron < Provider
   end
 
   # POST /api/v2/customers
-  def create_customer(unique_id:, name:, source: "Sure")
+  def create_customer(unique_id:, name:, source: "Triton Finance")
     with_provider_response do
       request(
         :post,

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Replays Wise balances from zero through the rows Sure stores for them, to
+# Replays Wise balances from zero through the rows Triton Finance stores for them, to
 # work out what neither /v1/transfers nor the activity feed says:
 #
 # - Whether a balance paid an outgoing transfer at all. Wise also takes a
@@ -17,14 +17,14 @@
 #   than the rest of the payment at the nearest known exchange rate plus a
 #   fee allowance ("wise_split_parts", and "wise_split_estimated" for the
 #   currencies that paid more than one such payment). A payment one of whose
-#   parts no exchange rate bounds gets none: a debit Sure does not book
+#   parts no exchange rate bounds gets none: a debit Triton Finance does not book
 #   would pass for that part.
 #
 # A balance reconciles only when the replay with those results never goes
 # below zero and ends at the live amount. The importer then replaces the
 # marks on that balance's rows; any other balance keeps what it had. So does
 # one whose leftover went into a split payment's part that is not written
-# (#funding_withheld), as a credit Sure misses could hide there, and it
+# (#funding_withheld), as a credit Triton Finance misses could hide there, and it
 # reconciles only when its split parts fit the funding marks it keeps
 # (#marks_that_fit). The replay itself ignores the marks already on the
 # rows: it always starts from what Wise reported.
@@ -43,7 +43,7 @@ class WiseItem::BalanceReplay
   FEE_ALLOWANCE_UNITS = BigDecimal("2")
   # How far a split part's own exchange rate may stray from the nearest one.
   RATE_MARGIN = BigDecimal("1.1")
-  # Days around a payment within which a rate Sure stored is used.
+  # Days around a payment within which a rate Triton Finance stored is used.
   STORED_RATE_DAYS = 5
   ZERO = BigDecimal("0")
 
@@ -79,9 +79,9 @@ class WiseItem::BalanceReplay
     def sort_key = [ at.to_i, credit? ? 0 : 1, at, id ]
   end
 
-  # A rate Sure already holds (no provider call): the nearest within
+  # A rate Triton Finance already holds (no provider call): the nearest within
   # STORED_RATE_DAYS, read in either direction, else the cross rate through
-  # a currency Sure holds rates for with both (such as the family's, which
+  # a currency Triton Finance holds rates for with both (such as the family's, which
   # every account's balance converts to). nil when there is none.
   def self.stored_rate(from, to, date)
     window = (date - STORED_RATE_DAYS)..(date + STORED_RATE_DAYS)
@@ -467,7 +467,7 @@ class WiseItem::BalanceReplay
     # beyond its live amount went into a share of a split payment (its own
     # drained part, or another currency's rest) that is not written, as not
     # every balance the payment lists reconciled or one of its parts has no
-    # rate to bound it (:split_parts_withheld). A credit Sure misses would
+    # rate to bound it (:split_parts_withheld). A credit Triton Finance misses would
     # then pass for a payout the balance could not pay. nil when nothing went
     # into such a share.
     def funding_withheld(ledger, annotations)

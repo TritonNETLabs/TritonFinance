@@ -97,7 +97,7 @@ class UpEntry::ProcessorTest < ActiveSupport::TestCase
     assert_equal "-10.00", transaction.extra.dig("up", "fx_amount")
   end
 
-  test "income (positive Up amount) is stored as negative in Sure" do
+  test "income (positive Up amount) is stored as negative in Triton Finance" do
     entry = UpEntry::Processor.new(
       {
         id: "tx_income_1",
@@ -152,7 +152,7 @@ class UpEntry::ProcessorTest < ActiveSupport::TestCase
     assert_nil entry.entryable.extra.dig("up", "transfer_account_id")
   end
 
-  test "applies the matched Sure category when a category_matcher is provided" do
+  test "applies the matched Triton Finance category when a category_matcher is provided" do
     @family.categories.bootstrap!
     matcher = UpAccount::Transactions::CategoryMatcher.new(@family.categories.to_a)
 

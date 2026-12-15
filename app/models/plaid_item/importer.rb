@@ -81,13 +81,13 @@ class PlaidItem::Importer
     # At institutions with tokenized account numbers, such as Chase, re-consenting
     # through update mode can make Plaid issue a new account_id for an account it
     # already shares, while persistent_account_id stays the same. Moving the
-    # existing PlaidAccount to the new id keeps it, and the Sure account linked to
+    # existing PlaidAccount to the new id keeps it, and the Triton Finance account linked to
     # it, instead of importing the account a second time. Only an account Plaid no
     # longer returns under its old id is taken over. The payload is encrypted, so
     # the match is made in Ruby.
     #
     # An Item duplicated before this matching existed holds stale copies next to
-    # the one in use. A copy linked to a Sure account is preferred, then the most
+    # the one in use. A copy linked to a Triton Finance account is preferred, then the most
     # recently created, which is the one Plaid moved to last. updated_at cannot
     # tell them apart, because clearing an omitted copy's liabilities updates it.
     def reissued_plaid_account(raw_account, returned_ids:)

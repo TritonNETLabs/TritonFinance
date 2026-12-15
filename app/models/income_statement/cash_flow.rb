@@ -1,4 +1,4 @@
-# A bounded monthly projection of Sure's existing reporting calculations.
+# A bounded monthly projection of Triton Finance's existing reporting calculations.
 # The client never needs to download transaction history to reproduce these rules.
 class IncomeStatement::CashFlow
   def initialize(statement, month:, as_of: Date.current, time_zone: Time.zone.tzinfo.identifier, include_sankey: false)

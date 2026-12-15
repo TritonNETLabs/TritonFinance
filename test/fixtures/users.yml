@@ -20,11 +20,11 @@ empty:
   show_ai_sidebar: true
   ui_layout: dashboard
 
-sure_support_staff:
+triton_finance_support_staff:
   family: empty
   first_name: Support
   last_name: Admin
-  email: support@sure.am
+  email: support@tritonfinance.example
   password_digest: $2a$04$YSnEVJ2Qcx1scJFvJWGz3e7oNnG7GGIPfh9AcuLrCDjH.yh4f25lu
   role: super_admin
   onboarded_at: <%= 3.days.ago %>

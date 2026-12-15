@@ -4,7 +4,7 @@ class PushSubscription::DeliveryTest < ActiveSupport::TestCase
   setup do
     Rails.application.config.stubs(:app_mode).returns("managed".inquiry)
     Apns::Client.stubs(:configured?).returns(true)
-    @subscription = users(:sure_support_staff).push_subscriptions.create!(
+    @subscription = users(:triton_finance_support_staff).push_subscriptions.create!(
       token: "ab" * 32, environment: "sandbox", platform: "ios", last_registered_at: 1.minute.ago
     )
   end

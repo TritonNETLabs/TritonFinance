@@ -49,13 +49,13 @@ namespace :simplefin do
       ]
     )
 
-    sure_account = family.accounts.create!(
+    triton_finance_account = family.accounts.create!(
       name: "Citi Double Cash (dev seed)",
       balance: 0,
       currency: "USD",
       accountable: CreditCard.create!(subtype: "credit_card")
     )
-    AccountProvider.create!(account: sure_account, provider: old_sfa)
+    AccountProvider.create!(account: triton_finance_account, provider: old_sfa)
 
     new_sfa = item.simplefin_accounts.create!(
       name: "Citi Double Cash Card-NEW (1111)",
@@ -82,7 +82,7 @@ namespace :simplefin do
     puts "  SimplefinItem:      #{item.id}"
     puts "  Dormant sfa (OLD):  #{old_sfa.id}"
     puts "  Active sfa (NEW):   #{new_sfa.id}"
-    puts "  Sure account:       #{sure_account.id}"
+    puts "  Triton Finance account:       #{triton_finance_account.id}"
     puts "  Suggestions:        #{suggestions.size}"
     puts
     puts "Next: load the accounts page in the dev server. You should see a"
@@ -103,7 +103,7 @@ namespace :simplefin do
     user = User.find_by!(email: email)
     family = user.family
     # Drop seeded sfas by account_id prefix (see seed_* values in the seed task)
-    # plus the Sure account created by the seed. This handles both the
+    # plus the Triton Finance account created by the seed. This handles both the
     # standalone-item path and the piggyback-on-existing-item path.
     seed_sfas = SimplefinAccount
       .joins(:simplefin_item)
@@ -116,7 +116,7 @@ namespace :simplefin do
       acct&.destroy_later if acct&.may_mark_for_deletion?
       sfa.destroy
     end
-    # Drop the seeded Sure account even when unlinked (name-based, safe).
+    # Drop the seeded Triton Finance account even when unlinked (name-based, safe).
     family.accounts.where(name: "Citi Double Cash (dev seed)").find_each do |acct|
       acct.destroy_later if acct.may_mark_for_deletion?
     end

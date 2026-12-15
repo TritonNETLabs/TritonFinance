@@ -6,7 +6,7 @@ class Api::V1::DailyUsageTest < ActionDispatch::IntegrationTest
     @user.api_keys.destroy_all
     @key = ApiKey.create!(user: @user, name: "Telemetry test", scopes: [ "read" ],
       display_key: "telemetry_#{SecureRandom.hex(8)}")
-    @headers = { "X-Api-Key" => @key.display_key, "X-Sure-Client" => "sure_cli" }
+    @headers = { "X-Api-Key" => @key.display_key, "X-Triton-Finance-Client" => "triton_finance_cli" }
   end
 
   teardown do
@@ -14,7 +14,7 @@ class Api::V1::DailyUsageTest < ActionDispatch::IntegrationTest
   end
 
   test "successful API key requests capture the client without changing the response" do
-    Usage.expects(:capture).with("api_served_daily", client: "sure_cli").once
+    Usage.expects(:capture).with("api_served_daily", client: "triton_finance_cli").once
     get "/api/v1/test", headers: @headers
     assert_response :success
     assert_equal "test_success", response.parsed_body["message"]
@@ -24,19 +24,19 @@ class Api::V1::DailyUsageTest < ActionDispatch::IntegrationTest
     app = Doorkeeper::Application.create!(name: "Telemetry test", redirect_uri: "https://example.com/callback", scopes: "read")
     token = Doorkeeper::AccessToken.create!(application: app, resource_owner_id: @user.id, scopes: "read")
     Usage.expects(:capture).with("api_served_daily", client: "swift_mobile").once
-    get "/api/v1/test", headers: { "Authorization" => "Bearer #{token.token}", "X-Sure-Client" => "swift_mobile" }
+    get "/api/v1/test", headers: { "Authorization" => "Bearer #{token.token}", "X-Triton-Finance-Client" => "swift_mobile" }
     assert_response :success
   end
 
   test "legacy clients without the header still succeed" do
     Usage.expects(:capture).with("api_served_daily", client: nil).once
-    get "/api/v1/test", headers: @headers.except("X-Sure-Client")
+    get "/api/v1/test", headers: @headers.except("X-Triton-Finance-Client")
     assert_response :success
   end
 
   test "unauthenticated and unsuccessful API requests do not capture" do
     Usage.expects(:capture).never
-    get "/api/v1/test", headers: { "X-Sure-Client" => "sure_cli" }
+    get "/api/v1/test", headers: { "X-Triton-Finance-Client" => "triton_finance_cli" }
     assert_response :unauthorized
     get "/api/v1/test_not_found", headers: @headers
     assert_response :not_found
@@ -55,7 +55,7 @@ class Api::V1::DailyUsageTest < ActionDispatch::IntegrationTest
 
   test "other successful status codes capture too" do
     @key.update!(scopes: [ "read_write" ])
-    Usage.expects(:capture).with("api_served_daily", client: "sure_cli").once
+    Usage.expects(:capture).with("api_served_daily", client: "triton_finance_cli").once
     post "/api/v1/tags", headers: @headers, params: { tag: { name: "Telemetry tag", color: "#FF0000" } }, as: :json
     assert_response :created
   end
@@ -63,7 +63,7 @@ class Api::V1::DailyUsageTest < ActionDispatch::IntegrationTest
   test "public version responses do not count as authenticated activity" do
     Rails.configuration.stubs(:public_version_endpoint).returns(true)
     Usage.expects(:capture).never
-    get "/api/v1/version", headers: { "X-Sure-Client" => "sure_cli" }
+    get "/api/v1/version", headers: { "X-Triton-Finance-Client" => "triton_finance_cli" }
     assert_response :success
   end
 

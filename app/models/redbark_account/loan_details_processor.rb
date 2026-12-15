@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Reads a loan's rate from what the bank reported, and records a change in the
-# one place a loan's rates live: `loans.variable_rate_schedule` (we-promise/sure#3891).
+# one place a loan's rates live: `loans.variable_rate_schedule`.
 #
 # THE DATE IS THE DAY IT WAS SEEN, and that is a limitation rather than a
 # choice. `GET /v1/account-details` reports the rate in force right now and

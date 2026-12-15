@@ -5,7 +5,7 @@ class InviteCodesControllerTest < ActionDispatch::IntegrationTest
     Rails.application.config.app_mode.stubs(:self_hosted?).returns(true)
   end
   test "super admin can generate invite codes" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     assert_difference("InviteCode.count") do
       post invite_codes_url, params: {}

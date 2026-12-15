@@ -12,7 +12,7 @@ class SidekiqHealthBannerTest < ApplicationSystemTestCase
   end
 
   test "dashboard data warning reserves space instead of overlapping the page header" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     visit root_path
 
     assert_selector "[data-testid='sidekiq-health-banner']"
@@ -26,8 +26,8 @@ class SidekiqHealthBannerTest < ApplicationSystemTestCase
   end
 
   test "German super admin sees localized warning and each failure reason" do
-    users(:sure_support_staff).update!(locale: "de")
-    sign_in users(:sure_support_staff)
+    users(:triton_finance_support_staff).update!(locale: "de")
+    sign_in users(:triton_finance_support_staff)
 
     SidekiqHealth::REASONS.each do |reason|
       @health.stubs(:reason).returns(reason)

@@ -18,7 +18,7 @@ class TruelayerAccount < ApplicationRecord
   validates :account_kind, inclusion: { in: KINDS }
   validates :account_id, uniqueness: { scope: :truelayer_item_id, allow_nil: true }
 
-  # The id Sure stores as "truelayer_<id>" and dedupes on. TrueLayer's
+  # The id Triton Finance stores as "truelayer_<id>" and dedupes on. TrueLayer's
   # transaction_id can change when a bank amends a transaction, while
   # normalised_provider_transaction_id is documented as stable, so prefer it.
   def self.transaction_id_for(transaction)
@@ -88,7 +88,7 @@ class TruelayerAccount < ApplicationRecord
       account_id: snapshot[:account_id].to_s,
       account_kind: snapshot[:kind] == "card" ? "card" : "account",
       account_type: snapshot[:kind] == "card" ? snapshot[:card_type] : snapshot[:account_type],
-      # Sure shows "<institution> - <name>" unless the name already starts
+      # Triton Finance shows "<institution> - <name>" unless the name already starts
       # with the institution, so "Wise (USD)" isn't shown as "Wise - Wise (USD)".
       name: institution.present? && !name.downcase.start_with?(institution.downcase) ? "#{institution} - #{name}" : name,
       currency: parse_currency(snapshot[:currency]) || parse_currency(currency) || "GBP",
@@ -119,7 +119,7 @@ class TruelayerAccount < ApplicationRecord
   end
 
   # TrueLayer's `current` balance: what the account holds, or for a card the
-  # amount owed (positive), which is already Sure's sign for a liability.
+  # amount owed (positive), which is already Triton Finance's sign for a liability.
   def apply_balance!(amount, currency_code)
     update!(current_balance: amount, currency: parse_currency(currency_code) || currency)
   end

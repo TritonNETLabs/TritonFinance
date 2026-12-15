@@ -135,11 +135,11 @@ class Rule::NotificationBaselineOnEditTest < ActiveSupport::TestCase
     end
   end
 
-  # Review of we-promise/sure#4150 (Codex, P1). Family::DataImporter clears an
+  # Family::DataImporter clears an
   # existing rule's conditions with destroy_all before it saves, so an import with
   # no conditions left nothing for the rule to see changing, and a rule with no
   # conditions matches every transaction.
-  test "a Sure re-import that removes every condition does not email existing matches" do
+  test "a Triton Finance re-import that removes every condition does not email existing matches" do
     rule = create_email_rule(conditions: [ name_condition("coffee") ])
     assert_equal [ @coffee.id ], delivered_ids(rule)
 
@@ -159,11 +159,11 @@ class Rule::NotificationBaselineOnEditTest < ActiveSupport::TestCase
     assert_includes delivered_ids(rule), @tea.id
   end
 
-  # Review of we-promise/sure#4150 (CodeRabbit). The importer replaces every
+  # The importer replaces every
   # condition, so each one reads as changing even when the record holds the same
   # criteria. Re-seeding then would record a match still waiting for the next run
   # as delivered, and it would never be emailed.
-  test "an identical Sure re-import still emails a pending match" do
+  test "an identical Triton Finance re-import still emails a pending match" do
     rule = create_email_rule(conditions: [ compound_condition("and", name_condition("coffee"), name_condition("o")) ])
     assert_equal [ @coffee.id ], delivered_ids(rule)
     coffee_bar = create_transaction(date: Date.current, account: @account, amount: 5, name: "Coffee bar").transaction

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sure_mobile/l10n/app_localizations.dart';
-import 'package:sure_mobile/models/account.dart';
-import 'package:sure_mobile/providers/privacy_provider.dart';
-import 'package:sure_mobile/services/preferences_service.dart';
-import 'package:sure_mobile/theme/sure_theme.dart';
-import 'package:sure_mobile/theme/sure_tokens.dart';
-import 'package:sure_mobile/widgets/account_card.dart';
+import 'package:triton_finance_mobile/l10n/app_localizations.dart';
+import 'package:triton_finance_mobile/models/account.dart';
+import 'package:triton_finance_mobile/providers/privacy_provider.dart';
+import 'package:triton_finance_mobile/services/preferences_service.dart';
+import 'package:triton_finance_mobile/theme/triton_finance_theme.dart';
+import 'package:triton_finance_mobile/theme/triton_finance_tokens.dart';
+import 'package:triton_finance_mobile/widgets/account_card.dart';
 
 void main() {
   setUp(() {
@@ -33,7 +33,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          theme: SureTheme.light,
+          theme: TritonFinanceTheme.light,
           home: Scaffold(body: AccountCard(account: a)),
         ),
       ),
@@ -50,13 +50,13 @@ void main() {
       (tester) async {
     await pump(tester, account('liability'));
     final balance = tester.widget<Text>(find.text('USD 100.00'));
-    expect(balance.style?.color, SureTokens.light.destructive);
+    expect(balance.style?.color, TritonFinanceTokens.light.destructive);
   });
 
   testWidgets('asset balance keeps default (non-destructive) color',
       (tester) async {
     await pump(tester, account('asset'));
     final balance = tester.widget<Text>(find.text('USD 100.00'));
-    expect(balance.style?.color, isNot(SureTokens.light.destructive));
+    expect(balance.style?.color, isNot(TritonFinanceTokens.light.destructive));
   });
 }

@@ -7,7 +7,7 @@ class Provider::Mercury
   SANDBOX_BASE_URL = "https://api-sandbox.mercury.com/api/v1"
   ALLOWED_BASE_URLS = [ DEFAULT_BASE_URL, SANDBOX_BASE_URL ].freeze
 
-  headers "User-Agent" => "Sure Finance Mercury Client"
+  headers "User-Agent" => "Triton Finance Mercury Client"
   # The credential travels in a custom header, and HTTParty resends custom
   # headers on a redirect; its host-change protection covers basic_auth only.
   # A redirect off the allow-listed host would carry the token with it, so

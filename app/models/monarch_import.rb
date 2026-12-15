@@ -79,7 +79,7 @@ class MonarchImport < Import
     @suggestions_by_name[name]
   end
 
-  # Monarch's latest balance for the account as Sure shows it, with amounts
+  # Monarch's latest balance for the account as Triton Finance shows it, with amounts
   # owed positive: what "Balance today" starts at.
   def suggested_current_balance(mapping)
     balance = suggestion_for(mapping.key)&.latest_balance
@@ -230,7 +230,7 @@ class MonarchImport < Import
       conflicting_days: result.conflicts.values.sum(&:size),
       overlapping_transactions: result.overlapping_transactions.values.sum,
       moved_opening_balances: result.opening_balance_moves.size,
-      already_in_sure: result.stats.fetch("transactions_skipped_already_in_sure", 0),
+      already_in_triton_finance: result.stats.fetch("transactions_skipped_already_in_triton_finance", 0),
       opening_balances_kept: opening_balances_kept_after_revert
     }
   end

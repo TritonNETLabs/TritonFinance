@@ -29,7 +29,7 @@ class MercuryAccount < ProviderAccount
     {}
   end
 
-  # Mercury reports outstanding credit as negative. Sure records debt as positive.
+  # Mercury reports outstanding credit as negative. Triton Finance records debt as positive.
   def balance_for(accountable_type)
     balance = super
     accountable_type.in?(%w[CreditCard Loan]) ? -balance : balance

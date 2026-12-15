@@ -3,9 +3,9 @@
 # Finds the family's own Category for a taxonomy group, comparing against the category
 # names as the family actually sees them.
 #
-# Shared by the provider matchers whose taxonomy groups carry a `key` (a Sure
+# Shared by the provider matchers whose taxonomy groups carry a `key` (a Triton Finance
 # default-category translation key) alongside English `aliases`. Matching the translation
-# key first means a family that kept Sure's generated categories matches regardless of the
+# key first means a family that kept Triton Finance's generated categories matches regardless of the
 # language they set up in; the English aliases then cover renamed and hand-made
 # categories.
 #
@@ -20,7 +20,7 @@ module Transactions::LocaleAwareCategoryMatching
       match_candidates(default_category_names(group[:key])) || match_candidates(group[:aliases])
     end
 
-    # Sure's own name for the default category behind this group, in the family's locale
+    # Triton Finance's own name for the default category behind this group, in the family's locale
     # and in the default locale.
     #
     # NOTE: this is narrower than Category#any_locale_display_name_matches?, which checks

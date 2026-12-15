@@ -436,8 +436,8 @@ class ActiveStorageAuthorizationTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "user cannot access sure import file from a different family" do
-    import = SureImport.create!(family: @user_a.family)
+  test "user cannot access Triton Finance import file from a different family" do
+    import = TritonFinanceImport.create!(family: @user_a.family)
     import.ndjson_file.attach(io: StringIO.new("{}\n"), filename: "import.ndjson", content_type: "application/x-ndjson")
 
     sign_in @user_b

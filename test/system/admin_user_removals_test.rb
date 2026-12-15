@@ -4,7 +4,7 @@ class AdminUserRemovalsTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
 
   setup do
-    @admin = users(:sure_support_staff)
+    @admin = users(:triton_finance_support_staff)
     @target = users(:family_member)
     @target_email = @target.email
     @identity = @target.oidc_identities.first!

@@ -9,15 +9,15 @@ import '../providers/categories_provider.dart';
 import '../providers/privacy_provider.dart';
 import '../providers/transaction_splits_provider.dart';
 import '../providers/transactions_provider.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_spacing.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_spacing.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../utils/money_masker.dart';
 import '../utils/split_math.dart';
 import '../widgets/money_text.dart';
-import '../widgets/sure_button.dart';
-import '../widgets/sure_card.dart';
-import '../widgets/sure_text_field.dart';
+import '../widgets/triton_finance_button.dart';
+import '../widgets/triton_finance_card.dart';
+import '../widgets/triton_finance_text_field.dart';
 import '../widgets/transaction_split_section.dart' show SplitNoticeBanner;
 
 /// The transaction being split, reduced to what the editor needs.
@@ -236,7 +236,7 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
       listen: false,
     );
     final messenger = ScaffoldMessenger.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
     final rows = _rows.map((row) {
       final units =
@@ -350,7 +350,7 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final hidden = context.watch<PrivacyProvider>().hidden;
     final isOnline = context.watch<TransactionSplitsProvider>().isOnline;
 
@@ -366,16 +366,16 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(SureSpacing.xl),
+          padding: const EdgeInsets.all(TritonFinanceSpacing.xl),
           children: [
             if (!isOnline) ...[
               SplitNoticeBanner(
                 text: l.splitEditorOffline,
                 icon: Icons.cloud_off,
               ),
-              const SizedBox(height: SureSpacing.lg),
+              const SizedBox(height: TritonFinanceSpacing.lg),
             ],
-            SureCard(
+            TritonFinanceCard(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -386,11 +386,11 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
                         Text(
                           _target.name,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: SureTokens.weightSemibold,
+                            fontWeight: TritonFinanceTokens.weightSemibold,
                             color: palette.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: SureSpacing.xs),
+                        const SizedBox(height: TritonFinanceSpacing.xs),
                         Text(
                           _target.date,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -400,7 +400,7 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: SureSpacing.lg),
+                  const SizedBox(width: TritonFinanceSpacing.lg),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -410,13 +410,13 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
                           color: palette.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: SureSpacing.xs),
+                      const SizedBox(height: TritonFinanceSpacing.xs),
                       Text(
                         _money(_target.totalMagnitude, hidden: hidden),
                         key: const Key('split-original-amount'),
-                        style: SureMoney.tabular(
+                        style: TritonFinanceMoney.tabular(
                           theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: SureTokens.weightSemibold,
+                            fontWeight: TritonFinanceTokens.weightSemibold,
                             color: palette.textPrimary,
                           ),
                         ),
@@ -426,40 +426,40 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: SureSpacing.lg),
+            const SizedBox(height: TritonFinanceSpacing.lg),
             Text(
               l.splitEditorAmountHelper,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: palette.textSecondary,
               ),
             ),
-            const SizedBox(height: SureSpacing.lg),
+            const SizedBox(height: TritonFinanceSpacing.lg),
             for (var i = 0; i < _rows.length; i++) ...[
               _buildRow(i, _rows[i], hidden: hidden),
-              const SizedBox(height: SureSpacing.lg),
+              const SizedBox(height: TritonFinanceSpacing.lg),
             ],
-            SureButton(
+            TritonFinanceButton(
               key: const Key('split-add-row'),
               label: l.splitEditorAddRow,
-              variant: SureButtonVariant.outline,
+              variant: TritonFinanceButtonVariant.outline,
               leading: const Icon(Icons.add, size: 18),
               fullWidth: true,
               onPressed: _isSaving ? null : _addRow,
             ),
-            const SizedBox(height: SureSpacing.lg),
+            const SizedBox(height: TritonFinanceSpacing.lg),
             _RemainingIndicator(
               label: l.splitEditorRemaining,
               amount: _money(remaining, hidden: hidden),
               balanced: balanced,
               message: balanced ? null : l.splitEditorAmountsMustMatch,
             ),
-            const SizedBox(height: SureSpacing.xxxl),
-            SureButton(
+            const SizedBox(height: TritonFinanceSpacing.xxxl),
+            TritonFinanceButton(
               key: const Key('split-save'),
               label:
                   _isEditing ? l.splitEditorSubmitEdit : l.splitEditorSubmitNew,
               fullWidth: true,
-              size: SureButtonSize.lg,
+              size: TritonFinanceButtonSize.lg,
               loading: _isSaving,
               onPressed: canSave ? _save : null,
             ),
@@ -472,12 +472,12 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
   Widget _buildRow(int index, _SplitRow row, {required bool hidden}) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
-    return SureCard(
+    return TritonFinanceCard(
       key: row.key,
       elevated: false,
-      padding: const EdgeInsets.all(SureSpacing.lg),
+      padding: const EdgeInsets.all(TritonFinanceSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -488,7 +488,7 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
                   l.splitEditorRowLabel(index + 1),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: palette.textSecondary,
-                    fontWeight: SureTokens.weightMedium,
+                    fontWeight: TritonFinanceTokens.weightMedium,
                   ),
                 ),
               ),
@@ -502,8 +502,8 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: SureSpacing.md),
-          SureTextField(
+          const SizedBox(height: TritonFinanceSpacing.md),
+          TritonFinanceTextField(
             key: Key('split-name-$index'),
             controller: row.nameController,
             label: l.splitEditorNameLabel,
@@ -513,8 +513,8 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
             autovalidateMode: AutovalidateMode.onUserInteraction,
             onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: SureSpacing.md),
-          SureTextField(
+          const SizedBox(height: TritonFinanceSpacing.md),
+          TritonFinanceTextField(
             key: Key('split-amount-$index'),
             controller: row.amountController,
             label: l.splitEditorAmountLabel,
@@ -529,7 +529,7 @@ class _TransactionSplitScreenState extends State<TransactionSplitScreen> {
             autovalidateMode: AutovalidateMode.onUserInteraction,
             onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: SureSpacing.md),
+          const SizedBox(height: TritonFinanceSpacing.md),
           Consumer<CategoriesProvider>(
             builder: (context, categoriesProvider, _) {
               return DropdownButtonFormField<String?>(
@@ -568,15 +568,15 @@ class _RemainingIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final tone = balanced ? palette.success : palette.destructive;
 
     return Container(
       key: const Key('split-remaining'),
-      padding: const EdgeInsets.all(SureSpacing.lg),
+      padding: const EdgeInsets.all(TritonFinanceSpacing.lg),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(SureTokens.radiusLg),
+        borderRadius: BorderRadius.circular(TritonFinanceTokens.radiusLg),
         border: Border.all(color: tone.withValues(alpha: 0.5)),
       ),
       child: Column(
@@ -589,24 +589,24 @@ class _RemainingIndicator extends StatelessWidget {
                   label,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: palette.textSecondary,
-                    fontWeight: SureTokens.weightMedium,
+                    fontWeight: TritonFinanceTokens.weightMedium,
                   ),
                 ),
               ),
               Text(
                 amount,
                 key: const Key('split-remaining-amount'),
-                style: SureMoney.tabular(
+                style: TritonFinanceMoney.tabular(
                   theme.textTheme.bodyMedium?.copyWith(
                     color: tone,
-                    fontWeight: SureTokens.weightSemibold,
+                    fontWeight: TritonFinanceTokens.weightSemibold,
                   ),
                 ),
               ),
             ],
           ),
           if (message != null) ...[
-            const SizedBox(height: SureSpacing.sm),
+            const SizedBox(height: TritonFinanceSpacing.sm),
             Text(
               message!,
               style: theme.textTheme.bodySmall?.copyWith(color: tone),

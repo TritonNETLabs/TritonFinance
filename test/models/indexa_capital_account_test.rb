@@ -149,7 +149,7 @@ class IndexaCapitalAccountTest < ActiveSupport::TestCase
     assert_equal [], @account.raw_activities_payload
   end
 
-  test "ignore! refuses an account that is linked to a Sure account" do
+  test "ignore! refuses an account that is linked to a Triton Finance account" do
     linked_account = Account.create!(family: @family, name: "My Fund", balance: 1000, currency: "EUR", accountable: Investment.new)
     @account.ensure_account_provider!(linked_account)
 

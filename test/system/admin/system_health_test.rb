@@ -6,7 +6,7 @@ class Admin::SystemHealthTest < ApplicationSystemTestCase
   include Turbo::Broadcastable::TestHelper
 
   setup do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     Setting.stubs(:llm_provider).returns("openai")
     Setting.stubs(:openai_access_token).returns(nil)
     Setting.stubs(:openai_uri_base).returns(nil)
@@ -114,9 +114,9 @@ class Admin::SystemHealthTest < ApplicationSystemTestCase
     assert_selector "button[role='tab'][aria-selected='true']", text: "Jobs"
     assert_selector "h2", text: "Push notifications"
     assert_button "Send test push notification", disabled: true
-    assert_text "Enable push notifications in the Sure iOS app"
+    assert_text "Enable push notifications in the Triton Finance iOS app"
 
-    user = users(:sure_support_staff)
+    user = users(:triton_finance_support_staff)
     user.push_subscriptions.create!(
       token: "ab" * 32, environment: "sandbox", platform: "ios", last_registered_at: Time.current
     )
@@ -145,7 +145,7 @@ class Admin::SystemHealthTest < ApplicationSystemTestCase
     ApplicationMailer.stubs(:perform_deliveries).returns(true)
     ApplicationMailer.stubs(:delivery_method).returns(:smtp)
     ApplicationMailer.stubs(:smtp_settings).returns({ address: nil, port: 465 })
-    ApplicationMailer.stubs(:default).returns({ from: "Sure <sender@sure.local>" })
+    ApplicationMailer.stubs(:default).returns({ from: "Triton Finance <sender@tritonfinance.local>" })
     Rails.application.config.active_storage.stubs(:service).returns(:local)
     Rails.application.config.active_storage.stubs(:service_configurations).returns({
       local: { service: "Disk", root: Rails.root.join("storage") }

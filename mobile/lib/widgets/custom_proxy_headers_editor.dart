@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/custom_proxy_header.dart';
-import 'sure_text_field.dart';
+import 'triton_finance_text_field.dart';
 
 class CustomProxyHeadersEditor extends StatefulWidget {
   final List<CustomProxyHeader> initialHeaders;
@@ -109,7 +109,7 @@ class _HeaderRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SureTextField(
+              TritonFinanceTextField(
                 controller: draft.name,
                 label: l.proxyHeadersNameLabel,
                 hint: l.proxyHeadersNameHint,
@@ -118,7 +118,7 @@ class _HeaderRow extends StatelessWidget {
                 onChanged: (_) => onChanged(),
               ),
               const SizedBox(height: 12),
-              SureTextField(
+              TritonFinanceTextField(
                 controller: draft.value,
                 label: l.proxyHeadersValueLabel,
                 obscureText: true,

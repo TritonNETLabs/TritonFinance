@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/l10n/app_localizations.dart';
-import 'package:sure_mobile/models/custom_proxy_header.dart';
-import 'package:sure_mobile/theme/sure_theme.dart';
-import 'package:sure_mobile/widgets/custom_proxy_headers_editor.dart';
-import 'package:sure_mobile/widgets/sure_text_field.dart';
+import 'package:triton_finance_mobile/l10n/app_localizations.dart';
+import 'package:triton_finance_mobile/models/custom_proxy_header.dart';
+import 'package:triton_finance_mobile/theme/triton_finance_theme.dart';
+import 'package:triton_finance_mobile/widgets/custom_proxy_headers_editor.dart';
+import 'package:triton_finance_mobile/widgets/triton_finance_text_field.dart';
 
-// Proof that migrating the editor's fields to SureTextField preserved behavior:
+// Proof that migrating the editor's fields to TritonFinanceTextField preserved behavior:
 // the fields still render, onChanged still fires, and validators still run.
 void main() {
   Future<void> pump(WidgetTester tester, Widget child) {
     return tester.pumpWidget(
       MaterialApp(
-        theme: SureTheme.light,
+        theme: TritonFinanceTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: child),
@@ -20,7 +20,7 @@ void main() {
     );
   }
 
-  testWidgets('renders SureTextField rows for each header', (tester) async {
+  testWidgets('renders TritonFinanceTextField rows for each header', (tester) async {
     await pump(
       tester,
       CustomProxyHeadersEditor(
@@ -29,7 +29,7 @@ void main() {
       ),
     );
     // Name + value field per header row.
-    expect(find.byType(SureTextField), findsNWidgets(2));
+    expect(find.byType(TritonFinanceTextField), findsNWidgets(2));
     expect(find.text('Header name'), findsOneWidget);
     expect(find.text('Header value'), findsOneWidget);
   });

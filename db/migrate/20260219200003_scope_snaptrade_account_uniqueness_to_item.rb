@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Scope snaptrade_accounts uniqueness to snaptrade_item so the same external
-# account can be linked in multiple families. See: https://github.com/we-promise/sure/issues/740
+# account can be linked in multiple families.
 class ScopeSnaptradeAccountUniquenessToItem < ActiveRecord::Migration[7.2]
   def up
     remove_index :snaptrade_accounts, name: "index_snaptrade_accounts_on_snaptrade_account_id", if_exists: true

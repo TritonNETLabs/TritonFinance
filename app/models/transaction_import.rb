@@ -1,5 +1,5 @@
 class TransactionImport < Import
-  SURE_EXPORT_SETTINGS = {
+  TRITON_FINANCE_EXPORT_SETTINGS = {
     amount_type_strategy: "signed_amount",
     signage_convention: "inflows_negative",
     date_format: "%Y-%m-%d",
@@ -8,7 +8,7 @@ class TransactionImport < Import
   }.freeze
 
   # The column label for each column of Family::DataExporter::TRANSACTIONS_CSV_HEADERS, in its order.
-  SURE_EXPORT_LABELS = %i[
+  TRITON_FINANCE_EXPORT_LABELS = %i[
     date_col_label account_col_label amount_col_label name_col_label
     category_col_label tags_col_label notes_col_label currency_col_label
   ].zip(Family::DataExporter::TRANSACTIONS_CSV_HEADERS).to_h.freeze
@@ -132,27 +132,27 @@ class TransactionImport < Import
     csv
   end
 
-  # Sure's own transactions.csv export keeps the stored sign (outflows positive),
+  # Triton Finance's own transactions.csv export keeps the stored sign (outflows positive),
   # ISO dates and plain decimals, so a re-import of it needs matching settings.
   # Call after assigning a new raw_file_str and before saving it.
   def preset_for_uploaded_csv
-    if sure_export_csv?(raw_file_str, col_sep)
-      assign_attributes(SURE_EXPORT_SETTINGS)
-    elsif sure_export_csv?(raw_file_str_was, col_sep_was)
+    if triton_finance_export_csv?(raw_file_str, col_sep)
+      assign_attributes(TRITON_FINANCE_EXPORT_SETTINGS)
+    elsif triton_finance_export_csv?(raw_file_str_was, col_sep_was)
       assign_attributes(amount_type_strategy: "signed_amount", signage_convention: "inflows_positive", date_format: family.date_format)
     end
   end
 
   # A template from another bank's file would bring its own sign, formats,
-  # column names and skipped rows, none of which fit a Sure export.
+  # column names and skipped rows, none of which fit a Triton Finance export.
   def apply_template!(import_template)
-    return super unless sure_export_csv?(raw_file_str, col_sep)
+    return super unless triton_finance_export_csv?(raw_file_str, col_sep)
 
-    update!(template_attributes(import_template).merge(SURE_EXPORT_SETTINGS.stringify_keys, sure_export_labels.stringify_keys))
+    update!(template_attributes(import_template).merge(TRITON_FINANCE_EXPORT_SETTINGS.stringify_keys, triton_finance_export_labels.stringify_keys))
   end
 
   private
-    def sure_export_csv?(csv_str, separator)
+    def triton_finance_export_csv?(csv_str, separator)
       # A dropped file is read as binary bytes; read it as UTF-8 so a BOM or
       # non-ASCII characters elsewhere in the file cannot raise.
       headers = header_record(utf8_without_bom(csv_str), separator).map { |header| export_header_key(header) }
@@ -161,11 +161,11 @@ class TransactionImport < Import
 
     # Column labels must match the parsed headers exactly, which keep a BOM and
     # the file's own spelling (e.g. "Date"), so map each export column to it.
-    # Read from the file itself: a Sure export skips no rows, whatever
+    # Read from the file itself: a Triton Finance export skips no rows, whatever
     # rows_to_skip the import had before the template reset it.
-    def sure_export_labels
+    def triton_finance_export_labels
       headers = header_record(raw_file_str, col_sep)
-      SURE_EXPORT_LABELS.transform_values do |label|
+      TRITON_FINANCE_EXPORT_LABELS.transform_values do |label|
         headers.find { |header| export_header_key(header) == label } || label
       end
     end

@@ -6,18 +6,18 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sure_mobile/l10n/app_localizations.dart';
-import 'package:sure_mobile/models/cash_flow.dart';
-import 'package:sure_mobile/providers/privacy_provider.dart';
-import 'package:sure_mobile/screens/cash_flow_category_transactions_screen.dart';
-import 'package:sure_mobile/screens/cash_flow_screen.dart';
-import 'package:sure_mobile/screens/more_screen.dart';
-import 'package:sure_mobile/services/cash_flow_service.dart';
-import 'package:sure_mobile/services/preferences_service.dart';
-import 'package:sure_mobile/services/transactions_service.dart';
-import 'package:sure_mobile/theme/sure_theme.dart';
-import 'package:sure_mobile/widgets/cash_flow_donut_chart.dart';
-import 'package:sure_mobile/widgets/sure_segmented_control.dart';
+import 'package:triton_finance_mobile/l10n/app_localizations.dart';
+import 'package:triton_finance_mobile/models/cash_flow.dart';
+import 'package:triton_finance_mobile/providers/privacy_provider.dart';
+import 'package:triton_finance_mobile/screens/cash_flow_category_transactions_screen.dart';
+import 'package:triton_finance_mobile/screens/cash_flow_screen.dart';
+import 'package:triton_finance_mobile/screens/more_screen.dart';
+import 'package:triton_finance_mobile/services/cash_flow_service.dart';
+import 'package:triton_finance_mobile/services/preferences_service.dart';
+import 'package:triton_finance_mobile/services/transactions_service.dart';
+import 'package:triton_finance_mobile/theme/triton_finance_theme.dart';
+import 'package:triton_finance_mobile/widgets/cash_flow_donut_chart.dart';
+import 'package:triton_finance_mobile/widgets/triton_finance_segmented_control.dart';
 
 import '../support/cash_flow_fixture.dart';
 import '../support/fake_categories_service.dart';
@@ -75,7 +75,7 @@ void main() {
     return ChangeNotifierProvider<PrivacyProvider>.value(
       value: PrivacyProvider(initialHidden: hidden),
       child: MaterialApp(
-        theme: SureTheme.light,
+        theme: TritonFinanceTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: CashFlowScreen(
@@ -137,7 +137,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.descendant(
-      of: find.byType(SureSegmentedControl<CashFlowSide>),
+      of: find.byType(TritonFinanceSegmentedControl<CashFlowSide>),
       matching: find.text('Income'),
     ));
     await tester.pumpAndSettle();
@@ -319,7 +319,7 @@ void main() {
     await tester.pumpWidget(ChangeNotifierProvider<PrivacyProvider>.value(
       value: PrivacyProvider(initialHidden: false),
       child: MaterialApp(
-        theme: SureTheme.light,
+        theme: TritonFinanceTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const MoreScreen(),

@@ -187,7 +187,7 @@ class SharesightAccount::ActivitiesProcessor
       end
 
       # Sharesight's exchange_rate is instrument currency per unit of portfolio
-      # currency. Sure's trade rate is the other way round.
+      # currency. Triton Finance's trade rate is the other way round.
       sharesight_rate = parse_decimal(trade["exchange_rate"])
       sharesight_rate = nil unless sharesight_rate&.positive?
       currency, price = trade_price(trade, type, quantity, sharesight_rate)
@@ -261,7 +261,7 @@ class SharesightAccount::ActivitiesProcessor
     end
 
     # Brokerage is usually charged in the portfolio's currency. Convert it with
-    # the trade's rate when we can, otherwise Sure's rate for that day.
+    # the trade's rate when we can, otherwise Triton Finance's rate for that day.
     def trade_fee(trade, currency, sharesight_rate, date)
       fee = parse_decimal(trade["brokerage"]) || BigDecimal("0")
       fee_currency = parse_currency(trade["brokerage_currency_code"]) || currency
@@ -286,7 +286,7 @@ class SharesightAccount::ActivitiesProcessor
       BigDecimal("0")
     end
 
-    # A capital return pays cash back without changing the units. Sure can't
+    # A capital return pays cash back without changing the units. Triton Finance can't
     # lower the cost base, so we only book the cash. The trade's value is in the
     # portfolio's currency; capital_return_value is the fallback.
     def process_capital_return(trade)
@@ -463,7 +463,7 @@ class SharesightAccount::ActivitiesProcessor
         category: "sync",
         level: "info",
         message: "SharesightAccount::ActivitiesProcessor - Skipped #{type} trade #{trade['id']} " \
-                 "(#{trade['symbol']} on #{trade['transaction_date']}): Sure has no equivalent",
+                 "(#{trade['symbol']} on #{trade['transaction_date']}): Triton Finance has no equivalent",
         source: "sharesight",
         family: @sharesight_account.sharesight_item.family,
         provider_key: "sharesight",

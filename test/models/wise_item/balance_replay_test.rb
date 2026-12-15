@@ -38,7 +38,7 @@ class WiseItem::BalanceReplayTest < ActiveSupport::TestCase
   end
 
   # EUR reconciled, but its 13 EUR share of the payment is not written (GBP
-  # did not reconcile), so what it held could hide a credit Sure misses; its
+  # did not reconcile), so what it held could hide a credit Triton Finance misses; its
   # funding marks stay too (they used to be replaced).
   test "fails a currency whose part of a split payment is beyond the payment at the nearest rate" do
     conversion = conversion("conversion-1", "13 EUR", "11.31 GBP", "2026-03-01T10:00:00Z")
@@ -155,7 +155,7 @@ class WiseItem::BalanceReplayTest < ActiveSupport::TestCase
     assert_equal({ "GBP" => "0.00", "EUR" => "25.00" }, result.split_annotations.dig("card-1", "wise_split_parts"))
   end
 
-  # Nothing bounds what CHF paid, so a debit Sure does not book could pass
+  # Nothing bounds what CHF paid, so a debit Triton Finance does not book could pass
   # for its part: the payment gets no parts, and both balances, whose money
   # went into it, keep their funding marks.
   test "writes no parts for a split payment one of whose parts no exchange rate bounds" do
@@ -172,10 +172,10 @@ class WiseItem::BalanceReplayTest < ActiveSupport::TestCase
     assert_empty result.funding
   end
 
-  # The family's currency is USD, so Sure holds rates from EUR and from GBP
-  # to it but none between them. 50 GBP left GBP by a debit Sure does not
+  # The family's currency is USD, so Triton Finance holds rates from EUR and from GBP
+  # to it but none between them. 50 GBP left GBP by a debit Triton Finance does not
   # book; without a rate that leftover would pass for GBP's part.
-  test "bounds a split part with the cross rate of the rates Sure stored to a third currency" do
+  test "bounds a split part with the cross rate of the rates Triton Finance stored to a third currency" do
     ExchangeRate.create!(from_currency: "EUR", to_currency: "USD", date: Date.new(2026, 3, 1), rate: 1.08)
     ExchangeRate.create!(from_currency: "GBP", to_currency: "USD", date: Date.new(2026, 3, 2), rate: 1.26)
     payment = card("card-1", "25 EUR", "GBP, EUR", "2026-03-01T12:00:00Z")
@@ -188,11 +188,11 @@ class WiseItem::BalanceReplayTest < ActiveSupport::TestCase
     assert_empty result.split_annotations
   end
 
-  # A move between the balance and a jar Sure does not have is read by its
+  # A move between the balance and a jar Triton Finance does not have is read by its
   # title like the processor books it (WiseActivity::Processor.jar_deposit?):
   # into the jar when the title names the jar, back into the balance when it
   # names the balance's currency.
-  test "replays the moves to and from a jar Sure does not have the way they are booked" do
+  test "replays the moves to and from a jar Triton Finance does not have the way they are booked" do
     gbp = balance("GBP", "70", [
       top_up(1, "100", "GBP", "2026-03-01 09:00:00"),
       activity("jar-in", "INTERBALANCE", "50 GBP", nil, "2026-03-02T10:00:00Z", title: "To <strong>Trip</strong>"),
@@ -202,7 +202,7 @@ class WiseItem::BalanceReplayTest < ActiveSupport::TestCase
     assert replay(gbp).outcomes.sole.success?
   end
 
-  test "bounds a split part with a rate Sure stored when the feed has none" do
+  test "bounds a split part with a rate Triton Finance stored when the feed has none" do
     payment = card("card-1", "25 EUR", "CHF, EUR", "2026-03-01T12:00:00Z")
     eur = balance("EUR", "0", [ top_up(1, "10", "EUR", "2026-03-01 09:00:00"), payment ])
     chf = balance("CHF", "6", [ top_up(2, "50", "CHF", "2026-03-01 09:00:00"), payment ])
@@ -225,7 +225,7 @@ class WiseItem::BalanceReplayTest < ActiveSupport::TestCase
     assert_empty result.funding
   end
 
-  # A credit Sure does not book (4 GBP) makes the 93 GBP payout look unpaid;
+  # A credit Triton Finance does not book (4 GBP) makes the 93 GBP payout look unpaid;
   # with the payout taken as externally funded, the balance reconciled by
   # giving its leftover to the ATM withdrawal it shares with a euro balance
   # that is not replayed, a part never written and bounded by the whole
@@ -353,7 +353,7 @@ class WiseItem::BalanceReplayTest < ActiveSupport::TestCase
     assert_nil WiseItem::BalanceReplay.stored_rate("CHF", "SEK", Date.new(2026, 3, 20))
   end
 
-  test "reads a cross rate through a currency Sure holds rates for with both" do
+  test "reads a cross rate through a currency Triton Finance holds rates for with both" do
     ExchangeRate.create!(from_currency: "EUR", to_currency: "USD", date: Date.new(2026, 3, 1), rate: 1.08)
     ExchangeRate.create!(from_currency: "USD", to_currency: "GBP", date: Date.new(2026, 3, 2), rate: 0.8)
 

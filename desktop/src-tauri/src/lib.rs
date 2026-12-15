@@ -67,11 +67,11 @@ pub fn run() {
                 }
             }
             {
-                // The remote Sure page can emit events but cannot invoke custom
+                // The remote Triton Finance page can emit events but cannot invoke custom
                 // commands, so SSO is triggered via an event instead of invoke.
                 use tauri::Listener;
                 let handle = app.handle().clone();
-                app.listen_any("sure://start-sso", move |event| {
+                app.listen_any("tritonfinance://start-sso", move |event| {
                     #[derive(serde::Deserialize)]
                     struct StartSso {
                         server: String,
@@ -79,7 +79,7 @@ pub fn run() {
                     }
                     if let Ok(p) = serde_json::from_str::<StartSso>(event.payload()) {
                         if let Err(e) = commands::begin_sso(&handle, p.server, p.provider) {
-                            eprintln!("[sure] start-sso failed: {e}");
+                            eprintln!("[triton-finance] start-sso failed: {e}");
                         }
                     }
                 });
@@ -114,7 +114,7 @@ pub fn run() {
                             }
                             continue;
                         }
-                        // Generic sure://{host}/{path} navigation — only to a
+                        // Generic tritonfinance://{host}/{path} navigation — only to a
                         // server the user has saved, so a malicious deep link
                         // can't load an arbitrary origin into the main webview.
                         if let Some(target) = deep_link::parse(u) {
@@ -142,7 +142,7 @@ pub fn run() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("error while running Sure Desktop")
+        .expect("error while running Triton Finance Desktop")
         .run(|app, event| {
             // Clicking the dock icon (while the main window is hidden, not
             // destroyed) fires Reopen — re-show and focus the main window.

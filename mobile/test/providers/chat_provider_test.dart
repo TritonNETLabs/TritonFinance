@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sure_mobile/providers/chat_provider.dart';
-import 'package:sure_mobile/services/chat_service.dart';
+import 'package:triton_finance_mobile/providers/chat_provider.dart';
+import 'package:triton_finance_mobile/services/chat_service.dart';
 
 String _message(int id) => jsonEncode({
       'id': '$id',

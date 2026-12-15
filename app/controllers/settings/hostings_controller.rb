@@ -677,7 +677,7 @@ class Settings::HostingsController < ApplicationController
     # A transaction-scoped lock shared by key edits and regeneration keeps
     # validation and persistence atomic even when settings rows do not exist yet.
     def lock_web_push_settings!
-      Setting.connection.select_value("SELECT pg_advisory_xact_lock(hashtext('sure:web-push-vapid-settings'))")
+      Setting.connection.select_value("SELECT pg_advisory_xact_lock(hashtext('triton-finance:web-push-vapid-settings'))")
     end
 
     # The value a web push field should be written with, or :skip when the

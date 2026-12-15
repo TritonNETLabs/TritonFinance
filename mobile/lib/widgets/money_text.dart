@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../theme/sure_colors.dart';
+import '../theme/triton_finance_colors.dart';
 
 /// Directional meaning of a monetary value, used to pick its semantic color.
 /// This mirrors the app's existing in/out coloring (money in is positive, money
-/// out is negative) but routes it through Sure design-system tokens instead of
+/// out is negative) but routes it through Triton Finance design-system tokens instead of
 /// raw [Colors.green]/[Colors.red].
 enum MoneyTrend {
   /// Money coming in (positive change, income, a gain). Uses `success`.
@@ -29,12 +29,12 @@ enum MoneyTrend {
 ///   worth, per-currency totals): use [tabular] to keep digits aligned without
 ///   changing the color. [MoneyTrend.neutral] is reserved for unknown/unparsed
 ///   amounts (renders in `textSubdued`).
-class SureMoney {
-  const SureMoney._();
+class TritonFinanceMoney {
+  const TritonFinanceMoney._();
 
   /// The design-system color for [trend] in the active theme.
   static Color color(BuildContext context, MoneyTrend trend) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     switch (trend) {
       case MoneyTrend.inflow:
         return palette.success;
@@ -104,7 +104,7 @@ class MoneyText extends StatelessWidget {
       text,
       textAlign: textAlign,
       overflow: overflow,
-      style: SureMoney.style(context, trend: trend, base: style),
+      style: TritonFinanceMoney.style(context, trend: trend, base: style),
     );
   }
 }

@@ -33,7 +33,7 @@ class TradeRepublicAccountHoldingsProcessorTest < ActiveSupport::TestCase
     assert_equal BigDecimal("183.94"), holding.price
 
     # qty keeps 8 fractional digits; the amount column stores scale-4
-    # (Sure-wide convention), so compare against the same rounding.
+    # (Triton Finance-wide convention), so compare against the same rounding.
     expected_amount = (BigDecimal("13.439945") * BigDecimal("183.94")).round(4)
     assert_equal expected_amount, holding.amount
   end
@@ -563,15 +563,15 @@ class TradeRepublicAccountHoldingsProcessorTest < ActiveSupport::TestCase
     crypto = @item.trade_republic_accounts.create!(
       name: "Crypto", kind: "crypto", trade_republic_account_id: "crypto:DEHOLD1", currency: "EUR", current_balance: 70
     )
-    crypto_sure = @family.accounts.create!(
+    crypto_triton_finance = @family.accounts.create!(
       name: "Trade Republic Crypto", balance: 0, cash_balance: 0, currency: "EUR", accountable: Crypto.new(subtype: "exchange")
     )
-    crypto.ensure_account_provider!(crypto_sure)
+    crypto.ensure_account_provider!(crypto_triton_finance)
     TradeRepublicAccount::HoldingsProcessor.new(@tr_account.reload).process
     TradeRepublicAccount::HoldingsProcessor.new(crypto.reload).process
 
     assert_equal [ "US0378331005" ], @account.holdings.map { |holding| holding.security.ticker }
-    assert_equal [ "XF000BTC0017" ], crypto_sure.holdings.map { |holding| holding.security.ticker }
+    assert_equal [ "XF000BTC0017" ], crypto_triton_finance.holdings.map { |holding| holding.security.ticker }
     assert_equal BigDecimal("200"), @tr_account.account_balance
     assert_equal BigDecimal("70"), crypto.account_balance
   end

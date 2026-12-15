@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sure_mobile/services/transactions_service.dart';
+import 'package:triton_finance_mobile/services/transactions_service.dart';
 
 void main() {
   group('TransactionsService', () {
@@ -15,7 +15,7 @@ void main() {
             expect(request.method, 'POST');
             expect(request.url.path, '/api/v1/transactions');
             expect(request.body, contains('"external_id":"local_123"'));
-            expect(request.body, contains('"source":"sure_mobile"'));
+            expect(request.body, contains('"source":"triton_finance_mobile"'));
             return http.Response(
               '{"id":"tx_1","account":{"id":"acct_1"},"name":"Coffee",'
               '"date":"2026-06-01","amount":"\$4.50","currency":"USD",'

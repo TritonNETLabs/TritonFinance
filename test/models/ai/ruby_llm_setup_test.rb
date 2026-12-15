@@ -2,7 +2,7 @@ require "test_helper"
 
 # RubyLLM is set up as config/initializers/ruby_llm.rb describes.
 class Ai::RubyLlmSetupTest < ActiveSupport::TestCase
-  # Sure records usage in llm_usages; RubyLLM's ledger writes a row per attempt only once its
+  # Triton Finance records usage in llm_usages; RubyLLM's ledger writes a row per attempt only once its
   # table exists, so the table must never be created.
   test "RubyLLM's usage ledger has no table to write to" do
     assert_not ActiveRecord::Base.connection.table_exists?("ruby_llm_usages")

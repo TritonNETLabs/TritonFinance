@@ -116,7 +116,7 @@ class IbkrItem::ImporterHistoryTest < ActiveSupport::TestCase
   end
 
   test "a window IBKR answers without statements is given up eventually" do
-    empty = "<FlexQueryResponse queryName=\"Sure Test\" type=\"AF\"><FlexStatements count=\"0\" /></FlexQueryResponse>"
+    empty = "<FlexQueryResponse queryName=\"Triton Finance Test\" type=\"AF\"><FlexStatements count=\"0\" /></FlexQueryResponse>"
     provider = FakeFlex.new(CURRENT => @current, WINDOW_1 => empty)
 
     6.times { import(provider) }
@@ -228,7 +228,7 @@ class IbkrItem::ImporterHistoryTest < ActiveSupport::TestCase
     assert @account.entries.exists?(external_id: "ibkr_trade_901")
   end
 
-  test "linking the IBKR account to another Sure account walks its history back again" do
+  test "linking the IBKR account to another Triton Finance account walks its history back again" do
     import(history_provider)
     @ibkr_account.account_provider.destroy!
     fresh = new_account(name: "IBKR relinked")
@@ -271,7 +271,7 @@ class IbkrItem::ImporterHistoryTest < ActiveSupport::TestCase
       cash_report = %(<CashReport><CashReportCurrency currency="BASE_SUMMARY" endingCash="#{cash}" /><CashReportCurrency currency="CHF" endingCash="#{cash}" /></CashReport>) if cash
 
       <<~XML
-        <FlexQueryResponse queryName="Sure Test" type="AF">
+        <FlexQueryResponse queryName="Triton Finance Test" type="AF">
           <FlexStatements count="1">
             <FlexStatement accountId="#{account_id}" fromDate="#{from_date.iso8601}" toDate="#{to_date.iso8601}">
               <AccountInformation accountId="#{account_id}" currency="CHF" />

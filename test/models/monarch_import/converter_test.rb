@@ -29,7 +29,7 @@ class MonarchImport::ConverterTest < ActiveSupport::TestCase
     assert_not records("Transaction").key?("monarch-transaction:5")
   end
 
-  test "liability balances are positive in Sure" do
+  test "liability balances are positive in Triton Finance" do
     assert_equal "70.00", records("Account")["monarch-account:Card"]["balance"]
   end
 
@@ -145,16 +145,16 @@ class MonarchImport::ConverterTest < ActiveSupport::TestCase
     result = convert("Checking" => { target: account })
 
     assert_not record_ids(result, "Transaction").include?("monarch-transaction:1")
-    assert_equal 1, result.stats["transactions_skipped_already_in_sure"]
+    assert_equal 1, result.stats["transactions_skipped_already_in_triton_finance"]
     assert_equal 0, result.overlapping_transactions["Checking"]
   end
 
-  test "transactions imported earlier through the Monarch to Sure tool are recognised" do
+  test "transactions imported earlier through the Monarch to Triton Finance tool are recognised" do
     account = existing_account(opening_date: Date.new(2023, 12, 1), opening_balance: 100)
     account.entries.create!(date: Date.new(2024, 1, 2), amount: 10, currency: "USD", name: "Grocer",
-      source: "sure_import_session:abc", external_id: "Transaction:monarch-transaction:1", entryable: Transaction.new)
+      source: "triton_finance_import_session:abc", external_id: "Transaction:monarch-transaction:1", entryable: Transaction.new)
 
-    assert_equal 1, convert("Checking" => { target: account }).stats["transactions_skipped_already_in_sure"]
+    assert_equal 1, convert("Checking" => { target: account }).stats["transactions_skipped_already_in_triton_finance"]
   end
 
   test "a tool-style external ID from another source is not taken as a Monarch import" do
@@ -170,7 +170,7 @@ class MonarchImport::ConverterTest < ActiveSupport::TestCase
   test "a source that only resembles the tool's isn't taken as one" do
     account = existing_account(opening_date: Date.new(2023, 12, 1), opening_balance: 100)
     account.entries.create!(date: Date.new(2024, 1, 3), amount: 25, currency: "USD", name: "Other",
-      source: "sure-import-session-abc", external_id: "Transaction:monarch-transaction:1", entryable: Transaction.new)
+      source: "triton-finance-import-session-abc", external_id: "Transaction:monarch-transaction:1", entryable: Transaction.new)
 
     assert record_ids(convert("Checking" => { target: account }), "Transaction").include?("monarch-transaction:1")
   end
@@ -198,15 +198,15 @@ class MonarchImport::ConverterTest < ActiveSupport::TestCase
     assert records_of(result, "Valuation").key?("monarch-valuation:Checking:2024-01-10")
   end
 
-  test "transactions from the Monarch to Sure tool don't count as unmatched" do
+  test "transactions from the Monarch to Triton Finance tool don't count as unmatched" do
     account = existing_account(opening_date: Date.new(2023, 12, 1), opening_balance: 100)
     account.entries.create!(date: Date.new(2024, 1, 3), amount: 25, currency: "USD", name: "Older export",
-      source: "sure_import_session:abc", external_id: "Transaction:monarch-transaction:99", entryable: Transaction.new)
+      source: "triton_finance_import_session:abc", external_id: "Transaction:monarch-transaction:99", entryable: Transaction.new)
 
     assert_equal 0, convert("Checking" => { target: account }).overlapping_transactions["Checking"]
   end
 
-  test "Sure's matcher skips a transaction already entered by hand, once" do
+  test "Triton Finance's matcher skips a transaction already entered by hand, once" do
     account = existing_account(opening_date: Date.new(2023, 12, 1), opening_balance: 100)
     account.entries.create!(date: Date.new(2024, 1, 2), amount: 10, currency: "USD", name: "Groceries", entryable: Transaction.new)
     exports = MonarchImport::Exports.new(
@@ -220,7 +220,7 @@ class MonarchImport::ConverterTest < ActiveSupport::TestCase
     end
     result = MonarchImport::Converter.new(exports: exports, choices: choices, family: @family, today: Date.new(2024, 1, 4)).result
 
-    assert_equal 1, result.stats["transactions_skipped_already_in_sure"]
+    assert_equal 1, result.stats["transactions_skipped_already_in_triton_finance"]
     assert_equal 1, record_ids(result, "Transaction").count { |id| id.in?(%w[monarch-transaction:1 monarch-transaction:6]) }
   end
 
@@ -258,7 +258,7 @@ class MonarchImport::ConverterTest < ActiveSupport::TestCase
     end
 
     def existing_account(opening_date:, opening_balance:)
-      account = @family.accounts.create!(name: "Sure Checking", balance: opening_balance, currency: "USD", accountable: Depository.new)
+      account = @family.accounts.create!(name: "Triton Finance Checking", balance: opening_balance, currency: "USD", accountable: Depository.new)
       account.entries.create!(date: opening_date, amount: opening_balance, currency: "USD", name: "Opening balance",
         entryable: Valuation.new(kind: "opening_anchor"))
       account

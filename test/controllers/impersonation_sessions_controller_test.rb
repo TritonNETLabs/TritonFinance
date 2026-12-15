@@ -2,7 +2,7 @@ require "test_helper"
 
 class ImpersonationSessionsControllerTest < ActionDispatch::IntegrationTest
   test "impersonation session logs all activity for auditing" do
-    sign_in impersonator = users(:sure_support_staff)
+    sign_in impersonator = users(:triton_finance_support_staff)
     impersonated = users(:family_member)
 
     impersonator_session = impersonation_sessions(:in_progress)
@@ -16,7 +16,7 @@ class ImpersonationSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin can request an impersonation session" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     post impersonation_sessions_path, params: { impersonation_session: { impersonated_id: users(:family_member).id } }
 
@@ -25,7 +25,7 @@ class ImpersonationSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cannot join an impersonation session targeting an already-deactivated user" do
-    sign_in super_admin = users(:sure_support_staff)
+    sign_in super_admin = users(:triton_finance_support_staff)
     impersonated = users(:family_member)
     impersonated.update_column(:active, false)
 
@@ -39,7 +39,7 @@ class ImpersonationSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin can join and leave an in progress impersonation session" do
-    sign_in super_admin = users(:sure_support_staff)
+    sign_in super_admin = users(:triton_finance_support_staff)
 
     impersonator_session = impersonation_sessions(:in_progress)
 
@@ -66,7 +66,7 @@ class ImpersonationSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "impersonation ends automatically when the impersonated user is deactivated mid-session" do
-    sign_in super_admin = users(:sure_support_staff)
+    sign_in super_admin = users(:triton_finance_support_staff)
     impersonated = users(:family_member)
 
     impersonator_session = impersonation_sessions(:in_progress)
@@ -86,7 +86,7 @@ class ImpersonationSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin can complete an impersonation session" do
-    sign_in super_admin = users(:sure_support_staff)
+    sign_in super_admin = users(:triton_finance_support_staff)
 
     impersonator_session = impersonation_sessions(:in_progress)
 
@@ -111,7 +111,7 @@ class ImpersonationSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin cannot accept an impersonation session" do
-    sign_in super_admin = users(:sure_support_staff)
+    sign_in super_admin = users(:triton_finance_support_staff)
 
     impersonator_session = impersonation_sessions(:in_progress)
 

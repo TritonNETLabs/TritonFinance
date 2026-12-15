@@ -79,7 +79,7 @@ class IndexaCapitalAccount::ActivitiesProcessorTest < ActiveSupport::TestCase
     assert_equal "Withdrawal", entry.entryable.investment_activity_label
   end
 
-  test "processes transfers with Sure sign convention" do
+  test "processes transfers with Triton Finance sign convention" do
     @indexa_capital_account.update!(raw_activities_payload: [
       build_cash_activity(
         id: "transfer_in_001",

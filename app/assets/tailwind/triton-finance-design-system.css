@@ -1,0 +1,17 @@
+/*
+ * Triton Finance design system entry.
+ * Tokens (theme, dark overrides, utilities) are generated from design/tokens/triton-finance.tokens.json: see _generated.css.
+ * Element resets, components, and prose overrides remain hand-written.
+ */
+
+/*
+ * Nested inside a pseudo-element (`&::placeholder { @variant theme-dark { ... } }`,
+ * `placeholder:theme-dark:`), this compiles to `::placeholder:where()` and never
+ * matches. Put the pseudo-element inside the variant instead.
+ */
+@custom-variant theme-dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@import './triton-finance-design-system/_generated.css';
+@import './triton-finance-design-system/base.css';
+@import './triton-finance-design-system/components.css';
+@import './triton-finance-design-system/prose.css';

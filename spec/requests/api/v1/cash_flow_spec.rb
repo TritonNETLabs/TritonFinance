@@ -36,7 +36,7 @@ RSpec.describe 'API V1 Cash Flow', type: :request do
   path '/api/v1/cash_flow' do
     get 'Show cash flow and optional Sankey graph' do
       tags 'Cash Flow'
-      description 'Server-calculated income, spending, savings, and daily cumulative comparison in family currency. Uses the authenticated user’s finance accounts and Sure reporting rules. Browser sessions do not authenticate this public API.'
+      description 'Server-calculated income, spending, savings, and daily cumulative comparison in family currency. Uses the authenticated user’s finance accounts and Triton Finance reporting rules. Browser sessions do not authenticate this public API.'
       parameter name: :month, in: :query, required: false, schema: { type: :string, format: :date }, description: 'Non-future first day YYYY-MM-01; defaults to the current month in the family time zone.'
       # Read through include_param: `include` is RSpec's include matcher.
       parameter name: :include, getter: :include_param, in: :query, required: false, schema: { type: :string, enum: [ 'sankey' ] }, description: 'Append server-calculated graph to the monthly summary; cannot combine with view.'

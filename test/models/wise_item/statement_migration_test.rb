@@ -218,7 +218,7 @@ class WiseItem::StatementMigrationTest < ActiveSupport::TestCase
   end
 
   # Only one stored row without an id booked under the plain reference: the
-  # earliest, as Sure gave it that id.
+  # earliest, as Triton Finance gave it that id.
   test "with_booked_ids gives the plain reference to the stored row that booked under it" do
     rows = [ statement("TRANSFER-7", "40", "2026-03-03T10:00:00Z"), statement("TRANSFER-7", "-100", "2026-03-01T10:00:00Z"),
              statement("TRANSFER-8", "-5", "2026-03-01T10:00:00Z").merge("wise_statement_id" => "TRANSFER-8"),

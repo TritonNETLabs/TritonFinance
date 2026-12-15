@@ -378,7 +378,7 @@ Rails.application.routes.draw do
   post "/sessions/passkey_options", to: "passkey_sessions#options", as: :passkey_session_options
   post "/sessions/passkey", to: "passkey_sessions#create", as: :passkey_session
   # Desktop app SSO: opens the flow in the system browser (so passkeys/WebAuthn
-  # work), then hands a single-use, PKCE-bound code back via the sure:// scheme
+  # work), then hands a single-use, PKCE-bound code back via the tritonfinance:// scheme
   # which the desktop webview exchanges for a normal web session.
   post "/sessions/desktop_exchange", to: "sessions#desktop_exchange", as: :desktop_sso_exchange
   get "/auth/desktop/:provider", to: "sessions#desktop_sso_start"

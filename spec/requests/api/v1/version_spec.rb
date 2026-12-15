@@ -34,7 +34,7 @@ RSpec.describe 'API V1 Version', type: :request do
   let(:'X-Api-Key') { api_key.plain_key }
 
   path '/api/v1/version' do
-    get 'Get the running Sure version' do
+    get 'Get the running Triton Finance version' do
       tags 'Version'
       description 'Requires read or read_write access. Operators may explicitly enable anonymous access with PUBLIC_VERSION_ENDPOINT=true. Responses are not cacheable. Supplied credentials are still validated in public mode.'
       security [ { apiKeyAuth: [] }, { oauth2: [ 'read' ] } ]

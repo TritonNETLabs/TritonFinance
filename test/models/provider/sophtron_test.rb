@@ -56,7 +56,7 @@ class Provider::SophtronTest < ActiveSupport::TestCase
 
   test "lists v2 customers" do
     stub_request(:get, "https://api.sophtron.com/api/v2/customers")
-      .to_return(status: 200, body: [ { CustomerID: "cust-1", CustomerName: "Sure family 1" } ].to_json)
+      .to_return(status: 200, body: [ { CustomerID: "cust-1", CustomerName: "Triton Finance family 1" } ].to_json)
 
     customers = provider_data(@provider.list_customers)
 
@@ -66,10 +66,10 @@ class Provider::SophtronTest < ActiveSupport::TestCase
 
   test "creates customer with documented body" do
     stub_request(:post, "https://api.sophtron.com/api/v2/customers")
-      .with(body: { UniqueID: "sure-family-1", Name: "Sure family 1", Source: "Sure" }.to_json)
-      .to_return(status: 200, body: { CustomerID: "cust-1", CustomerName: "Sure family 1" }.to_json)
+      .with(body: { UniqueID: "triton-finance-family-1", Name: "Triton Finance family 1", Source: "Triton Finance" }.to_json)
+      .to_return(status: 200, body: { CustomerID: "cust-1", CustomerName: "Triton Finance family 1" }.to_json)
 
-    customer = provider_data(@provider.create_customer(unique_id: "sure-family-1", name: "Sure family 1", source: "Sure"))
+    customer = provider_data(@provider.create_customer(unique_id: "triton-finance-family-1", name: "Triton Finance family 1", source: "Triton Finance"))
 
     assert_equal "cust-1", customer[:CustomerID]
   end

@@ -5,7 +5,7 @@ require "timeout"
 
 class AiHealth
   # Performs bounded, non-destructive checks against the exact services used
-  # by Sure. Ai::ProbeJob runs them in a worker (`run: true`) and stores the
+  # by Triton Finance. Ai::ProbeJob runs them in a worker (`run: true`) and stores the
   # results in Ai::SharedState once every check is done; the admin page reads
   # them without calling a model. A failed check is recorded in both
   # operator-facing debug logs and the application log.
@@ -226,7 +226,7 @@ class AiHealth
 
       # The probe must fit what the production `extract_pdf` route asks of the same model, not
       # an arbitrary smaller answer: a route's own output limit is part of the request it makes.
-      # An ad-hoc probe of a server Sure hasn't configured keeps the conservative fallback.
+      # An ad-hoc probe of a server Triton Finance hasn't configured keeps the conservative fallback.
       def production_pdf_output_tokens(provider:, endpoint:, model:)
         plan = Ai::Router.new(family: nil).resolve(:extract_pdf)
         return PDF_MAX_RESPONSE_TOKENS unless plan.is_a?(Ai::Plan)

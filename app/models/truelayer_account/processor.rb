@@ -8,7 +8,7 @@ class TruelayerAccount::Processor
   end
 
   # Returns { imported:, failed:, errors: } for the account's transactions,
-  # or nil when the TrueLayer account isn't linked to a Sure account.
+  # or nil when the TrueLayer account isn't linked to a Triton Finance account.
   def process
     account = truelayer_account.current_account
     unless account.present?

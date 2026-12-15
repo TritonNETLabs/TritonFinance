@@ -9,9 +9,9 @@ module ActiveRecordEncryptionConfig
 
   # Publicly known SECRET_KEY_BASE values: the working default once shipped in
   # compose.example.yml / compose.example.ai.yml, the .env.example value, the
-  # placeholders in the Docker, PetHost and Helm guides, and the literal
-  # `$(openssl rand -hex 64)` the Hetzner guide has users write into .env
-  # (Compose does not run it). Installs that kept one of these are running
+  # placeholders in the Docker and Helm guides (and a former PetHost guide),
+  # and the literal `$(openssl rand -hex 64)` the Hetzner guide has users
+  # write into .env (Compose does not run it). Installs that kept one of these are running
   # with a secret anyone can look up. Since the auto-derived encryption keys
   # (config/initializers/active_record_encryption.rb) are a deterministic
   # function of SECRET_KEY_BASE, anyone with this value can compute the same
@@ -243,7 +243,7 @@ module ActiveRecordEncryptionConfig
   # is ignored entirely. Previously the initializer checked
   # partial_credentials? unconditionally and raised before the complete-ENV
   # branch was ever considered, which broke boot on upgrade for exactly
-  # those installations (jjmata's review on #3189).
+  # those installations.
   def reject_partial_credentials?(env = ENV, credentials = Rails.application.credentials)
     !complete_env?(env) && partial_credentials?(credentials)
   end

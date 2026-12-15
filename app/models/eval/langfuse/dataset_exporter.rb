@@ -37,7 +37,7 @@ class Eval::Langfuse::DatasetExporter
         metadata: {
           eval_type: dataset.eval_type,
           version: dataset.version,
-          source: "sure_eval_framework",
+          source: "triton_finance_eval_framework",
           exported_at: Time.current.iso8601
         }
       )

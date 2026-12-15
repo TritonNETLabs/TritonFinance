@@ -448,7 +448,7 @@ class Insight::Generators::FixedCommitmentsRatioGeneratorTest < ActiveSupport::T
     end
 
     # A detected series whose first payment was on `since`. One first paid
-    # before six months ago was already known to Sure then; a recent one was
+    # before six months ago was already known to Triton Finance then; a recent one was
     # confirmed today, with its history backfilled from that first payment.
     def commitment(name, amount, since:, account: @shared, currency: "USD", **attributes)
       since = since.to_date

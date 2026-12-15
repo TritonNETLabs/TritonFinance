@@ -193,7 +193,7 @@ class SophtronItemsControllerTest < ActionDispatch::IntegrationTest
     stub_request(:post, "https://api.sophtron.com/api/v2/customers")
       .to_return(status: 200, body: {
         CustomerID: "cust-new",
-        CustomerName: "Sure family #{@user.family.id}"
+        CustomerName: "Triton Finance family #{@user.family.id}"
       }.to_json)
 
     assert_difference "SophtronItem.count", 1 do

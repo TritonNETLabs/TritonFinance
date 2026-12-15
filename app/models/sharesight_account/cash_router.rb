@@ -3,7 +3,7 @@
 #
 # Every record that moved cash in the investment account gets an opposite
 # "Transfer" entry there, so the cash nets to zero all the way back through the
-# history. If the money went to an account in Sure, we link that entry to the
+# history. If the money went to an account in Triton Finance, we link that entry to the
 # other side as a confirmed transfer:
 # - If the account comes from a bank feed, the transaction's already there, so
 #   we look for it by amount (to the cent) and direction within the settlement
@@ -214,7 +214,7 @@ class SharesightAccount::CashRouter
     end
 
     def offset_name(unit)
-      return "Settled outside Sure" unless unit.target && (unit.bank_entry || !unit.leftover)
+      return "Settled outside Triton Finance" unless unit.target && (unit.bank_entry || !unit.leftover)
 
       unit.amount.positive? ? "Transfer from #{unit.target.name}" : "Transfer to #{unit.target.name}"
     end

@@ -399,7 +399,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
       "replacement_suggestions" => [ {
         "dormant_sfa_id" => item.simplefin_accounts.find_by!(account_id: "sf_235_1").id,
         "active_sfa_id" => item.simplefin_accounts.find_by!(account_id: "sf_235_0").id,
-        "sure_account_id" => unshared.id
+        "triton_finance_account_id" => unshared.id
       } ]
     })
 

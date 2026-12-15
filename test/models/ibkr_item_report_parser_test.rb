@@ -4,7 +4,7 @@ class IbkrItemReportParserTest < ActiveSupport::TestCase
   test "parses accounts, balances, and positions from flex xml" do
     parsed = IbkrItem::ReportParser.new(file_fixture("ibkr/flex_statement.xml").read).parse
 
-    assert_equal "Sure Test", parsed[:metadata]["query_name"]
+    assert_equal "Triton Finance Test", parsed[:metadata]["query_name"]
     assert_equal 2, parsed[:accounts].size
 
     first_account = parsed[:accounts].first
@@ -76,7 +76,7 @@ class IbkrItemReportParserTest < ActiveSupport::TestCase
 
   test "raises parse error when flex statements are missing" do
     error = assert_raises(IbkrItem::ReportParser::ParseError) do
-      IbkrItem::ReportParser.new('<FlexQueryResponse queryName="Sure Test" />').parse
+      IbkrItem::ReportParser.new('<FlexQueryResponse queryName="Triton Finance Test" />').parse
     end
 
     assert_equal "Invalid IBKR Flex XML: no FlexStatement nodes found.", error.message
@@ -84,7 +84,7 @@ class IbkrItemReportParserTest < ActiveSupport::TestCase
 
   test "raises parse error when flex statement account id is missing" do
     xml = <<~XML
-      <FlexQueryResponse queryName="Sure Test">
+      <FlexQueryResponse queryName="Triton Finance Test">
         <FlexStatement>
           <AccountInformation currency="CHF" />
         </FlexStatement>
@@ -106,7 +106,7 @@ class IbkrItemReportParserTest < ActiveSupport::TestCase
     # were not skipped.
     def nav_statement_xml(open_positions: "")
       <<~XML
-        <FlexQueryResponse queryName="Sure Test">
+        <FlexQueryResponse queryName="Triton Finance Test">
           <FlexStatement accountId="U1234567" fromDate="2026-05-07" toDate="2026-05-08">
             <AccountInformation accountId="U1234567" currency="USD" />
             <ChangeInPositionValues>

@@ -93,7 +93,7 @@ id:
     providers:
       truelayer_panel:
         client_id_label: ID Klien
-        client_id_placeholder: mis. sure-abc123 (sandbox-... untuk Mock Bank)
+        client_id_placeholder: mis. triton-finance-abc123 (sandbox-... untuk Mock Bank)
         client_secret_label: Rahasia klien
         client_secret_placeholder_new: Tempel rahasia klien Anda
         client_secret_placeholder_update: Kosongkan untuk mempertahankan rahasia saat ini
@@ -106,8 +106,8 @@ id:
         save_credentials: Simpan kredensial
         step_1_html: "Buat aplikasi di %{link} lalu salin ID klien dan rahasianya."
         step_2_html: "Tambahkan %{callback_url} ke Allowed redirect URIs aplikasi."
-        step_3: Simpan kredensial di bawah ini, lalu hubungkan bank. Sure mengimpor riwayat lengkap dalam beberapa menit setelah Anda menyetujui akses.
-        step_4: Bank di Inggris Raya meminta Anda menghubungkan ulang setiap 90 hari; Sure menampilkan tombol Hubungkan ulang sebelum akses kedaluwarsa.
+        step_3: Simpan kredensial di bawah ini, lalu hubungkan bank. Triton Finance mengimpor riwayat lengkap dalam beberapa menit setelah Anda menyetujui akses.
+        step_4: Bank di Inggris Raya meminta Anda menghubungkan ulang setiap 90 hari; Triton Finance menampilkan tombol Hubungkan ulang sebelum akses kedaluwarsa.
         sync: Sinkronkan
         syncing: Menyinkronkan...
         update_credentials: Perbarui kredensial

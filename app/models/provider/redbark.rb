@@ -3,7 +3,7 @@
 class Provider::Redbark
   include HTTParty
 
-  headers "User-Agent" => "Sure Finance Redbark Client"
+  headers "User-Agent" => "Triton Finance Redbark Client"
   default_options.merge!(verify: true, ssl_verify_mode: OpenSSL::SSL::VERIFY_PEER, timeout: 120)
 
   BASE_URL = "https://api.redbark.com/v1"
@@ -71,7 +71,7 @@ class Provider::Redbark
   end
 
   # Returns product details for the given account ids: the bank's own view of
-  # the product behind the account, including its rates (we-promise/sure#3891).
+  # the product behind the account, including its rates.
   #
   # Response items: { accountId, productName, depositRate, depositRates,
   # lendingRate, lendingRates, fees, features, loanDetails }. Rates are decimal

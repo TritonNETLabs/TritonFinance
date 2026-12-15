@@ -10,15 +10,15 @@ import '../providers/auth_provider.dart';
 import '../providers/privacy_provider.dart';
 import '../services/categories_service.dart';
 import '../services/transactions_service.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_spacing.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_spacing.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../utils/amount_parser.dart';
 import '../utils/money_masker.dart';
 import '../widgets/money_text.dart';
-import '../widgets/sure_button.dart';
-import '../widgets/sure_icon.dart';
-import '../widgets/sure_list_group.dart';
+import '../widgets/triton_finance_button.dart';
+import '../widgets/triton_finance_icon.dart';
+import '../widgets/triton_finance_list_group.dart';
 import 'cash_flow_screen.dart' show AccessTokenLoader;
 
 /// Kinds the income statement leaves out of income and spending
@@ -269,7 +269,7 @@ class _CashFlowCategoryTransactionsScreenState
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final theme = Theme.of(context);
     final hidden = context.watch<PrivacyProvider>().hidden;
     final locale = Localizations.localeOf(context).toString();
@@ -281,15 +281,15 @@ class _CashFlowCategoryTransactionsScreenState
     } else if (_transactions.isEmpty) {
       body = ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(SureSpacing.xxxl),
+        padding: const EdgeInsets.all(TritonFinanceSpacing.xxxl),
         children: [
-          const SizedBox(height: SureSpacing.huge),
-          SureIcon(
-            _failed ? SureIcons.circleAlert : SureIcons.receipt,
-            size: SureIconSize.xxl,
+          const SizedBox(height: TritonFinanceSpacing.huge),
+          TritonFinanceIcon(
+            _failed ? TritonFinanceIcons.circleAlert : TritonFinanceIcons.receipt,
+            size: TritonFinanceIconSize.xxl,
             color: palette.textSubdued,
           ),
-          const SizedBox(height: SureSpacing.lg),
+          const SizedBox(height: TritonFinanceSpacing.lg),
           Text(
             _failed
                 ? l.cashFlowTransactionsLoadFailed
@@ -298,12 +298,12 @@ class _CashFlowCategoryTransactionsScreenState
             style: theme.textTheme.titleMedium,
           ),
           if (_failed) ...[
-            const SizedBox(height: SureSpacing.xl),
+            const SizedBox(height: TritonFinanceSpacing.xl),
             Center(
-              child: SureButton(
+              child: TritonFinanceButton(
                 label: l.commonTryAgain,
                 onPressed: _refresh,
-                leading: const SureIcon(SureIcons.refresh, size: 18),
+                leading: const TritonFinanceIcon(TritonFinanceIcons.refresh, size: 18),
               ),
             ),
           ],
@@ -314,18 +314,18 @@ class _CashFlowCategoryTransactionsScreenState
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(
-          SureSpacing.xl,
-          SureSpacing.md,
-          SureSpacing.xl,
-          SureSpacing.huge,
+          TritonFinanceSpacing.xl,
+          TritonFinanceSpacing.md,
+          TritonFinanceSpacing.xl,
+          TritonFinanceSpacing.huge,
         ),
         children: [
-          SureListGroup(
+          TritonFinanceListGroup(
             header:
                 '${dates.format(widget.range.start)} – ${dates.format(widget.range.end)}',
             children: [
               for (final transaction in _transactions)
-                SureListRow(
+                TritonFinanceListRow(
                   title: transaction.name,
                   subtitle: _subtitle(transaction, dates),
                   trailing: _amount(context, transaction, hidden),
@@ -334,16 +334,16 @@ class _CashFlowCategoryTransactionsScreenState
           ),
           if (_loading)
             const Padding(
-              padding: EdgeInsets.all(SureSpacing.xl),
+              padding: EdgeInsets.all(TritonFinanceSpacing.xl),
               child: Center(child: CircularProgressIndicator()),
             ),
           if (_failed)
             Padding(
-              padding: const EdgeInsets.all(SureSpacing.xl),
+              padding: const EdgeInsets.all(TritonFinanceSpacing.xl),
               child: Center(
-                child: SureButton(
+                child: TritonFinanceButton(
                   label: l.commonTryAgain,
-                  variant: SureButtonVariant.outline,
+                  variant: TritonFinanceButtonVariant.outline,
                   onPressed: () {
                     setState(() => _failed = false);
                     _loadMore();
@@ -375,7 +375,7 @@ class _CashFlowCategoryTransactionsScreenState
   }
 
   Widget _amount(BuildContext context, Transaction transaction, bool hidden) {
-    // The API's `amount` is a formatted string whose sign follows Sure's
+    // The API's `amount` is a formatted string whose sign follows Triton Finance's
     // ledger convention; present it the way the report classifies it.
     final isIncome = isCashFlowIncome(transaction);
     // AmountParser's display text drops hyphen/en/em/figure dashes, minus
@@ -392,7 +392,7 @@ class _CashFlowCategoryTransactionsScreenState
       style: Theme.of(context)
           .textTheme
           .titleSmall
-          ?.copyWith(fontWeight: SureTokens.weightMedium),
+          ?.copyWith(fontWeight: TritonFinanceTokens.weightMedium),
     );
   }
 }

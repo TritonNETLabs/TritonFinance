@@ -10,7 +10,7 @@ class Admin::SsoIdentityBlocksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin can allow a removed SSO identity again" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     assert_difference -> { SsoIdentityBlock.count }, -1 do
       assert_difference -> { SsoAuditLog.by_event("identity_unblocked").count }, 1 do
@@ -22,13 +22,13 @@ class Admin::SsoIdentityBlocksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "The SSO identity can sign in or create an account again.", flash[:notice]
 
     audit_log = SsoAuditLog.by_event("identity_unblocked").last
-    assert_equal users(:sure_support_staff).id, audit_log.metadata["actor_user_id"]
+    assert_equal users(:triton_finance_support_staff).id, audit_log.metadata["actor_user_id"]
     assert_equal @block.id, audit_log.metadata["identity_block_id"]
     assert_equal @block.provider, audit_log.provider
   end
 
   test "super admin sees the identity unblocked notice in German" do
-    user = users(:sure_support_staff)
+    user = users(:triton_finance_support_staff)
     user.update!(locale: "de")
     sign_in user
 
@@ -41,7 +41,7 @@ class Admin::SsoIdentityBlocksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin sees the removed identity recovery section in German" do
-    user = users(:sure_support_staff)
+    user = users(:triton_finance_support_staff)
     user.update!(locale: "de")
     sign_in user
 

@@ -138,7 +138,7 @@ class Api::V1::CashFlowsControllerTest < ActionDispatch::IntegrationTest
   test "API credentials keep their own identity during browser impersonation" do
     users(:family_member).family.update!(currency: "JPY")
     @auth.update!(user: users(:empty))
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     post join_impersonation_sessions_path, params: { impersonation_session_id: impersonation_sessions(:in_progress).id }
     get "/api/v1/cash_flow", params: { view: "sankey" }, headers: api_headers(@auth)
     assert_response :success

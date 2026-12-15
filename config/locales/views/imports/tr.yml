@@ -96,7 +96,7 @@ tr:
         leave_empty: Boş bırak
         name_label: Ad
         no_security_provider_warning: Menkul kıymet fiyat sağlayıcısı yapılandırılmamış.
-          Alım satım içe aktarmalarınız çalışacak, ancak Sure geçmiş fiyat verilerini
+          Alım satım içe aktarmalarınız çalışacak, ancak Triton Finance geçmiş fiyat verilerini
           geriye dönük olarak doldurmayacaktır. Bunu yapılandırmak için lütfen ayarlarınıza
           gidin.
         note_label: Not
@@ -161,7 +161,7 @@ tr:
           için kullanabileceğimiz bir hesap oluşturun veya Temizle adımına geri dönüp
           kullanabileceğimiz bir hesap adı girin.
         rows_label: Satırlar
-        sure_mapping_label: "%{product_name}'de %{mapping}"
+        triton_finance_mapping_label: "%{product_name}'de %{mapping}"
         unassigned_account: Atanmamış satırlar için yeni bir hesap oluşturmak ister
           misiniz?
       show:
@@ -182,7 +182,7 @@ tr:
           mevcut etiketlere eşleyin. Ayrıca yeni etiketler ekleyebilir veya kategorize
           etmeden bırakabilirsiniz.
         tag_mapping_title: Etiketlerinizi eşleyin
-      sure_import:
+      triton_finance_import:
         cancel: İptal
         description: Dışa aktarma dosyanızdan içe aktarılacak verileri inceleyin.
         empty_summary: Bu dosyada içe aktarılabilir herhangi bir kayıt bulamadık.
@@ -254,7 +254,7 @@ tr:
         to_see_format: gerekli CSV formatını görmek için
         upload_csv_button: CSV Yükle
         upload_csv_tab: CSV Yükle
-      sure_import:
+      triton_finance_import:
         browse: Gözat
         browse_hint: all.ndjson dosyanızı buraya eklemek için
         description: Hesaplarınızı, işlemlerinizi, kategorilerinizi ve daha fazlasını
@@ -390,8 +390,8 @@ tr:
       import_portfolio: Yatırımları içe aktar
       import_qif: Quicken'dan içe aktar (QIF)
       import_rules: Kuralları içe aktar
-      import_sure: Sure'dan içe aktar
-      import_sure_description: Tam dışa aktarma .ndjson dosyası
+      import_triton_finance: Triton Finance'dan içe aktar
+      import_triton_finance_description: Tam dışa aktarma .ndjson dosyası
       import_transactions: İşlemleri içe aktar
       import_ynab: YNAB'dan içe aktar
       requires_account: Bu seçeneğin kilidini açmak için önce hesapları içe aktarın.
@@ -533,7 +533,7 @@ tr:
           pdf_import: PDF
           qif_import: QIF
           rule_import: Kural
-          sure_import: Sure
+          triton_finance_import: Triton Finance
           trade_import: Alım Satım
           transaction_import: İşlem
           ynab_import: YNAB
@@ -548,7 +548,7 @@ tr:
       pdf_import: PDF içe aktarma
       qif_import: QIF içe aktarma
       rule_import: Kural içe aktarma
-      sure_import: Sure içe aktarma
+      triton_finance_import: Triton Finance içe aktarma
       trade_import: Alım satım içe aktarma
       transaction_import: İşlem içe aktarma
       ynab_import: YNAB içe aktarma

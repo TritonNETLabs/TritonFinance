@@ -1,6 +1,6 @@
-# Self Hosting Sure with Docker
+# Self Hosting Triton Finance with Docker
 
-This guide will help you setup, update, and maintain your self-hosted Sure application with Docker Compose. Docker Compose is the most popular and recommended way to self-host the Sure app.
+This guide will help you setup, update, and maintain your self-hosted Triton Finance application with Docker Compose. Docker Compose is the most popular and recommended way to self-host the Triton Finance app.
 
 ## Setup Guide
 
@@ -27,10 +27,10 @@ Open your terminal and create a directory where your app will run. Below is an e
 
 ```bash
 # Create a directory on your computer for Docker files (name it whatever you like)
-mkdir -p ~/docker-apps/sure
+mkdir -p ~/docker-apps/triton-finance
 
 # Once created, navigate your current working directory to the new folder
-cd ~/docker-apps/sure
+cd ~/docker-apps/triton-finance
 ```
 
 #### Copy our sample Docker Compose file
@@ -39,7 +39,7 @@ Make sure you are in the directory you just created and run the following comman
 
 ```bash
 # Download the sample compose.yml file from the GitHub repository
-curl --fail --location --silent --show-error --output compose.yml https://github.com/we-promise/sure/releases/latest/download/compose.example.yml
+curl --fail --location --silent --show-error --output compose.yml https://github.com/tritonnetlabs/TritonFinance/releases/latest/download/compose.example.yml
 ```
 
 This command will do the following:
@@ -62,7 +62,7 @@ In order to configure the app, you will need to create a file called `.env`, whi
 To do this, you should get our .env.example as a starting point:
 
 ```bash
-[ -e .env ] || (umask 077 && curl --fail --location --silent --show-error --output .env https://raw.githubusercontent.com/we-promise/sure/main/.env.example)
+[ -e .env ] || (umask 077 && curl --fail --location --silent --show-error --output .env https://raw.githubusercontent.com/tritonnetlabs/TritonFinance/main/.env.example)
 ```
 
 The command does nothing if `.env` already exists, and creates it readable only by you. An existing `.env` keeps its permissions; run `chmod 600 .env` to restrict it. Upgrading an install that is already running? Don't download `.env.example`; see [Upgrading an install that is already running](#upgrading-an-install-that-is-already-running-keep-your-secret_key_base).
@@ -153,13 +153,13 @@ and change it to `true`
 RAILS_ASSUME_SSL: "true"
 ```
 
-If you only need HTTPS inside your own [Tailscale](https://tailscale.com) network, see [Reaching Sure over HTTPS with Tailscale](tailscale.md) instead; that setup keeps `RAILS_ASSUME_SSL` at `"false"`.
+If you only need HTTPS inside your own [Tailscale](https://tailscale.com) network, see [Reaching Triton Finance over HTTPS with Tailscale](tailscale.md) instead; that setup keeps `RAILS_ASSUME_SSL` at `"false"`.
 
 #### Sending email (SMTP)
 
-Sure sends email through an SMTP server that you provide. Email is sent by the background worker (the `worker` service), not by `web`, so the worker must have these settings.
+Triton Finance sends email through an SMTP server that you provide. Email is sent by the background worker (the `worker` service), not by `web`, so the worker must have these settings.
 
-On a self-hosted instance, Sure sends these emails:
+On a self-hosted instance, Triton Finance sends these emails:
 
 - Password reset links, when password sign-in is enabled.
 - A confirmation link when a user changes their email address, but only when **Require email confirmation** is on under Settings > Self-Hosting. When it is off, the new address is saved straight away and nothing is sent.
@@ -167,7 +167,7 @@ On a self-hosted instance, Sure sends these emails:
 - The follow-up email after a PDF import is processed.
 - A daily summary to every super admin after the demo family is refreshed, but only when **Enable daily demo family refresh** is on under Settings > Self-Hosting and a demo family has been selected for it. It is off by default.
 
-Invitations are emailed only when SMTP is fully set up: `SMTP_ADDRESS` and `APP_DOMAIN` are set, `EMAIL_SENDER` is not the default `sender@sure.local`, `SMTP_PORT` (if set) is a valid port, and `SMTP_USERNAME` and `SMTP_PASSWORD` are both set or both left out. **System health** (`/admin/system_health`) shows "SMTP settings are present." when they are. Otherwise no invitation email is sent: after you add a member, copy the invitation link from Settings > Profile Info and send it to them yourself.
+Invitations are emailed only when SMTP is fully set up: `SMTP_ADDRESS` and `APP_DOMAIN` are set, `EMAIL_SENDER` is not the default `sender@tritonfinance.local`, `SMTP_PORT` (if set) is a valid port, and `SMTP_USERNAME` and `SMTP_PASSWORD` are both set or both left out. **System health** (`/admin/system_health`) shows "SMTP settings are present." when they are. Otherwise no invitation email is sent: after you add a member, copy the invitation link from Settings > Profile Info and send it to them yourself.
 
 | Variable | What it does | Default when not set |
 |----------|--------------|----------------------|
@@ -178,13 +178,13 @@ Invitations are emailed only when SMTP is fully set up: `SMTP_ADDRESS` and `APP_
 | `SMTP_TLS_ENABLED` | `true` uses TLS from the start of the connection (SMTPS, usually port 465). Any other value connects in plain text and switches to TLS with STARTTLS when the server offers it (usually port 587). | Off |
 | `SMTP_TLS_SKIP_VERIFY` | `true` turns off verification of the SMTP server's certificate. | Off (the certificate is verified) |
 | `SSL_CA_FILE` | Path inside the container to a CA certificate (PEM) for verifying a server with a self-signed or internal certificate. The file must be mounted into the containers; see **Using a custom CA certificate** below. | None |
-| `EMAIL_SENDER` | Address that emails are sent from, for example `sure@example.com`. | `sender@sure.local` |
-| `APP_DOMAIN` | Host name your instance is reached at, for example `sure.example.com`. Used to build links in emails. It does not restrict which `Host` the app answers to unless `ALLOWED_HOSTS` is also set; see [Restricting who can reach your instance](#restricting-who-can-reach-your-instance). | None |
+| `EMAIL_SENDER` | Address that emails are sent from, for example `triton-finance@example.com`. | `sender@tritonfinance.local` |
+| `APP_DOMAIN` | Host name your instance is reached at, for example `triton-finance.example.com`. Used to build links in emails. It does not restrict which `Host` the app answers to unless `ALLOWED_HOSTS` is also set; see [Restricting who can reach your instance](#restricting-who-can-reach-your-instance). | None |
 
 A few things to watch:
 
 - `SMTP_TLS_ENABLED` and `SMTP_TLS_SKIP_VERIFY` are on only when the value is exactly the string `true`. `True`, `1` or `yes` all count as off.
-- If `EMAIL_SENDER` is not set, email goes out from `sender@sure.local`, which many mail servers reject. Set it to an address your SMTP server is allowed to send from.
+- If `EMAIL_SENDER` is not set, email goes out from `sender@tritonfinance.local`, which many mail servers reject. Set it to an address your SMTP server is allowed to send from.
 
 **Passing the settings to the containers**
 
@@ -213,8 +213,8 @@ The table above lists the app's own defaults. This snippet sets different ones f
 Then set the values in `.env`:
 
 ```txt
-APP_DOMAIN="sure.example.com"
-EMAIL_SENDER="sure@example.com"
+APP_DOMAIN="triton-finance.example.com"
+EMAIL_SENDER="triton-finance@example.com"
 SMTP_ADDRESS="smtp.example.com"
 SMTP_USERNAME="replacemewithyoursmtpusername"
 SMTP_PASSWORD="replacemewithyoursmtppassword"
@@ -223,7 +223,7 @@ SMTP_PASSWORD="replacemewithyoursmtppassword"
 # SMTP_TLS_ENABLED="false"
 ```
 
-+Set each key you list in the anchor that has no default in the plain `${VAR}` form. Docker Compose passes such a key that has no value in `.env` as an empty value, not as unset. An empty `EMAIL_SENDER` replaces the `sender@sure.local` fallback with an empty address, and an empty `SMTP_USERNAME` still makes the app try to log in. If your server needs no login, leave the `SMTP_USERNAME` and `SMTP_PASSWORD` lines out of the anchor. Keys written as `${VAR:-default}`, such as `SMTP_PORT` and `SMTP_TLS_ENABLED` above, are different: Compose uses the default when the `.env` value is unset or empty.
++Set each key you list in the anchor that has no default in the plain `${VAR}` form. Docker Compose passes such a key that has no value in `.env` as an empty value, not as unset. An empty `EMAIL_SENDER` replaces the `sender@tritonfinance.local` fallback with an empty address, and an empty `SMTP_USERNAME` still makes the app try to log in. If your server needs no login, leave the `SMTP_USERNAME` and `SMTP_PASSWORD` lines out of the anchor. Keys written as `${VAR:-default}`, such as `SMTP_PORT` and `SMTP_TLS_ENABLED` above, are different: Compose uses the default when the `.env` value is unset or empty.
 
 **Using a custom CA certificate**
 
@@ -247,8 +247,6 @@ services:
 
 The worker is the service that sends email, so it is the one that must have the file. The same setting is also used for other outbound HTTPS connections; see [Self-signed certificate support](oidc.md#self-signed-certificate-support) for the certificate format and troubleshooting.
 
-Pull request [#2811](https://github.com/we-promise/sure/pull/2811), which is still open, would pass `.env` to both services directly. If it is merged, listing the keys in the anchor is no longer needed.
-
 **Applying changes**
 
 Run `docker compose up -d` after changing `compose.yml` or `.env`. It recreates the containers whose settings changed. `docker compose restart` keeps the old environment, so new settings do not take effect.
@@ -266,7 +264,7 @@ If you enable passkeys, Touch ID, Windows Hello, or hardware security keys as MF
 
 ```txt
 WEBAUTHN_RP_ID="example.com"
-WEBAUTHN_ALLOWED_ORIGINS="https://sure.example.com"
+WEBAUTHN_ALLOWED_ORIGINS="https://triton-finance.example.com"
 ```
 
 `WEBAUTHN_RP_ID` should usually be your registrable domain, not a full URL. See [WebAuthn MFA Configuration](webauthn.md) before changing hostnames or reverse proxy settings for an instance with registered passkeys.
@@ -293,7 +291,7 @@ x-rails-env: &rails_env
 
 #### Binding to IPv6 (optional)
 
-By default Sure listens on `0.0.0.0:3000` (IPv4 wildcard) inside the container and Docker publishes the port on the host's IPv4 interface only. If you want the app reachable over IPv6 as well, two things need to change:
+By default Triton Finance listens on `0.0.0.0:3000` (IPv4 wildcard) inside the container and Docker publishes the port on the host's IPv4 interface only. If you want the app reachable over IPv6 as well, two things need to change:
 
 1. **Tell the app to bind to `[::]`** by setting `BINDING=::` in the container environment. `BINDING` is Rails' native env var for the server bind address. On any kernel with `net.ipv6.bindv6only=0` (the default on Linux and macOS) a single `[::]` bind is **dual-stack**: it accepts both IPv6 and IPv4 clients from the same socket. You do not need two binds and you do not need two ports.
 2. **Tell Docker to publish the host port on IPv6** by adding a bracketed-host `ports:` entry alongside the existing IPv4 one.
@@ -340,7 +338,7 @@ This will pull our official Docker image and start the app. You will see logs in
 
 Open your browser, and navigate to `http://localhost:3000`.
 
-If everything is working, you will see the Sure login screen.
+If everything is working, you will see the Triton Finance login screen.
 
 ### Step 5: Create your account
 
@@ -361,7 +359,7 @@ If you do not want additional self-service registrations, switch the instance to
 
 ### Step 6: Run the app in the background
 
-Most self-hosting users will want the Sure app to run in the background on their computer so they can access it at all times. To do this, hit `Ctrl+C` to stop the running process, and then run the following command:
+Most self-hosting users will want the Triton Finance app to run in the background on their computer so they can access it at all times. To do this, hit `Ctrl+C` to stop the running process, and then run the following command:
 
 ```bash
 docker compose up -d
@@ -377,11 +375,11 @@ docker compose ls
 
 Your app is now set up. You can visit it at `http://localhost:3000` in your browser.
 
-If you find bugs or have a feature request, be sure to read through our [contributing guide here](https://github.com/we-promise/sure/wiki/How-to-Contribute-Effectively-to-Sure).
+If you find bugs or have a feature request, be sure to read through our [contributing guide here](../../CONTRIBUTING.md).
 
 ## AI features, external assistant, and Pipelock
 
-Sure ships with a separate compose file for AI-related features: `compose.example.ai.yml`. It adds:
+Triton Finance ships with a separate compose file for AI-related features: `compose.example.ai.yml`. It adds:
 
 - **Pipelock** (always on): AI agent security proxy for outbound tunnel controls and inbound MCP scanning
 - **Ollama + Open WebUI** (optional `--profile local-ai`): local LLM inference
@@ -390,9 +388,9 @@ Sure ships with a separate compose file for AI-related features: `compose.exampl
 
 ```bash
 # Download both compose files
-curl --fail --location --silent --show-error --output compose.yml https://github.com/we-promise/sure/releases/latest/download/compose.example.yml
-curl --fail --location --silent --show-error --output compose.ai.yml https://github.com/we-promise/sure/releases/latest/download/compose.example.ai.yml
-curl --fail --location --silent --show-error --output pipelock.example.yaml https://github.com/we-promise/sure/releases/latest/download/pipelock.example.yaml
+curl --fail --location --silent --show-error --output compose.yml https://github.com/tritonnetlabs/TritonFinance/releases/latest/download/compose.example.yml
+curl --fail --location --silent --show-error --output compose.ai.yml https://github.com/tritonnetlabs/TritonFinance/releases/latest/download/compose.example.ai.yml
+curl --fail --location --silent --show-error --output pipelock.example.yaml https://github.com/tritonnetlabs/TritonFinance/releases/latest/download/pipelock.example.yaml
 
 # Set SECRET_KEY_BASE in .env first, as in Step 3 above. Existing install: keep the key
 # it runs with (see "Upgrading an install that is already running" below)
@@ -406,12 +404,12 @@ docker compose -f compose.ai.yml --profile local-ai up -d
 
 ### Setting up the external AI assistant
 
-The external assistant delegates chat to a remote AI agent instead of calling LLMs directly. The agent calls back to Sure's `/mcp` endpoint for financial data (accounts, transactions, balance sheet).
+The external assistant delegates chat to a remote AI agent instead of calling LLMs directly. The agent calls back to Triton Finance's `/mcp` endpoint for financial data (accounts, transactions, balance sheet).
 
 1. Set the MCP endpoint credentials in your `.env`:
    ```bash
    MCP_API_TOKEN=generate-a-random-token-here
-   MCP_USER_EMAIL=your@email.com   # must match an existing Sure user
+   MCP_USER_EMAIL=your@email.com   # must match an existing Triton Finance user
    ```
 
 2. Set the external assistant connection:
@@ -434,20 +432,20 @@ See [docs/hosting/ai.md](ai.md) for full configuration details including agent I
 
 ### Pipelock security proxy
 
-Pipelock sits between Sure and external services. The default Compose file provides:
+Pipelock sits between Triton Finance and external services. The default Compose file provides:
 
 - MCP request and response scanning for DLP, prompt injection, and tool poisoning
 - HTTPS tunnel controls for destination, SSRF, rate, budget, CONNECT headers, and optional signed receipts
 
 The example doesn't enable TLS interception, so Pipelock can't read encrypted HTTPS request or response bodies. Docker Compose also doesn't prevent a client from bypassing the proxy.
 
-When using `compose.example.ai.yml`, Pipelock is always running. External AI agents should connect to port 8889 (MCP reverse proxy) instead of directly to Sure's `/mcp` on port 3000.
+When using `compose.example.ai.yml`, Pipelock is always running. External AI agents should connect to port 8889 (MCP reverse proxy) instead of directly to Triton Finance's `/mcp` on port 3000.
 
 For full Pipelock configuration, see [docs/hosting/pipelock.md](pipelock.md).
 
-## Running Sure on small (512 MB) hosts
+## Running Triton Finance on small (512 MB) hosts
 
-Sure runs comfortably on hosts or containers limited to 512 MB of RAM, which makes it a good fit for the smallest tiers on platforms like Render, Fly.io, or a cheap VPS. This section summarizes what fits, what does not, and how to handle the jobs that do not.
+Triton Finance runs comfortably on hosts or containers limited to 512 MB of RAM, which makes it a good fit for the smallest tiers on platforms like Render, Fly.io, or a cheap VPS. This section summarizes what fits, what does not, and how to handle the jobs that do not.
 
 ### What fits in 512 MB
 
@@ -487,7 +485,7 @@ If you want to load sample/demo data on a small host:
 
 ## Daily market data import
 
-Sure imports security prices once a day, Monday to Friday. By default the import runs at 22:00 UTC, about an hour after the New York close. To change the time or turn the import off, open **Settings > Self-Hosting** and use the market data import options under the sync settings. The time you save there is interpreted in your browser's timezone.
+Triton Finance imports security prices once a day, Monday to Friday. By default the import runs at 22:00 UTC, about an hour after the New York close. To change the time or turn the import off, open **Settings > Self-Hosting** and use the market data import options under the sync settings. The time you save there is interpreted in your browser's timezone.
 
 You can also set the defaults in your `.env` file. A value saved on the settings page always takes precedence over these variables:
 
@@ -513,16 +511,16 @@ The value only reaches the worker if your compose file passes it: the current `c
 
 ## How to update your app
 
-The mechanism that updates your self-hosted Sure app is the GHCR (Github Container Registry) Docker image that you see in the `compose.yml` file:
+The mechanism that updates your self-hosted Triton Finance app is the GHCR (Github Container Registry) Docker image that you see in the `compose.yml` file:
 
 ```yml
-image: ghcr.io/we-promise/sure:${SURE_IMAGE_TAG:-stable}
+image: ghcr.io/tritonnetlabs/tritonfinance:${TRITON_FINANCE_IMAGE_TAG:-stable}
 ```
 
-We recommend using one of the following images, but you can pin your app to whatever version you'd like (see [packages](https://github.com/we-promise/sure/pkgs/container/sure)):
+We recommend using one of the following images, but you can pin your app to whatever version you'd like (see [packages](https://github.com/tritonnetlabs/TritonFinance/pkgs/container/tritonfinance)):
 
-- `ghcr.io/we-promise/sure:latest` (latest `alpha`)
-- `ghcr.io/we-promise/sure:stable` (latest release)
+- `ghcr.io/tritonnetlabs/tritonfinance:latest` (latest `alpha`)
+- `ghcr.io/tritonnetlabs/tritonfinance:stable` (latest release)
 
 Release candidates require an explicit version tag such as `2026.11.30-rc.1`;
 they do not update either `latest` or `stable`.
@@ -530,7 +528,7 @@ they do not update either `latest` or `stable`.
 By default, your app _will NOT_ automatically update. Take a backup first (see below), then run:
 
 ```bash
-cd ~/docker-apps/sure # Navigate to whatever directory you configured the app in
+cd ~/docker-apps/triton-finance # Navigate to whatever directory you configured the app in
 docker compose run --rm backup create # Back up the current version (optional, recommended)
 docker compose pull web worker # Pull the newest image for your tag
 docker compose up -d # Restart on the new version; database migrations run automatically
@@ -556,7 +554,7 @@ These values are public, so treat an install that runs on one of them as comprom
 
 If yours is one of them, still put exactly that value into `.env` for now, because your data may be encrypted with keys derived from it. Then move off it as described below. The compose files accept any non-empty value, so a successful start does not mean your key is private.
 
-Don't download `.env.example` onto an existing install: its `POSTGRES_USER` and `POSTGRES_PASSWORD` (`postgres`) differ from the compose defaults (`sure_user` and `sure_password`) your database was created with. If the install has no `.env` yet, create an empty one with `(umask 077 && touch .env)`.
+Don't download `.env.example` onto an existing install: its `POSTGRES_USER` and `POSTGRES_PASSWORD` (`postgres`) differ from the compose defaults (`triton_finance_user` and `triton_finance_password`) your database was created with. If the install has no `.env` yet, create an empty one with `(umask 077 && touch .env)`.
 
 Why: unless `ACTIVE_RECORD_ENCRYPTION_*` are set explicitly, your encryption keys are derived from `SECRET_KEY_BASE`. Changing it makes everything already encrypted under the old keys (provider tokens, API keys in settings, user emails and other encrypted fields) impossible to decrypt, which breaks logins and syncs. It also signs everyone out.
 
@@ -623,10 +621,10 @@ After that, you can promote other users at `/admin/users`. See section 3.5 of th
 
 ## How to change which updates your app receives
 
-Set `SURE_IMAGE_TAG` in your `.env` file to a channel (`stable`, `latest`) or a specific version (for example `0.7.4`):
+Set `TRITON_FINANCE_IMAGE_TAG` in your `.env` file to a channel (`stable`, `latest`) or a specific version (for example `0.7.4`):
 
 ```bash
-SURE_IMAGE_TAG=0.7.4
+TRITON_FINANCE_IMAGE_TAG=0.7.4
 ```
 
 After doing this, pull and restart the app:
@@ -638,7 +636,7 @@ docker compose up -d
 
 ## Backups, upgrades and rollbacks
 
-The `backup` service in `compose.example.yml` takes full backups of your instance. It runs the same Sure image as `web` and `worker`, so there is nothing to install or download. Run these commands from the directory that holds `compose.yml`.
+The `backup` service in `compose.example.yml` takes full backups of your instance. It runs the same Triton Finance image as `web` and `worker`, so there is nothing to install or download. Run these commands from the directory that holds `compose.yml`.
 
 **Take a backup now** (do this before every upgrade):
 
@@ -667,17 +665,17 @@ Each backup is a folder under `backups/<version>/<date>-<manual|scheduled>/` wit
 | `db.dump` | The whole database: accounts, transactions, budgets, rules, users and settings |
 | `storage.tar.gz` | Uploaded files: transaction attachments, account statements and documents, imports and exports, profile pictures and account logos |
 | `config/.env`, `config/compose.yml` | Your configuration, including `SECRET_KEY_BASE` |
-| `manifest.json` | Sure version and image, database schema version, when it was taken |
+| `manifest.json` | Triton Finance version and image, database schema version, when it was taken |
 | `restore.sh` | Restores the backup into a new folder (see below) |
 | `SHA256SUMS` | Checksums, verified before every restore |
 
-`db.dump` is written with the PostgreSQL tools in the Sure image (version 18), which older tools can't read. Restore it with `sure-backup` (`restore`, `recover` or `restore.sh`), not with `pg_restore` from the `db` container.
+`db.dump` is written with the PostgreSQL tools in the Triton Finance image (version 18), which older tools can't read. Restore it with `triton-finance-backup` (`restore`, `recover` or `restore.sh`), not with `pg_restore` from the `db` container.
 
 Backups carry across PostgreSQL versions:
 
 | Backup taken on | Restores into |
 |---|---|
-| PostgreSQL 16 (any Sure version) | PostgreSQL 16 and 18 |
+| PostgreSQL 16 (any Triton Finance version) | PostgreSQL 16 and 18 |
 | PostgreSQL 18 | PostgreSQL 18. Into 16 it usually works, but PostgreSQL does not guarantee moving data to an older version |
 
 A restore loads into a scratch database first and replaces the live one only when the load succeeds, so if the database fails to load, your database is left as it was. Uploaded files are restored after the database has been replaced; if that step fails (for example, the disk is full), run the restore again once the problem is fixed.
@@ -712,7 +710,7 @@ docker compose --profile backup-offsite up -d backup-offsite
 ```bash
 docker compose stop web worker
 docker compose run --rm backup restore 0.7.4/2026-10-01_080524-manual   # or "latest"
-# Set SURE_IMAGE_TAG=0.7.4 in .env
+# Set TRITON_FINANCE_IMAGE_TAG=0.7.4 in .env
 docker compose up -d
 ```
 
@@ -729,43 +727,43 @@ sh 2026-10-01_080524-manual/restore.sh
 It verifies the backup and asks for a folder for the restored instance (new or empty; its name becomes the Compose project name). Then it:
 
 - refuses if Docker already has containers or volumes for that project name, or if the copied compose files use storage outside the new folder (external volumes or networks, absolute host paths), so it can't overwrite another instance;
-- warns if other Sure instances are running on the machine, and offers to start the restored one without its `worker` (see below);
+- warns if other Triton Finance instances are running on the machine, and offers to start the restored one without its `worker` (see below);
 - picks the next free port if the backup's `PORT` is taken;
 - stops with a list of files to copy over if your compose files mount local files that are not part of the backup (custom certificates, for example);
 - copies the configuration and the backup in, pins `web` and `worker` to the backed-up version in `compose.restore.yml`, and sets `COMPOSE_FILE` in `.env` so plain `docker compose` commands use it;
 - restores the database and files, starts the app and prints its address.
 
-For scripts, pass the answers as options: `sh restore.sh --target ~/sure-restored --port 3001 --without-worker --yes`. Add `--no-start` to only prepare the folder.
+For scripts, pass the answers as options: `sh restore.sh --target ~/triton-finance-restored --port 3001 --without-worker --yes`. Add `--no-start` to only prepare the folder.
 
 > [!WARNING]
 > Don't run a restored copy with its `worker` while the original instance is still running. Both would sync the same bank connections (some providers rotate access tokens on every sync, so the copy can disconnect the original) and run scheduled jobs such as recurring transactions and emails twice. Signing in to both on `localhost` also signs you out of the other, because browsers share cookies across ports.
 
 ### Without the backup service (any version, including 0.7.5 and older)
 
-You can also run backups with the script on its own, without the `backup` service and without editing `compose.yml`. That's the way to back up and restore Sure 0.7.5 and older, whose images don't include the script, and it suits anyone who prefers to keep the script outside the image. Download it once next to `compose.yml`:
+You can also run backups with the script on its own, without the `backup` service and without editing `compose.yml`. That's the way to back up and restore Triton Finance 0.7.5 and older, whose images don't include the script, and it suits anyone who prefers to keep the script outside the image. Download it once next to `compose.yml`:
 
 ```bash
-curl --fail --location --silent --show-error --output sure-backup https://raw.githubusercontent.com/we-promise/sure/main/bin/sure-backup
+curl --fail --location --silent --show-error --output triton-finance-backup https://raw.githubusercontent.com/tritonnetlabs/TritonFinance/main/bin/triton-finance-backup
 ```
 
 Then, from that folder:
 
 ```bash
-sh sure-backup create                   # Take a backup now
-sh sure-backup list                     # List backups
-sh sure-backup restore latest           # Roll back in place (stop web and worker first)
-sh sure-backup recover backups/<version>/<backup>   # Restore into a new folder
+sh triton-finance-backup create                   # Take a backup now
+sh triton-finance-backup list                     # List backups
+sh triton-finance-backup restore latest           # Roll back in place (stop web and worker first)
+sh triton-finance-backup recover backups/<version>/<backup>   # Restore into a new folder
 ```
 
 The script finds your `web` container and runs itself once in a container from that exact image, with your uploaded-files volume, network and database settings. It reads the version from the image and checks it against the database, so no `--version` is needed. Backups go to `./backups`, or `BACKUP_DIR` from `.env`. `restore` refuses while `web` or `worker` is running.
 
-To take a backup every day without the service, add a cron job on the host, for example `0 2 * * * cd /opt/sure && sh sure-backup scheduled`. That takes a backup and removes scheduled backups older than `BACKUP_KEEP_DAYS`.
+To take a backup every day without the service, add a cron job on the host, for example `0 2 * * * cd /opt/triton-finance && sh triton-finance-backup scheduled`. That takes a backup and removes scheduled backups older than `BACKUP_KEEP_DAYS`.
 
 ### Upgrading from the database-only backup service (v0.7.5)
 
-Sure v0.7.5 shipped a `backup` service that ran `bin/db-backup.sh` and uploaded database dumps with rclone. It keeps working until you change it, but it does not back up uploaded files or configuration and cannot restore. To switch:
+Triton Finance v0.7.5 shipped a `backup` service that ran `bin/db-backup.sh` and uploaded database dumps with rclone. It keeps working until you change it, but it does not back up uploaded files or configuration and cannot restore. To switch:
 
-1. Replace the `backup` service in your `compose.yml` with the `backup` and `backup-offsite` services from the current [`compose.example.yml`](https://github.com/we-promise/sure/blob/main/compose.example.yml).
+1. Replace the `backup` service in your `compose.yml` with the `backup` and `backup-offsite` services from the current [`compose.example.yml`](https://github.com/tritonnetlabs/TritonFinance/blob/main/compose.example.yml).
 2. In `.env`, remove `BACKUP_OVERWRITE`; backups are now kept per version and date. `BACKUP_SCHEDULE` must be a daily time (`minute hour * * *`). `BACKUP_DESTINATION`, `INSTANCE_ID` and the `RCLONE_CONFIG_*` variables now belong to `backup-offsite`.
 3. Start them: `docker compose --profile backup --profile backup-offsite up -d backup backup-offsite`.
 
@@ -777,15 +775,15 @@ If you download the new `bin/db-backup.sh` without updating the compose file, th
 
 `compose.example.yml` runs PostgreSQL 18. Earlier versions of it ran PostgreSQL 16, and PostgreSQL 18 cannot read a PostgreSQL 16 data directory. Nothing changes for you until you change the `db` service in your own `compose.yml`:
 
-- **Keep running PostgreSQL 16:** leave your `db` service as it is. Updating Sure (`docker compose pull`) does not touch it, and backups keep working: the Sure image's PostgreSQL tools back up and restore older servers too.
+- **Keep running PostgreSQL 16:** leave your `db` service as it is. Updating Triton Finance (`docker compose pull`) does not touch it, and backups keep working: the Triton Finance image's PostgreSQL tools back up and restore older servers too.
 - **Move to PostgreSQL 18:** change the `db` service as below, then run the upgrade command.
 
 Before you change it:
 
-- **Update Sure first, still on PostgreSQL 16.** The upgrade needs a Sure release whose image ships the PostgreSQL 18 tools: `docker compose run --rm --no-deps --entrypoint pg_dump web --version` should print 18 or newer. Set `SURE_IMAGE_TAG` to that release (or `docker compose pull` if you follow `stable`) and run `docker compose up -d` once with your PostgreSQL 16 setup, so Sure migrates the database and records its version. Coming from 0.7.5 or older this step is required; the command stops and tells you if it was skipped.
-- **Check the free disk space.** The upgrade keeps the old data until you remove it, writes a backup, and restores a second copy, so it needs about 1.2 times the database's size free in the volume, plus room for the backup (about half the database plus your uploaded files) in `backups/` (or `BACKUP_DIR`). It checks this before it stops Sure.
+- **Update Triton Finance first, still on PostgreSQL 16.** The upgrade needs a Triton Finance release whose image ships the PostgreSQL 18 tools: `docker compose run --rm --no-deps --entrypoint pg_dump web --version` should print 18 or newer. Set `TRITON_FINANCE_IMAGE_TAG` to that release (or `docker compose pull` if you follow `stable`) and run `docker compose up -d` once with your PostgreSQL 16 setup, so Triton Finance migrates the database and records its version. Coming from 0.7.5 or older this step is required; the command stops and tells you if it was skipped.
+- **Check the free disk space.** The upgrade keeps the old data until you remove it, writes a backup, and restores a second copy, so it needs about 1.2 times the database's size free in the volume, plus room for the backup (about half the database plus your uploaded files) in `backups/` (or `BACKUP_DIR`). It checks this before it stops Triton Finance.
 
-The image, the volume mount and the `depends_on` of the `db` service change, and the `db-version-check` service is new. Copy them from [`compose.example.yml` on `main`](https://github.com/we-promise/sure/blob/main/compose.example.yml). The copy attached to a release only has them once that release ships PostgreSQL 18. The image is set once, near the top, and used by both services:
+The image, the volume mount and the `depends_on` of the `db` service change, and the `db-version-check` service is new. Copy them from [`compose.example.yml` on `main`](https://github.com/tritonnetlabs/TritonFinance/blob/main/compose.example.yml). The copy attached to a release only has them once that release ships PostgreSQL 18. The image is set once, near the top, and used by both services:
 
 ```yaml
 x-db-image: &db_image postgres:18               # was postgres:16
@@ -799,37 +797,37 @@ x-db-image: &db_image postgres:18               # was postgres:16
       - postgres-data:/var/lib/postgresql       # was /var/lib/postgresql/data
 ```
 
-`db-version-check` runs before the database, from the same image, and checks that the data in the volume belongs to that PostgreSQL version. If you start Sure at this point, it stops with a message rather than letting PostgreSQL 18 start on (or beside) the old data. Your data is untouched. Run the upgrade from the folder with your `compose.yml`:
+`db-version-check` runs before the database, from the same image, and checks that the data in the volume belongs to that PostgreSQL version. If you start Triton Finance at this point, it stops with a message rather than letting PostgreSQL 18 start on (or beside) the old data. Your data is untouched. Run the upgrade from the folder with your `compose.yml`:
 
 ```bash
-curl --fail --location --silent --show-error --output sure-backup https://raw.githubusercontent.com/we-promise/sure/main/bin/sure-backup
-sh sure-backup upgrade-postgres
+curl --fail --location --silent --show-error --output triton-finance-backup https://raw.githubusercontent.com/tritonnetlabs/TritonFinance/main/bin/triton-finance-backup
+sh triton-finance-backup upgrade-postgres
 ```
 
 Before stopping services or mounting the data volume, the command checks that PostgreSQL 18+ has a single data mount at `/var/lib/postgresql` and uses `PGDATA=/var/lib/postgresql/<major>/docker`. Keep the same volume name/source when changing the mount destination. Remove an old `PGDATA` override (or set it to the target version’s default); custom target layouts and overlapping PostgreSQL mounts (including service-level `tmpfs`) are refused. A trailing slash on the mount destination is accepted. The existing data being PostgreSQL 16 while the target image is PostgreSQL 18 is expected, not a configuration error.
 
-It asks you to confirm that this PostgreSQL server is used only for Sure, then:
+It asks you to confirm that this PostgreSQL server is used only for Triton Finance, then:
 
-1. stops Sure and takes a full backup (kept under `backups/`, marked `pre-upgrade`, never pruned);
+1. stops Triton Finance and takes a full backup (kept under `backups/`, marked `pre-upgrade`, never pruned);
 2. sets the PostgreSQL 16 data aside inside the same volume, in a `pg16-old` folder; nothing is deleted;
-3. starts PostgreSQL 18, restores the backup into it and starts Sure.
+3. starts PostgreSQL 18, restores the backup into it and starts Triton Finance.
 
-If it fails or is interrupted before step 2, your data is unchanged but Sure stays stopped: fix the problem and run the command again, or set the image and mount back to PostgreSQL 16 and run `docker compose up -d`. If it fails during step 2 or 3, it prints the commands that put the old data back. Until recovery is complete, keep services stopped. Before rerunning `upgrade-postgres`, correct the target image, mount destination and `PGDATA` so the preflight passes, keeping the same volume name/source. Do not run `docker compose up` first. Only after the preflight passes can the command inspect an incomplete-upgrade marker and print its saved recovery instructions instead of upgrading. Follow those instructions before starting services; do not delete the marker or old data to bypass recovery.
+If it fails or is interrupted before step 2, your data is unchanged but Triton Finance stays stopped: fix the problem and run the command again, or set the image and mount back to PostgreSQL 16 and run `docker compose up -d`. If it fails during step 2 or 3, it prints the commands that put the old data back. Until recovery is complete, keep services stopped. Before rerunning `upgrade-postgres`, correct the target image, mount destination and `PGDATA` so the preflight passes, keeping the same volume name/source. Do not run `docker compose up` first. Only after the preflight passes can the command inspect an incomplete-upgrade marker and print its saved recovery instructions instead of upgrading. Follow those instructions before starting services; do not delete the marker or old data to bypass recovery.
 
-If the restore succeeds but Sure itself does not start, the upgrade is complete: the database is on PostgreSQL 18 and running the command again does nothing. It prints the startup error; fix that and run `docker compose up -d`, or go back as described [below](#going-back-to-postgresql-16).
+If the restore succeeds but Triton Finance itself does not start, the upgrade is complete: the database is on PostgreSQL 18 and running the command again does nothing. It prints the startup error; fix that and run `docker compose up -d`, or go back as described [below](#going-back-to-postgresql-16).
 
 The command supports the setup from `compose.example.yml`:
 
 - services named `db` and `web`, with the app connecting to `db` (`DB_HOST=db`);
 - a `postgres` or `pgvector/pgvector` image;
-- a database server used only for Sure;
+- a database server used only for Triton Finance;
 - data where those images keep it: at the root of the volume, in `data/` under it, or in `<version>/docker`.
 
-For anything else it stops before Sure is stopped and says why; use [Upgrading by hand](#upgrading-by-hand) then.
+For anything else it stops before Triton Finance is stopped and says why; use [Upgrading by hand](#upgrading-by-hand) then.
 
-Only Sure's database is carried over. If the server holds other databases, the command refuses and changes nothing; move those yourself (for example with `pg_dumpall` while still on the old version) or give Sure its own database server. That check is a backstop, not a guarantee: it cannot see everything someone may have added to a server. `--yes` skips the confirmation for scripts, `--old-image` names the image that ran the old version if it can't be worked out (it handles `postgres` and `pgvector/pgvector` images), and `--skip-space-check` skips the disk space check when you know the upgrade fits.
+Only Triton Finance's database is carried over. If the server holds other databases, the command refuses and changes nothing; move those yourself (for example with `pg_dumpall` while still on the old version) or give Triton Finance its own database server. That check is a backstop, not a guarantee: it cannot see everything someone may have added to a server. `--yes` skips the confirmation for scripts, `--old-image` names the image that ran the old version if it can't be worked out (it handles `postgres` and `pgvector/pgvector` images), and `--skip-space-check` skips the disk space check when you know the upgrade fits.
 
-If the Sure image doesn't ship the PostgreSQL 18 tools, or this release hasn't run on your database yet, the command says so before it stops anything.
+If the Triton Finance image doesn't ship the PostgreSQL 18 tools, or this release hasn't run on your database yet, the command says so before it stops anything.
 
 Once you are happy with the result, free the space:
 
@@ -879,10 +877,10 @@ The Helm chart is not affected: there the PostgreSQL version comes from the Clou
 
 ## Encrypting sensitive data
 
-Sure encrypts sensitive fields in the database, such as bank and provider credentials, MFA secrets, email addresses and names. A self-hosted instance takes the keys from one of two places:
+Triton Finance encrypts sensitive fields in the database, such as bank and provider credentials, MFA secrets, email addresses and names. A self-hosted instance takes the keys from one of two places:
 
 - Your own keys, set with the three `ACTIVE_RECORD_ENCRYPTION_*` variables. Set all three or none: the app refuses to start when only some of them are set.
-- Otherwise, keys that Sure derives from `SECRET_KEY_BASE`. Changing `SECRET_KEY_BASE` then changes the keys as well.
+- Otherwise, keys that Triton Finance derives from `SECRET_KEY_BASE`. Changing `SECRET_KEY_BASE` then changes the keys as well.
 
 > [!WARNING]
 > Encrypted data can only be read with the keys it was encrypted with. On an instance with data, don't change the three keys or `SECRET_KEY_BASE` except as described below, and keep `config/.env` (which backups include) private.
@@ -914,9 +912,9 @@ ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT="third value"
 
 ### Encrypting data stored without encryption
 
-Older versions of Sure stored this data unencrypted when no keys were set. After an update, Sure still reads those rows and encrypts whatever it writes, but rows it hasn't written since stay unencrypted until you convert them. The conversion uses the keys the instance already has and doesn't change them.
+Older versions of Triton Finance stored this data unencrypted when no keys were set. After an update, Triton Finance still reads those rows and encrypts whatever it writes, but rows it hasn't written since stay unencrypted until you convert them. The conversion uses the keys the instance already has and doesn't change them.
 
-Update Sure to a version that includes this guide first and let it start once, so its database migrations have run. Older versions convert only some of the tables. Then:
+Update Triton Finance to a version that includes this guide first and let it start once, so its database migrations have run. Older versions convert only some of the tables. Then:
 
 1. Take a backup and note the folder name it prints (for example `0.7.6/2026-10-27_111135-manual`):
 
@@ -955,7 +953,7 @@ Data an instance has already encrypted with the derived keys can't be read with 
 > [!NOTE]
 > Already added the keys without these steps? Data encrypted with the old keys then reads back as unreadable text, and provider syncs fail. Remove the three lines from `.env` and run `docker compose up -d`. Keep the three values and use the same ones when you switch: anything the app wrote while they were active is encrypted with them.
 
-Update Sure to a version that includes this guide first and let it start once, so its database migrations have run. Don't combine the switch with a version update. Then:
+Update Triton Finance to a version that includes this guide first and let it start once, so its database migrations have run. Don't combine the switch with a version update. Then:
 
 1. Take a backup and note the folder name it prints (for example `0.7.6/2026-10-27_111135-manual`):
 
@@ -1007,31 +1005,31 @@ docker compose run --rm backup restore 0.7.6/2026-10-27_111135-manual
 
 ### ActiveRecord::DatabaseConnectionError
 
-If you are trying to get Sure started for the **first time** and run into database connection issues, it is likely because Docker has already initialized the Postgres database with a _different_ default role (usually from a previous attempt to start the app).
+If you are trying to get Triton Finance started for the **first time** and run into database connection issues, it is likely because Docker has already initialized the Postgres database with a _different_ default role (usually from a previous attempt to start the app).
 
 If you run into this issue, you can optionally **reset the database**.
 
-**PLEASE NOTE: this will delete any existing data that you have in your Sure database, so proceed with caution.**  For first-time users of the app just trying to get started, you're generally safe to run the commands below.
+**PLEASE NOTE: this will delete any existing data that you have in your Triton Finance database, so proceed with caution.**  For first-time users of the app just trying to get started, you're generally safe to run the commands below.
 
-By running the commands below, you will delete your existing Sure database and "reset" it.
+By running the commands below, you will delete your existing Triton Finance database and "reset" it.
 
 ```
 docker compose down
-docker volume rm sure_postgres-data # this is the name of the volume the DB is mounted to
+docker volume rm triton_finance_postgres-data # this is the name of the volume the DB is mounted to
 docker compose up
-docker compose exec db psql -U sure_user -d sure_development -c "SELECT 1;" # This will verify that the issue is fixed
+docker compose exec db psql -U triton_finance_user -d triton_finance_development -c "SELECT 1;" # This will verify that the issue is fixed
 ```
 
 ### Slow `.csv` import (processing rows taking longer than expected)
 
-Importing comma-separated-value file(s) requires the `sure-worker` container to communicate with Redis. Check your worker logs for any unexpected errors, such as connection timeouts or Redis communication failures.
+Importing comma-separated-value file(s) requires the `triton-finance-worker` container to communicate with Redis. Check your worker logs for any unexpected errors, such as connection timeouts or Redis communication failures.
 
 ### Inspecting background jobs (`/sidekiq`)
 
-Sure ships the Sidekiq Web dashboard at `/sidekiq`. The route only exists for a signed-in **super admin** — the first user created on your instance. Anyone else (including logged-out visitors) gets a 404, so there is nothing to configure to keep it safe. If you want a second layer of protection anyway, set both `SIDEKIQ_WEB_USERNAME` and `SIDEKIQ_WEB_PASSWORD` in your environment file to additionally require basic-auth credentials; there are no default credentials.
+Triton Finance ships the Sidekiq Web dashboard at `/sidekiq`. The route only exists for a signed-in **super admin** — the first user created on your instance. Anyone else (including logged-out visitors) gets a 404, so there is nothing to configure to keep it safe. If you want a second layer of protection anyway, set both `SIDEKIQ_WEB_USERNAME` and `SIDEKIQ_WEB_PASSWORD` in your environment file to additionally require basic-auth credentials; there are no default credentials.
 
 For day-to-day triage of stuck syncs, imports, and exports, prefer **Settings → Background jobs** — it maps queue state onto the actual records and offers safe recovery actions. The Sidekiq dashboard is a break-glass tool; two warnings when using it directly:
 
 - Never manually retry `SimplefinConnectionUpdateJob` — it consumes a single-use setup token, and a retry permanently breaks that connection attempt.
-- Deleting or retrying jobs does **not** update the corresponding Sure record (a deleted `ImportJob` leaves its import stuck in `importing`) — use Settings → Background jobs for record-level recovery.
+- Deleting or retrying jobs does **not** update the corresponding Triton Finance record (a deleted `ImportJob` leaves its import stuck in `importing`) — use Settings → Background jobs for record-level recovery.
 

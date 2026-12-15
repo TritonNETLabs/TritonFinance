@@ -1,4 +1,4 @@
-# Auto-matches a Monobank transaction's MCC to one of the family's existing Sure
+# Auto-matches a Monobank transaction's MCC to one of the family's existing Triton Finance
 # categories. Mirrors PlaidAccount::Transactions::CategoryMatcher and its Up equivalent:
 # a fast, cheap, high-confidence pass that never creates categories and never overwrites
 # user data (the import adapter applies the result via enrich_attribute, which respects
@@ -7,7 +7,7 @@
 # Unlike the Plaid and Up matchers, matching is locale-aware. Those providers hand over
 # an English category slug and are matched against English aliases, which quietly
 # matches nothing for a family whose categories are named in their own language.
-# Monobank's users are Ukrainian by definition, so each MCC group also carries the Sure
+# Monobank's users are Ukrainian by definition, so each MCC group also carries the Triton Finance
 # default-category translation key and the family's own locale is tried first.
 class MonobankAccount::Transactions::CategoryMatcher
   include MonobankAccount::Transactions::CategoryTaxonomy

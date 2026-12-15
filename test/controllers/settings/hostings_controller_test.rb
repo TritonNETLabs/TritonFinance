@@ -204,7 +204,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "renders OpenAI model and timeout guidance in German" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_self_hosting do
       get settings_hosting_url(locale: :de)
@@ -243,7 +243,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
   # it, so the form says so rather than leaving "(Optional)" to mislead. It
   # also names both Ollama endpoints the hosting docs describe: localhost for
   # a bare-metal install, and the Compose service name, because localhost
-  # inside the Sure container is not the Ollama container.
+  # inside the Triton Finance container is not the Ollama container.
   test "the OpenAI settings explain a local model and when the model is required" do
     with_self_hosting do
       get settings_hosting_url
@@ -283,7 +283,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
       patch settings_hosting_url, params: { setting: { demo_family_refresh_enabled: "1" } }
       assert_not Setting.demo_family_refresh_enabled
 
-      sign_in users(:sure_support_staff)
+      sign_in users(:triton_finance_support_staff)
       patch settings_hosting_url, params: { setting: { demo_family_refresh_enabled: "1" } }
       assert_response :unprocessable_entity
       assert_not Setting.demo_family_refresh_enabled
@@ -306,7 +306,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
     Rails.application.stubs(:config_for).with(:demo).returns({ email: demo_email })
     demo_family = Family.create!(name: "Demo Selection")
     demo_user = demo_family.users.create!(first_name: "Demo", last_name: "Member", email: demo_email, password: "Password123!", role: :member)
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_self_hosting do
       get settings_hosting_url
@@ -916,7 +916,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
 
   test "key updates and generation share a transaction-scoped lock" do
     with_self_hosting do
-      lock_sql = "SELECT pg_advisory_xact_lock(hashtext('sure:web-push-vapid-settings'))"
+      lock_sql = "SELECT pg_advisory_xact_lock(hashtext('triton-finance:web-push-vapid-settings'))"
       Setting.connection.expects(:select_value).with(lock_sql).twice.returns(nil)
 
       patch settings_hosting_url, params: { setting: { web_push_vapid_subject: "mailto:ops@example.test" } }
@@ -976,7 +976,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
     with_self_hosting do
       Setting.web_push_vapid_subject = "mailto:ops@example.test"
 
-      [ "ops@example.test", "http://sure.example.test", "https://user:pass@sure.example.test" ].each do |invalid|
+      [ "ops@example.test", "http://triton-finance.example.test", "https://user:pass@triton-finance.example.test" ].each do |invalid|
         patch settings_hosting_url, params: { setting: {
           web_push_vapid_subject: invalid,
           web_push_vapid_subject_rendered: "mailto:ops@example.test"
@@ -1007,7 +1007,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
 
   test "unrelated hosting updates do not acquire the web push advisory lock" do
     with_self_hosting do
-      lock_sql = "SELECT pg_advisory_xact_lock(hashtext('sure:web-push-vapid-settings'))"
+      lock_sql = "SELECT pg_advisory_xact_lock(hashtext('triton-finance:web-push-vapid-settings'))"
       Setting.connection.expects(:select_value).with(lock_sql).never
 
       patch settings_hosting_url, params: { setting: { twelve_data_api_key: "1234567890" } }
@@ -1080,7 +1080,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "can update onboarding state when self hosting is enabled" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_self_hosting do
       patch settings_hosting_url, params: { setting: { onboarding_state: "invite_only" } }
@@ -1410,7 +1410,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Sure's Jev transport speaks TypeSafe's dialect and OpenRouter's decisions dialect; other paths are refused.
+  # Triton Finance's Jev transport speaks TypeSafe's dialect and OpenRouter's decisions dialect; other paths are refused.
   test "rejects a neither-dialect jev endpoint, accepts the decisions one" do
     with_self_hosting do
       Setting.jev_endpoint = nil
@@ -1521,7 +1521,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
     Setting.openai_model = nil
   end
 
-  # PR #1862 review (jjmata): symmetric coverage for the model field. When the
+  # Symmetric coverage for the model field. When the
   # user changes the URI base and clears the model in the same auto-submit, the
   # cross-field validation fails — the re-rendered model input must reflect the
   # user's submitted (cleared) value, not silently revert to the saved model.
@@ -1595,7 +1595,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin can reset market data for the whole instance" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     MarketDataResetJob.stubs(:guard_key).returns("market_data_reset_job:test:#{SecureRandom.hex(8)}")
 
     with_self_hosting do
@@ -1611,7 +1611,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a second market data reset is not queued while one is pending" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     MarketDataResetJob.stubs(:enqueue_once).returns(:already_queued)
 
     with_self_hosting do
@@ -1623,7 +1623,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a market data reset that cannot be queued says so" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     MarketDataResetJob.stubs(:enqueue_once).returns(:failed)
 
     with_self_hosting do
@@ -1656,7 +1656,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
       assert_select "form[action='#{reset_market_data_settings_hosting_path}']", count: 0
       assert_select "form[action='#{clear_cache_settings_hosting_path}']", count: 1
 
-      sign_in users(:sure_support_staff)
+      sign_in users(:triton_finance_support_staff)
       get settings_hosting_url
       assert_response :success
       assert_select "form[action='#{reset_market_data_settings_hosting_path}']", count: 1

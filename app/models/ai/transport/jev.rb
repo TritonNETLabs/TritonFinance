@@ -6,7 +6,7 @@
 # Jev takes one state per request, and each request is latency-bound (~400-550 ms), so `judge`
 # fans a batch out on a pool of the endpoint's `parallel_requests`: 8 for cloud Jev, and 1 for a
 # self-hosted server, whose GPU or CPU 8 at once would overload. Above the transport it's one
-# call, as for an LLM. Every request goes through RubyLLM and Sure's instrumenter, so it writes a
+# call, as for an LLM. Every request goes through RubyLLM and Triton Finance's instrumenter, so it writes a
 # usage row.
 #
 # On TypeSafe-style endpoints the `typesafe` provider posts `v1/systemone` at the endpoint's

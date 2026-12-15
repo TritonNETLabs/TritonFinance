@@ -8,7 +8,7 @@ class WiseAccount::Transactions::ProcessorTest < ActiveSupport::TestCase
     @wise_account = @wise_item.wise_accounts.create!(balance_id: "10000001", name: "Wise EUR", currency: "EUR",
                                                      raw_payload: { "type" => "STANDARD", "recipient_id" => 99999001 })
     @account = link(@wise_account)
-    # Fetched since early December (the clean-up judges only days Sure
+    # Fetched since early December (the clean-up judges only days Triton Finance
     # fetched).
     covered(transfers: "2025-12-08T00:00:00Z", activities: "2025-12-08T00:00:00Z")
   end
@@ -395,7 +395,7 @@ class WiseAccount::Transactions::ProcessorTest < ActiveSupport::TestCase
     assert_equal 1, rekey_notes.sole.metadata["failed_count"]
   end
 
-  # Sure booked a jar withdrawal on the balance's "_outflow" side whatever way
+  # Triton Finance booked a jar withdrawal on the balance's "_outflow" side whatever way
   # the money went. Its leg is the inflow now, and the entry is renamed in
   # place, keeping what a person did to it, rather than deleted as stale and
   # booked again.
@@ -438,11 +438,11 @@ class WiseAccount::Transactions::ProcessorTest < ActiveSupport::TestCase
   end
 
   # An account linked to the balance can hold an earlier connection's history
-  # from before the window Sure fetched, which no row will ever book again, so
-  # the clean-up judges only days Sure fetched every row of an entry's kind: a
+  # from before the window Triton Finance fetched, which no row will ever book again, so
+  # the clean-up judges only days Triton Finance fetched every row of an entry's kind: a
   # transfer's entries also need its activities' days, a statement row's the
   # balance's statements.
-  test "deletes only entries dated where Sure fetched every row of their kind" do
+  test "deletes only entries dated where Triton Finance fetched every row of their kind" do
     covered(transfers: "2026-10-11T00:00:00Z", activities: "2026-10-10T09:00:00Z", statements: "2026-10-11T00:00:00Z")
     kinds = %w[wise_transfer_80 wise_interbalance_80_outflow wise_statement_TRANSFER-80]
     earlier = kinds.map { |id| stale_entry("#{id}1", date: Date.new(2026, 10, 10)) }

@@ -5,7 +5,7 @@
 # - `RubyLLM.workflow(name, id:, metadata:)`: every RubyLLM event carries `workflow_id` (the
 #   call id), `workflow_parent_id` (the job's correlation id) and `workflow_metadata`.
 #
-# Sure keeps its own copy in fiber storage, which threads and fibers started inside inherit,
+# Triton Finance keeps its own copy in fiber storage, which threads and fibers started inside inherit,
 # so `.ai` events and the OpenTelemetry processor never read RubyLLM's internals.
 module Ai::CallContext
   CALL_KEY = :ai_call_context
@@ -36,7 +36,7 @@ module Ai::CallContext
   def job(correlation_id)
     previous = Fiber[CORRELATION_KEY]
     Fiber[CORRELATION_KEY] = correlation_id.to_s
-    RubyLLM.workflow("sure.job", id: correlation_id.to_s) { yield }
+    RubyLLM.workflow("triton-finance.job", id: correlation_id.to_s) { yield }
   ensure
     Fiber[CORRELATION_KEY] = previous
   end

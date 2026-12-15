@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sure_mobile/models/account.dart';
-import 'package:sure_mobile/services/accounts_service.dart';
+import 'package:triton_finance_mobile/models/account.dart';
+import 'package:triton_finance_mobile/services/accounts_service.dart';
 
 /// Serves `/api/v1/accounts` the way the API pages it: `per_page` capped at
 /// 100, accounts named `Account 001`, `Account 002`, ... in order.

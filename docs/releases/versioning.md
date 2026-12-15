@@ -7,7 +7,7 @@ checked into the workflow or chart metadata.
 Release tags supply the canonical date to every build.
 Git tags include `v`; Docker tags and chart versions do not.
 
-`.sure-version` is generated build metadata, ignored by Git. The Docker workflow
+`.triton-finance-version` is generated build metadata, ignored by Git. The Docker workflow
 writes it into the build context before packaging; Rails, Sentry and backups
 continue reading that immutable file inside the image. Source checkouts without
 it use `0.0.0-dev.<commit_sha>` (or `0.0.0-dev.unknown` when unavailable). Local Docker builds

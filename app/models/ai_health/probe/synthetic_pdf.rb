@@ -1,7 +1,7 @@
 # A one-page bank statement with made-up data, built by hand so the PDF probes send no customer
 # data and need no PDF library. A model that reads it should name INSTITUTION.
 module AiHealth::Probe::SyntheticPdf
-  INSTITUTION = "SUREHEALTHCHECKBANK"
+  INSTITUTION = "TRITONHEALTHCHECKBANK"
   LINES = [
     "Bank Statement",
     "Institution: #{INSTITUTION}",

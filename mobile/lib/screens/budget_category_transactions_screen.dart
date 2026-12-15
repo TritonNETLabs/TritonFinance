@@ -10,12 +10,12 @@ import '../providers/auth_provider.dart';
 import '../providers/privacy_provider.dart';
 import '../services/budgets_service.dart';
 import '../services/transactions_service.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_spacing.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_spacing.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../utils/money_masker.dart';
 import '../widgets/money_text.dart';
-import '../widgets/sure_button.dart';
+import '../widgets/triton_finance_button.dart';
 
 /// Transactions behind one budget line: the category (and, for a parent, its
 /// subcategories) within the budget's date range, newest first, paged from
@@ -129,7 +129,7 @@ class _BudgetCategoryTransactionsScreenState
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final hideAmounts = context.watch<PrivacyProvider>().hidden;
 
     Widget body;
@@ -140,11 +140,11 @@ class _BudgetCategoryTransactionsScreenState
         context,
         Icons.error_outline,
         l.budgetCategoryTransactionsLoadFailed,
-        action: SureButton(
+        action: TritonFinanceButton(
           label: l.commonTryAgain,
           onPressed: () => _loadPage(reset: true),
-          variant: SureButtonVariant.outline,
-          size: SureButtonSize.sm,
+          variant: TritonFinanceButtonVariant.outline,
+          size: TritonFinanceButtonSize.sm,
         ),
       );
     } else if (_transactions.isEmpty) {
@@ -162,9 +162,9 @@ class _BudgetCategoryTransactionsScreenState
         itemBuilder: (context, index) {
           if (index >= _transactions.length) {
             return Padding(
-              padding: const EdgeInsets.all(SureSpacing.xl),
+              padding: const EdgeInsets.all(TritonFinanceSpacing.xl),
               child: Center(
-                child: SureButton(
+                child: TritonFinanceButton(
                   label: _failed
                       ? l.commonTryAgain
                       : l.budgetCategoryTransactionsLoadMore,
@@ -172,8 +172,8 @@ class _BudgetCategoryTransactionsScreenState
                       ? null
                       : () => _loadPage(reset: _failed && _failedWasReset),
                   loading: _loading,
-                  variant: SureButtonVariant.outline,
-                  size: SureButtonSize.sm,
+                  variant: TritonFinanceButtonVariant.outline,
+                  size: TritonFinanceButtonSize.sm,
                 ),
               ),
             );
@@ -215,14 +215,14 @@ class _BudgetCategoryTransactionsScreenState
     String message, {
     Widget? action,
   }) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(SureSpacing.xxxl),
+      padding: const EdgeInsets.all(TritonFinanceSpacing.xxxl),
       children: [
-        const SizedBox(height: SureSpacing.huge * 2),
+        const SizedBox(height: TritonFinanceSpacing.huge * 2),
         Icon(icon, size: 56, color: palette.textSubdued),
-        const SizedBox(height: SureSpacing.xl),
+        const SizedBox(height: TritonFinanceSpacing.xl),
         Text(
           message,
           textAlign: TextAlign.center,
@@ -232,7 +232,7 @@ class _BudgetCategoryTransactionsScreenState
               ?.copyWith(color: palette.textSecondary),
         ),
         if (action != null) ...[
-          const SizedBox(height: SureSpacing.xl),
+          const SizedBox(height: TritonFinanceSpacing.xl),
           Center(child: action),
         ],
       ],
@@ -263,7 +263,7 @@ class _TransactionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final textTheme = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final isIncome = transaction.isIncome;
@@ -281,15 +281,15 @@ class _TransactionTile extends StatelessWidget {
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: SureSpacing.xl,
-        vertical: SureSpacing.xs,
+        horizontal: TritonFinanceSpacing.xl,
+        vertical: TritonFinanceSpacing.xs,
       ),
       title: Text(
         transaction.name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: textTheme.bodyLarge?.copyWith(
-          fontWeight: SureTokens.weightMedium,
+          fontWeight: TritonFinanceTokens.weightMedium,
         ),
       ),
       subtitle: Text(
@@ -302,7 +302,7 @@ class _TransactionTile extends StatelessWidget {
         MoneyMasker.mask(amount, hidden: hideAmounts),
         trend: trend,
         style: textTheme.bodyLarge?.copyWith(
-          fontWeight: SureTokens.weightMedium,
+          fontWeight: TritonFinanceTokens.weightMedium,
         ),
       ),
     );

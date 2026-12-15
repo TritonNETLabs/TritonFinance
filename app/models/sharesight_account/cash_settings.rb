@@ -11,7 +11,7 @@
 #
 # dividend_mode
 #   with_cash      Goes wherever the cash is: kept by the broker, or paid out to
-#                  the settlement account (or outside Sure).
+#                  the settlement account (or outside Triton Finance).
 #   other_account  Paid out to dividend_account.
 #   skip           Not imported, because another connection already has them.
 module SharesightAccount::CashSettings
@@ -27,7 +27,7 @@ module SharesightAccount::CashSettings
     cash_anchor_amount cash_anchor_on sync_start_date
   ].freeze
 
-  # Money that went somewhere Sure doesn't track.
+  # Money that went somewhere Triton Finance doesn't track.
   OUTSIDE = :outside
 
   included do
@@ -39,7 +39,7 @@ module SharesightAccount::CashSettings
     validates :dividend_mode, inclusion: { in: DIVIDEND_MODES }
     validates :settlement_window_days, numericality: { only_integer: true, in: 0..MAX_SETTLEMENT_WINDOW_DAYS }
     # Only checked when these settings change. If the chosen account gets deleted later (the
-    # foreign key clears it), syncs keep going and treat that money as going outside Sure.
+    # foreign key clears it), syncs keep going and treat that money as going outside Triton Finance.
     validate :settlement_account_present, if: -> { will_save_change_to_cash_mode? || will_save_change_to_settlement_account_id? }
     validate :dividend_account_present, if: -> { will_save_change_to_dividend_mode? || will_save_change_to_dividend_account_id? }
     validate :cash_anchor_complete

@@ -11,7 +11,7 @@ class SnaptradeAccount::Processor
     account = snaptrade_account.current_account
     return unless account
 
-    Rails.logger.info "SnaptradeAccount::Processor - Processing account #{snaptrade_account.id} -> Sure account #{account.id}"
+    Rails.logger.info "SnaptradeAccount::Processor - Processing account #{snaptrade_account.id} -> Triton Finance account #{account.id}"
 
     # Capture the reading's date before the import can cross midnight.
     date = Date.current
@@ -69,7 +69,7 @@ class SnaptradeAccount::Processor
       total_balance = calculate_total_balance
       cash_balance = calculate_cash_balance
 
-      # SnapTrade reports a card's debt as a negative balance; Sure stores what's
+      # SnapTrade reports a card's debt as a negative balance; Triton Finance stores what's
       # owed on a liability as a positive one.
       if account.liability?
         total_balance = -total_balance

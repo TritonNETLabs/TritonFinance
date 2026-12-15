@@ -12,15 +12,15 @@ class AiHealth::ProbeToolArgumentsTest < ActiveSupport::TestCase
 
   PROTOCOLS.each do |protocol|
     {
-      valid: [ [ "sure_health_check", { status: "ok" } ] ],
-      missing_status: [ [ "sure_health_check", {} ] ],
-      wrong_status: [ [ "sure_health_check", { status: "bad" } ] ],
-      null_status: [ [ "sure_health_check", { status: nil } ] ],
-      extra_argument: [ [ "sure_health_check", { status: "ok", unexpected: true } ] ],
-      non_object: [ [ "sure_health_check", [ "ok" ] ] ],
+      valid: [ [ "triton_finance_health_check", { status: "ok" } ] ],
+      missing_status: [ [ "triton_finance_health_check", {} ] ],
+      wrong_status: [ [ "triton_finance_health_check", { status: "bad" } ] ],
+      null_status: [ [ "triton_finance_health_check", { status: nil } ] ],
+      extra_argument: [ [ "triton_finance_health_check", { status: "ok", unexpected: true } ] ],
+      non_object: [ [ "triton_finance_health_check", [ "ok" ] ] ],
       wrong_name: [ [ "another_tool", { status: "ok" } ] ],
-      multiple_invalid: [ [ "sure_health_check", {} ], [ "another_tool", { status: "ok" } ] ],
-      one_valid: [ [ "sure_health_check", {} ], [ "sure_health_check", { status: "ok" } ] ]
+      multiple_invalid: [ [ "triton_finance_health_check", {} ], [ "another_tool", { status: "ok" } ] ],
+      one_valid: [ [ "triton_finance_health_check", {} ], [ "triton_finance_health_check", { status: "ok" } ] ]
     }.each do |scenario, calls|
       test "#{protocol}: tool probe validates #{scenario} arguments" do
         request = stub_tool_response(protocol, calls)
@@ -40,7 +40,7 @@ class AiHealth::ProbeToolArgumentsTest < ActiveSupport::TestCase
 
   %i[chat_completions responses].each do |protocol|
     test "#{protocol}: malformed tool arguments fail the probe" do
-      request = stub_tool_response(protocol, [ [ "sure_health_check", '{"status":' ] ], serialized: true)
+      request = stub_tool_response(protocol, [ [ "triton_finance_health_check", '{"status":' ] ], serialized: true)
 
       result = probe_tools(protocol)
 

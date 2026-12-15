@@ -4,7 +4,7 @@ class TruelayerItem::ImporterTest < ActiveSupport::TestCase
   setup do
     @family = families(:empty)
     @item = TruelayerItem.create!(
-      family: @family, name: "Acme Bank", client_id: "sure-test", client_secret: "secret",
+      family: @family, name: "Acme Bank", client_id: "triton-finance-test", client_secret: "secret",
       access_token: "token", refresh_token: "refresh", access_token_expires_at: 1.hour.from_now,
       last_authorized_at: 1.day.ago
     )

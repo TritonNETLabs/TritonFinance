@@ -10,7 +10,7 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
     assert_equal @demo_user.family, @member.family
   end
 
-  %w[sure.am app.sure.am demo.sure.am nested.demo.sure.am APP.SURE.AM].each do |host|
+  %w[tritonfinance.example app.tritonfinance.example demo.tritonfinance.example nested.demo.tritonfinance.example APP.TRITONFINANCE.EXAMPLE].each do |host|
     test "blocks enrollment for demo family members on #{host}" do
       host! host
       sign_in @member
@@ -25,7 +25,7 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
   end
 
   test "blocks a valid direct enrollment POST with an existing setup secret" do
-    host! "app.sure.am"
+    host! "app.tritonfinance.example"
     sign_in @demo_user
     @demo_user.setup_mfa!
     code = ROTP::TOTP.new(@demo_user.otp_secret).now
@@ -41,7 +41,7 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
 
   test "email changes do not unlock demo family enrollment" do
     @demo_user.update!(email: "changed-demo@example.com")
-    host! "app.sure.am"
+    host! "app.tritonfinance.example"
     sign_in @member
 
     get new_mfa_path
@@ -62,7 +62,7 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
 
   test "legacy plaintext demo email does not unlock demo family enrollment" do
     store_legacy_plaintext_email(@demo_user)
-    host! "app.sure.am"
+    host! "app.tritonfinance.example"
     sign_in @member
 
     get new_mfa_path
@@ -78,7 +78,7 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
 
   test "configured email alone does not restrict an unmarked family" do
     @member.family.subscription.update!(stripe_id: "sub_regular")
-    host! "app.sure.am"
+    host! "app.tritonfinance.example"
     sign_in @member
 
     get new_mfa_path
@@ -87,7 +87,7 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
   end
 
   test "deployment domain also protects enrollment through an alternate hostname" do
-    with_env_overrides("APP_DOMAIN" => "app.sure.am") do
+    with_env_overrides("APP_DOMAIN" => "app.tritonfinance.example") do
       host! "service.onrender.com"
       sign_in @member
       get new_mfa_path
@@ -96,8 +96,8 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
     end
   end
 
-  %w[finance.example.com notsure.am sure.am.example.com sure-demo.pikapod.net].each do |host|
-    test "allows the demo family to enroll outside sure.am on #{host}" do
+  %w[finance.example.com nottritonfinance.example tritonfinance.example.example.com triton-finance-demo.example.net].each do |host|
+    test "allows the demo family to enroll outside tritonfinance.example on #{host}" do
       with_env_overrides("APP_DOMAIN" => nil) do
         host! host
         sign_in @member
@@ -111,10 +111,10 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "allows another family to enroll on sure.am even with the demo family name" do
+  test "allows another family to enroll on tritonfinance.example even with the demo family name" do
     user = users(:family_admin)
     user.family.update!(name: @demo_user.family.name)
-    host! "app.sure.am"
+    host! "app.tritonfinance.example"
     sign_in user
     get new_mfa_path
     assert_response :success
@@ -125,7 +125,7 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
   end
 
   test "blocks passkey options for a demo member with existing MFA" do
-    host! "app.sure.am"
+    host! "app.tritonfinance.example"
     sign_in @member
     @member.setup_mfa!
     @member.enable_mfa!
@@ -139,7 +139,7 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
   end
 
   test "blocks passkey creation even with a previously issued valid challenge" do
-    host! "app.sure.am"
+    host! "app.tritonfinance.example"
     sign_in @member
     @member.setup_mfa!
     @member.enable_mfa!
@@ -150,8 +150,8 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
     post options_settings_webauthn_credentials_path,
       params: { webauthn_credential: { code: code } }, as: :json
     assert_response :success
-    client = WebAuthn::FakeClient.new("http://app.sure.am")
-    credential = client.create(challenge: response.parsed_body.fetch("challenge"), rp_id: "app.sure.am")
+    client = WebAuthn::FakeClient.new("http://app.tritonfinance.example")
+    credential = client.create(challenge: response.parsed_body.fetch("challenge"), rp_id: "app.tritonfinance.example")
     @member.family.start_subscription!(Subscription::DEMO_STRIPE_ID)
 
     assert_no_difference "WebauthnCredential.count" do
@@ -163,7 +163,7 @@ class DemoMfaRestrictionTest < ActionDispatch::IntegrationTest
   end
 
   test "hides enrollment controls but keeps MFA and passkey removal available" do
-    host! "app.sure.am"
+    host! "app.tritonfinance.example"
     sign_in @member
     get settings_security_path
     assert_response :success

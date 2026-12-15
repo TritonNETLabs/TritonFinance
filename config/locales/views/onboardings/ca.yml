@@ -81,7 +81,7 @@ ca:
             unavailable: La configuració d'IA actual de la teva llar no permet fer servir l'assistent de l'app, així que no respondrà fins que un administrador la canviï.
           external:
             title: Connecta el teu agent quan vulguis.
-            body: Això manté la IA activada per al teu compte. Quan la teva llar estigui configurada per al xat extern, les converses faran servir el teu assistent extern en lloc de l'assistent integrat de %{product_name}, a la mateixa interfície de xat. %{product_name} continua encarregant-se de les importacions, la categorització i la resta de processos com a registre principal de les teves dades. El teu agent hi pot interactuar mitjançant MCP o sure-cli; per connectar-lo, ves a Configuració → MCP. Aquesta elecció no configura el servei de xat ni crea, canvia o elimina cap connexió.
+            body: Això manté la IA activada per al teu compte. Quan la teva llar estigui configurada per al xat extern, les converses faran servir el teu assistent extern en lloc de l'assistent integrat de %{product_name}, a la mateixa interfície de xat. %{product_name} continua encarregant-se de les importacions, la categorització i la resta de processos com a registre principal de les teves dades. El teu agent hi pot interactuar mitjançant MCP o triton-finance-cli; per connectar-lo, ves a Configuració → MCP. Aquesta elecció no configura el servei de xat ni crea, canvia o elimina cap connexió.
       submit: Següent
     trial:
       continue_trial: Continua la prova
@@ -93,9 +93,9 @@ ca:
       in_40_days_description: T'avisarem perquè recordis exportar les teves dades.
       in_45_days: D'aquí 45 dies (%{date})
       in_45_days_description: Eliminarem les teves dades — contribueix per continuar
-        fent servir Sure aquí!
-      title: Prova Sure durant 45 dies
+        fent servir Triton Finance aquí!
+      title: Prova Triton Finance durant 45 dies
       today: Avui
-      today_description: Tindràs accés gratuït a Sure durant 45 dies al nostre AWS.
-      try_button: Prova Sure durant 45 dies
+      today_description: Tindràs accés gratuït a Triton Finance durant 45 dies al nostre AWS.
+      try_button: Prova Triton Finance durant 45 dies
       upgrade: Millora el pla

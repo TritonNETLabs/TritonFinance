@@ -151,8 +151,8 @@ class Rack::Attack
   # more guesses. Only PATCH/PUT /password pays for the lookup, and it is
   # memoized on the request so both throttles share it.
   password_change_user = ->(request) do
-    request.env.fetch("sure.password_change_user") do
-      request.env["sure.password_change_user"] = begin
+    request.env.fetch("triton-finance.password_change_user") do
+      request.env["triton-finance.password_change_user"] = begin
         session_id = ActionDispatch::Request.new(request.env).cookie_jar.signed[:session_token]
         # Same check as Authentication#find_session_by_cookie: a session whose
         # owner was deactivated is rejected there, so it isn't counted here.

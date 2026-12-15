@@ -1,7 +1,7 @@
 ---
 tr:
   password_resets:
-    disabled: Sure üzerinden şifre sıfırlama devre dışı bırakılmıştır. Lütfen şifrenizi
+    disabled: Triton Finance üzerinden şifre sıfırlama devre dışı bırakılmıştır. Lütfen şifrenizi
       kimlik sağlayıcınız üzerinden sıfırlayın.
     edit:
       submit: Şifreyi sıfırla

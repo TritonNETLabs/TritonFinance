@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sure_mobile/models/offline_transaction.dart';
-import 'package:sure_mobile/models/transaction.dart';
-import 'package:sure_mobile/providers/transaction_splits_provider.dart';
-import 'package:sure_mobile/services/transaction_splits_service.dart';
-import 'package:sure_mobile/utils/split_list_grouping.dart';
-import 'package:sure_mobile/widgets/transaction_split_section.dart';
+import 'package:triton_finance_mobile/models/offline_transaction.dart';
+import 'package:triton_finance_mobile/models/transaction.dart';
+import 'package:triton_finance_mobile/providers/transaction_splits_provider.dart';
+import 'package:triton_finance_mobile/services/transaction_splits_service.dart';
+import 'package:triton_finance_mobile/utils/split_list_grouping.dart';
+import 'package:triton_finance_mobile/widgets/transaction_split_section.dart';
 
 Map<String, dynamic> _json({
   String amount = r'$100.13',

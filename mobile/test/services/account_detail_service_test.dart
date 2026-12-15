@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sure_mobile/services/account_detail_service.dart';
+import 'package:triton_finance_mobile/services/account_detail_service.dart';
 
 void main() {
   group('AccountDetailService', () {
@@ -17,8 +17,8 @@ void main() {
             '"cash_balance_cents":20000,"currency":"USD",'
             '"classification":"asset","account_type":"investment",'
             '"subtype":"brokerage","status":"active",'
-            '"institution_name":"Sure Bank",'
-            '"institution_domain":"sure.local",'
+            '"institution_name":"Triton Finance Bank",'
+            '"institution_domain":"triton-finance.local",'
             '"created_at":"2026-06-01T00:00:00Z",'
             '"updated_at":"2026-06-02T00:00:00Z"}',
             200,
@@ -33,7 +33,7 @@ void main() {
 
       expect(result['success'], true);
       expect(result['account'].cashBalance, r'$200.00');
-      expect(result['account'].institutionName, 'Sure Bank');
+      expect(result['account'].institutionName, 'Triton Finance Bank');
     });
 
     test('returns unauthorized for account detail 401 responses', () async {
@@ -216,8 +216,8 @@ void main() {
           return http.Response(
             '{"holdings":[{"id":"holding_1","date":"2026-06-01",'
             '"qty":"4.0","price":"\$10.00","amount":"\$40.00",'
-            '"currency":"USD","security":{"ticker":"SURE",'
-            '"name":"Sure Inc."}}],'
+            '"currency":"USD","security":{"ticker":"TRTN",'
+            '"name":"Triton Finance Inc."}}],'
             '"pagination":{"page":1,"per_page":100,"total_count":1,'
             '"total_pages":1}}',
             200,
@@ -231,7 +231,7 @@ void main() {
       );
 
       expect(result['success'], true);
-      expect(result['holdings'].single.ticker, 'SURE');
+      expect(result['holdings'].single.ticker, 'TRTN');
       expect(result['holdings'].single.amount, r'$40.00');
     });
 

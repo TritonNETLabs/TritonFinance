@@ -491,7 +491,7 @@ class AssistantTest < ActiveSupport::TestCase
 
     AssistantMessage.create!(chat: @chat, content: "I can help with that.", ai_model: "external")
 
-    sse_body = "data: {\"choices\":[{\"delta\":{\"content\":\"Sure!\"}}],\"model\":\"m\"}\n\ndata: [DONE]\n\n"
+    sse_body = "data: {\"choices\":[{\"delta\":{ PROTECT_TRITON_FINANCE_BANG }}],\"model\":\"m\"}\n\ndata: [DONE]\n\n"
     capture = mock_external_sse_response(sse_body)
 
     with_env_overrides(
@@ -577,7 +577,7 @@ class AssistantTest < ActiveSupport::TestCase
       assistant.respond_to(@message)
 
       body = JSON.parse(capture[0].body)
-      assert_equal "sure-family-#{@chat.user.family_id}", body["user"]
+      assert_equal "triton-finance-family-#{@chat.user.family_id}", body["user"]
     end
   end
 

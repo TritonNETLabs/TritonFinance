@@ -4,7 +4,7 @@ class DemoFamilyRefreshMailerTest < ActionMailer::TestCase
   test "completed email includes the same summary in HTML and plain text" do
     email = completed_email
 
-    assert_equal [ "support@sure.am" ], email.to
+    assert_equal [ "support@tritonfinance.example" ], email.to
     assert_equal "Demo family refresh completed", email.subject
     assert_equal "multipart/alternative", email.mime_type
 
@@ -47,7 +47,7 @@ class DemoFamilyRefreshMailerTest < ActionMailer::TestCase
   private
     def completed_email(**overrides)
       DemoFamilyRefreshMailer.with({
-        super_admin: users(:sure_support_staff),
+        super_admin: users(:triton_finance_support_staff),
         old_family_id: families(:empty).id,
         old_family_name: families(:empty).name,
         old_family_session_count: 1234,

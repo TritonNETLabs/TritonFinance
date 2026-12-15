@@ -40,7 +40,7 @@ class MonarchImport::ExportsTest < ActiveSupport::TestCase
     assert_equal %w[Card Checking Old\ Savings], exports.account_names
   end
 
-  test "rejects dates outside the range Sure imports" do
+  test "rejects dates outside the range Triton Finance imports" do
     error = assert_raises(MonarchImport::Exports::Error) do
       MonarchImport::Exports.new(balances_csv: "Date,Balance,Account\n9999-12-31,5.00,Checking\n")
     end

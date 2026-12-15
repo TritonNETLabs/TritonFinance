@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Scope plaid_accounts uniqueness to plaid_item so the same external account
-# can be linked in multiple families. See: https://github.com/we-promise/sure/issues/740
+# can be linked in multiple families.
 # Class name avoids "Account" to prevent secret-scanner false positive (AWS Access ID pattern)
 class ScopePlaidItemUniqueness < ActiveRecord::Migration[7.2]
   def up

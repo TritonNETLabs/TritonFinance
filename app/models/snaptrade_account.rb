@@ -16,7 +16,7 @@ class SnaptradeAccount < ApplicationRecord
 
   belongs_to :snaptrade_item
 
-  # Association through account_providers for linking to Sure accounts
+  # Association through account_providers for linking to Triton Finance accounts
   has_one :account_provider, as: :provider, dependent: :destroy
   has_one :linked_account, through: :account_provider, source: :account
 
@@ -26,7 +26,7 @@ class SnaptradeAccount < ApplicationRecord
   # Enqueue cleanup job after destruction to avoid blocking transaction with API call
   after_destroy :enqueue_connection_cleanup
 
-  # Helper to get the linked Sure account
+  # Helper to get the linked Triton Finance account
   def current_account
     linked_account
   end
@@ -45,7 +45,7 @@ class SnaptradeAccount < ApplicationRecord
       raw_type.to_s.gsub(/[^a-z]/i, "").downcase.include?("card") ? "CreditCard" : "Loan"
     else
       # SnapTrade documents INVESTMENT and an unknown category as investment
-      # accounts. The user may still select a more appropriate Sure type.
+      # accounts. The user may still select a more appropriate Triton Finance type.
       raw_type.to_s.match?(/crypto|bitcoin|ethereum|digital.?asset/i) ? "Crypto" : "Investment"
     end
   end

@@ -440,7 +440,7 @@ class LunchflowItem::Importer
     end
 
     def balance_failure(lunchflow_account, reason, error: nil)
-      message = "#{reason} for account #{lunchflow_account.account_id}; keeping previous Sure account balance"
+      message = "#{reason} for account #{lunchflow_account.account_id}; keeping previous Triton Finance account balance"
       metadata = { account_id: lunchflow_account.account_id }
       if error
         metadata[:error_class] = error.class.name

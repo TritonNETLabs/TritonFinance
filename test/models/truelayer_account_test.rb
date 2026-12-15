@@ -2,7 +2,7 @@ require "test_helper"
 
 class TruelayerAccountTest < ActiveSupport::TestCase
   setup do
-    @item = TruelayerItem.create!(family: families(:empty), name: "Globex", client_id: "sure-test", client_secret: "secret")
+    @item = TruelayerItem.create!(family: families(:empty), name: "Globex", client_id: "triton-finance-test", client_secret: "secret")
   end
 
   test "names repeated multi-currency balances after the bank and currency" do

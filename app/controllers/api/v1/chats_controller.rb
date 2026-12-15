@@ -32,7 +32,6 @@ class Api::V1::ChatsController < Api::V1::BaseController
           # UserMessage model already triggers AssistantResponseJob via after_create_commit callback
           # in app/models/user_message.rb:10-12, so this manual enqueue causes the job to run twice,
           # resulting in duplicate AI responses with different content and wasted tokens.
-          # See: https://github.com/dwvwdv/sure (mobile app integration issue)
           # AssistantResponseJob.perform_later(@message)
           render :show, status: :created
         else

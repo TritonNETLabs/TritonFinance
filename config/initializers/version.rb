@@ -1,4 +1,4 @@
-module Sure
+module TritonFinance
   class << self
     def version
       Calver.new(version_string)
@@ -16,7 +16,7 @@ module Sure
 
     private
       def version_string
-        stripped_content = Rails.root.join(".sure-version").read.strip
+        stripped_content = Rails.root.join(".triton-finance-version").read.strip
         stripped_content.presence || "0.0.0-dev.#{commit_sha.presence || 'unknown'}"
       rescue Errno::ENOENT
         "0.0.0-dev.#{commit_sha.presence || 'unknown'}"

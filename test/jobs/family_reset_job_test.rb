@@ -13,7 +13,7 @@ class FamilyResetJobTest < ActiveJob::TestCase
     import_session = @family.import_sessions.create!(expected_chunks: 1)
     import_session.imports.create!(
       family: @family,
-      type: "SureImport",
+      type: "TritonFinanceImport",
       sequence: 1,
       checksum: "a" * 64
     )
@@ -49,7 +49,7 @@ class FamilyResetJobTest < ActiveJob::TestCase
     other_session = other_family.import_sessions.create!(expected_chunks: 1)
     other_import = other_session.imports.create!(
       family: other_family,
-      type: "SureImport",
+      type: "TritonFinanceImport",
       sequence: 1,
       checksum: "b" * 64
     )

@@ -12,14 +12,14 @@ pt-PT:
       not_authorized: "A Introdução está disponível apenas para utilizadores convidados."
       welcome: "Bem-vindo(a)!"
       coming_soon: A experiência de introdução chega em breve
-      description: "Estamos a desenvolver uma jornada de integração mais completa para conhecer os seus objetivos, marcos e necessidades do dia a dia. Por agora, dirija-se à barra lateral de chat para iniciar uma conversa com a Sure e diga-nos em que ponto está da sua jornada financeira."
+      description: "Estamos a desenvolver uma jornada de integração mais completa para conhecer os seus objetivos, marcos e necessidades do dia a dia. Por agora, dirija-se à barra lateral de chat para iniciar uma conversa com a Triton Finance e diga-nos em que ponto está da sua jornada financeira."
       start_chatting: Começar a conversar
     redis_configuration_error:
-      page_title: Configuração de Redis Necessária - Sure
+      page_title: Configuração de Redis Necessária - Triton Finance
       heading: Configuração de Redis Necessária
-      subheading: A sua instalação da Sure com alojamento próprio precisa que o Redis esteja configurado corretamente.
+      subheading: A sua instalação da Triton Finance com alojamento próprio precisa que o Redis esteja configurado corretamente.
       why_required_title: Porque é que o Redis é necessário?
-      why_required_body: A Sure utiliza o Redis para potenciar os trabalhos em segundo plano do Sidekiq para tarefas como sincronizar dados de contas, processar importações e outras operações em segundo plano que mantêm os seus dados financeiros atualizados.
+      why_required_body: A Triton Finance utiliza o Redis para potenciar os trabalhos em segundo plano do Sidekiq para tarefas como sincronizar dados de contas, processar importações e outras operações em segundo plano que mantêm os seus dados financeiros atualizados.
       view_setup_guide: Ver Guia de Configuração
       setup_guide_hint: Siga o nosso guia completo de configuração Docker para configurar o Redis
       refresh_hint: "Depois de configurar o Redis, atualize esta página para continuar."
@@ -28,7 +28,7 @@ pt-PT:
       title: Novidades
     release_notes_unavailable:
       name: Notas de versão indisponíveis
-      body_html: "<p>Não foi possível obter as notas de versão mais recentes neste momento. Volte mais tarde ou visite a nossa <a href='https://github.com/we-promise/sure/releases' target='_blank' rel='noopener noreferrer'>página de versões do GitHub</a> diretamente.</p>"
+      body_html: "<p>Não foi possível obter as notas de versão mais recentes neste momento. Volte mais tarde ou visite a nossa <a href='https://github.com/tritonnetlabs/TritonFinance/releases' target='_blank' rel='noopener noreferrer'>página de versões do GitHub</a> diretamente.</p>"
     privacy:
       title: Política de Privacidade
       heading: Política de Privacidade

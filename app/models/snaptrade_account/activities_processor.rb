@@ -640,14 +640,14 @@ class SnaptradeAccount::ActivitiesProcessor
 
       case rule[:cash_flow]
       when :outflow
-        amount.abs   # Money out should be positive in Sure
+        amount.abs   # Money out should be positive in Triton Finance
       when :inflow
-        -amount.abs  # Money in should be negative in Sure
+        -amount.abs  # Money in should be negative in Triton Finance
       when :invert
         # The type does not fix the direction (TRANSFER, or income/fee types that can
         # be reversed or credited), so the provider's sign is the directional signal.
         # SnapTrade signs amounts from the account's perspective (positive = money in,
-        # negative = money out), the inverse of Sure's convention, so the sign is
+        # negative = money out), the inverse of Triton Finance's convention, so the sign is
         # flipped rather than passed through or replaced with abs: a debit-interest
         # charge stays money out and a fee rebate stays money in. Passing it through
         # would store a 401k contribution as a positive amount, which
@@ -659,7 +659,7 @@ class SnaptradeAccount::ActivitiesProcessor
       end
     end
 
-    # Returns [ amount in Sure's convention (positive = money out), name ].
+    # Returns [ amount in Triton Finance's convention (positive = money out), name ].
     #
     # Wealthsimple card rows name their direction in the description and are
     # signed from the account's side (a purchase is negative), so the sign is

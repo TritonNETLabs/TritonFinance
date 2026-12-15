@@ -16,7 +16,7 @@
 # there, unmarked, and the next sync tries again.
 #
 # Only readings a sync could have written are candidates: those recorded since
-# SnapTrade was linked and never edited. A reading entered by hand in Sure's
+# SnapTrade was linked and never edited. A reading entered by hand in Triton Finance's
 # signs already agrees with the ledger and is left as it is.
 class SnaptradeAccount::LiabilitySignRepair
   def initialize(snaptrade_account, account)
@@ -24,7 +24,7 @@ class SnaptradeAccount::LiabilitySignRepair
     @account = account
   end
 
-  # `balance` is the current reading in Sure's signs, as of `date`.
+  # `balance` is the current reading in Triton Finance's signs, as of `date`.
   def run(balance, date)
     return if snaptrade_account.liability_signs_fixed_at?
 

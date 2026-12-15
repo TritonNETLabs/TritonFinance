@@ -13,7 +13,7 @@ class IndexaCapitalAccount::Processor
     account = indexa_capital_account.current_account
     return unless account
 
-    Rails.logger.info "IndexaCapitalAccount::Processor - Processing account #{indexa_capital_account.id} -> Sure account #{account.id}"
+    Rails.logger.info "IndexaCapitalAccount::Processor - Processing account #{indexa_capital_account.id} -> Triton Finance account #{account.id}"
 
     # Capture the reading's date before the import can cross midnight.
     date = Date.current

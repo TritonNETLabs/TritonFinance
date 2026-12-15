@@ -82,10 +82,10 @@ self.addEventListener("push", (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(typeof payload.title === "string" && payload.title ? payload.title : "Sure", {
+    self.registration.showNotification(typeof payload.title === "string" && payload.title ? payload.title : "Triton Finance", {
       body: typeof payload.body === "string" ? payload.body : "",
       icon: "/android-chrome-192x192.png",
-      tag: typeof payload.tag === "string" ? payload.tag : "sure-financial-alert",
+      tag: typeof payload.tag === "string" ? payload.tag : "triton-finance-financial-alert",
       data: { path: insightNotificationPath(payload.data?.path) },
     }),
   );

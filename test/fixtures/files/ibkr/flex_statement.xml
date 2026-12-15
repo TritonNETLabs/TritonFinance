@@ -1,4 +1,4 @@
-<FlexQueryResponse queryName="Sure Test" type="AF">
+<FlexQueryResponse queryName="Triton Finance Test" type="AF">
   <FlexStatements count="2">
     <FlexStatement accountId="U1234567" fromDate="2025-05-08" toDate="2026-05-08" whenGenerated="2026-05-08;12:00:00">
       <AccountInformation accountId="U1234567" currency="CHF" />

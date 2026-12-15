@@ -14,24 +14,24 @@ class HostedUsageTest < ActiveSupport::TestCase
   end
 
   test "availability requires the exact trusted deployment and matching request host" do
-    %w[app.sure.am demo.sure.am].each do |host|
+    %w[app.tritonfinance.example demo.tritonfinance.example].each do |host|
       with_env_overrides("APP_DOMAIN" => host) do
         assert HostedUsage.available?(request_host: host)
-        refute HostedUsage.available?(request_host: "sure-app.onrender.com")
+        refute HostedUsage.available?(request_host: "triton-finance-app.onrender.com")
         refute HostedUsage.available?(request_host: "#{host}.example.com")
         refute HostedUsage.available?(request_host: "#{host}.")
       end
     end
 
-    [ nil, "", "sure-app.onrender.com", "example.com", "https://app.sure.am",
-      "app.sure.am:443", "*.sure.am", "APP.SURE.AM", " app.sure.am" ].each do |configured|
+    [ nil, "", "triton-finance-app.onrender.com", "example.com", "https://app.tritonfinance.example",
+      "app.tritonfinance.example:443", "*.tritonfinance.example", "APP.TRITONFINANCE.EXAMPLE", " app.tritonfinance.example" ].each do |configured|
       with_env_overrides("APP_DOMAIN" => configured) do
-        refute HostedUsage.available?(request_host: "app.sure.am"), configured.inspect
-        refute HostedUsage.available?(request_host: "demo.sure.am"), configured.inspect
+        refute HostedUsage.available?(request_host: "app.tritonfinance.example"), configured.inspect
+        refute HostedUsage.available?(request_host: "demo.tritonfinance.example"), configured.inspect
       end
     end
-    with_env_overrides("APP_DOMAIN" => "app.sure.am") do
-      refute HostedUsage.available?(request_host: "demo.sure.am")
+    with_env_overrides("APP_DOMAIN" => "app.tritonfinance.example") do
+      refute HostedUsage.available?(request_host: "demo.tritonfinance.example")
     end
   end
 

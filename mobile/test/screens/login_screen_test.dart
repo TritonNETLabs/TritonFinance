@@ -3,11 +3,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:sure_mobile/l10n/app_localizations.dart';
-import 'package:sure_mobile/models/sso_provider.dart';
-import 'package:sure_mobile/providers/auth_provider.dart';
-import 'package:sure_mobile/screens/login_screen.dart';
-import 'package:sure_mobile/theme/sure_theme.dart';
+import 'package:triton_finance_mobile/l10n/app_localizations.dart';
+import 'package:triton_finance_mobile/models/sso_provider.dart';
+import 'package:triton_finance_mobile/providers/auth_provider.dart';
+import 'package:triton_finance_mobile/screens/login_screen.dart';
+import 'package:triton_finance_mobile/theme/triton_finance_theme.dart';
 
 class _FakeAuthProvider extends AuthProvider {
   final List<SsoProvider>? providers;
@@ -28,7 +28,7 @@ void main() {
       ChangeNotifierProvider<AuthProvider>(
         create: (_) => _FakeAuthProvider(providers),
         child: MaterialApp(
-          theme: SureTheme.light,
+          theme: TritonFinanceTheme.light,
           locale: const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [

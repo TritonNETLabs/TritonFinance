@@ -1,5 +1,5 @@
 # Adapter that delegates to OpenAI's hosted vector-store and file-search APIs, on the `embed`
-# route's vector-store endpoint. OpenAI chunks, embeds and retrieves; Sure uploads files and
+# route's vector-store endpoint. OpenAI chunks, embeds and retrieves; Triton Finance uploads files and
 # searches.
 #
 # - A file is uploaded under the document's own name, which search results show the model.

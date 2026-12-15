@@ -118,7 +118,7 @@ class Assistant::Function::GetAccounts < Assistant::Function
       user.accessible_accounts.visible.includes(:account_providers, :accountable)
     end
 
-    # The accountable record holds the only borrowing terms Sure stores, and
+    # The accountable record holds the only borrowing terms Triton Finance stores, and
     # this tool used to drop the delegated record entirely, so an assistant
     # asked "what is my loan costing me" had nothing to answer with even though
     # the rate was sitting in the database. Only the types that carry financial

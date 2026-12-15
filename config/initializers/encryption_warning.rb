@@ -21,7 +21,7 @@ Rails.application.config.after_initialize do
   # Scoped to self-hosted only: these two warnings are about AR encryption
   # not being configured/backfilled, which is only ever this app's own
   # responsibility to set up on a self-hosted install (managed instances are
-  # operated by the Sure team with their own credential provisioning).
+  # operated by the Triton Finance team with their own credential provisioning).
   if app_mode.self_hosted?
     if !ActiveRecordEncryptionConfig.ready?
       Rails.logger.warn(<<~WARN)
@@ -50,7 +50,7 @@ Rails.application.config.after_initialize do
   # Deliberately NOT nested inside the `if app_mode.self_hosted?` block
   # above (a prior version of this file gated the whole `after_initialize`
   # body on a single `next unless app_mode.self_hosted?`, which silently
-  # suppressed this check in managed mode too - jjmata caught this):
+  # suppressed this check in managed mode too):
   # using_known_compromised_secret_key_base? is a fact about SECRET_KEY_BASE
   # itself (session cookies, Setting's own encryptor - see
   # app/models/setting.rb), independent of whether ActiveRecord Encryption

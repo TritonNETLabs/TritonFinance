@@ -29,7 +29,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin can view the system health page" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     SidekiqHealth.any_instance.stubs(:healthy?).returns(true)
     SidekiqHealth.any_instance.stubs(:processes_count).returns(1)
     SidekiqHealth.any_instance.stubs(:last_heartbeat_at).returns(Time.current)
@@ -52,7 +52,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "renders degraded state with reason when Sidekiq is unhealthy" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     SidekiqHealth.any_instance.stubs(:healthy?).returns(false)
     SidekiqHealth.any_instance.stubs(:reason).returns(:no_worker_processes)
     SidekiqHealth.any_instance.stubs(:processes_count).returns(0)
@@ -91,8 +91,8 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "German super admin sees localized background job statistics" do
-    users(:sure_support_staff).update!(locale: "de")
-    sign_in users(:sure_support_staff)
+    users(:triton_finance_support_staff).update!(locale: "de")
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
 
     travel_to Time.current do
@@ -130,8 +130,8 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "German background job statistics show degraded and empty states" do
-    users(:sure_support_staff).update!(locale: "de")
-    sign_in users(:sure_support_staff)
+    users(:triton_finance_support_staff).update!(locale: "de")
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
     SidekiqHealth.any_instance.stubs(:healthy?).returns(false)
     SidekiqHealth.any_instance.stubs(:reason).returns(:no_worker_processes)
@@ -176,7 +176,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status reports the default OpenAI LLM and hosted vector store" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment("OPENAI_ACCESS_TOKEN" => "sk-secret-openai") do
       get ai_status_admin_system_health_url
@@ -199,7 +199,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the page leaves the AI probes to a lazy frame on either tab" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
     AiHealth::Probe.any_instance.expects(:llm).never
     AiHealth::Probe.any_instance.expects(:function_calling).never
@@ -220,7 +220,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the lazy frame keeps the page's locale override, and the AI tab listens for the checks' results" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     get admin_system_health_url(tab: "ai", locale: "de")
 
@@ -229,7 +229,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the lazy frame drops a locale it can't use" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     [ { locale: "xx" }, { locale: { "x" => "de" } } ].each do |query|
       get admin_system_health_url(tab: "ai", **query)
@@ -242,7 +242,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   # The redirect's morph reloads the frame from its old src, so an override
   # dropped on the way would leave the page and the frame in two languages.
   test "a locale override survives the checks' round trip" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment do
       get ai_status_admin_system_health_url(locale: "de")
@@ -254,7 +254,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "opening the AI tab makes no AI request: it shows what the worker stored" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     %i[llm function_calling pdf_text_extraction pdf_vision_processing openai_vector_store].each { AiHealth::Probe.any_instance.unstub(_1) }
 
     with_ai_environment("OPENAI_ACCESS_TOKEN" => "sk-secret-openai") do
@@ -268,7 +268,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "each stored result shows its age, and the tab says how long results are kept" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     AiHealth::Probe.any_instance.stubs(:function_calling).returns(probe_result(:passing).with(checked_at: 3.minutes.ago))
 
     with_ai_environment("OPENAI_ACCESS_TOKEN" => "sk-secret-openai", "AI_HEALTH_PROBE_CACHE_TTL" => "300") do
@@ -281,7 +281,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status warns when a custom OpenAI endpoint is paired with the hosted vector store" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment(
       "OPENAI_ACCESS_TOKEN" => "local-token",
@@ -317,7 +317,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status names the missing function-calling support behind an unhelpful chat error" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     AiHealth::Probe.any_instance.stubs(:function_calling).returns(
       probe_result(:failing, failure_code: :tools_refused, http_status: 404)
     )
@@ -338,7 +338,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status names an unavailable configured LLM model" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     AiHealth::Probe.any_instance.stubs(:llm).returns(
       probe_result(:failing, failure_code: :model_not_available)
     )
@@ -358,7 +358,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status separates a model that ignores tools from one that cannot use them" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     AiHealth::Probe.any_instance.stubs(:function_calling).returns(
       probe_result(:failing, failure_code: :no_tool_call)
     )
@@ -374,7 +374,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status reports text and vision PDF probes separately" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     AiHealth::Probe.any_instance.stubs(:pdf_vision_processing).returns(
       probe_result(:failing, failure_code: :invalid_response)
     )
@@ -395,7 +395,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status reports a model that takes no images as not supported, with no alert" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     AiHealth::Probe.any_instance.stubs(:pdf_vision_processing).returns(
       probe_result(:failing, failure_code: :images_refused)
     )
@@ -411,7 +411,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status surfaces LLM and probe request timeouts as distinct values" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     # OPENAI_REQUEST_TIMEOUT bounds real LLM calls the app makes (chat, PDF
     # import). AI_HEALTH_PROBE_TIMEOUT only bounds the admin "live checks".
@@ -435,7 +435,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status does not probe PDF processing when it is explicitly disabled" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     AiHealth::Probe.any_instance.expects(:pdf_text_extraction).never
     AiHealth::Probe.any_instance.expects(:pdf_vision_processing).never
 
@@ -452,7 +452,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status reports Anthropic with an available pgvector store" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     Setting.stubs(:llm_provider).returns("anthropic")
 
     connection = stub("connection")
@@ -488,7 +488,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status explains a missing pgvector table" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     Setting.stubs(:llm_provider).returns("anthropic")
     VectorStore::Pgvector.stubs(:available?).returns(true)
     AiHealth::Probe.any_instance.stubs(:pgvector).returns(
@@ -518,7 +518,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status explains an embedding dimensions mismatch" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     Setting.stubs(:llm_provider).returns("anthropic")
     VectorStore::Pgvector.stubs(:available?).returns(true)
     AiHealth::Probe.any_instance.stubs(:embedding).returns(
@@ -549,7 +549,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status explains embedding probe timeouts" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     Setting.stubs(:llm_provider).returns("anthropic")
     VectorStore::Pgvector.stubs(:available?).returns(true)
     AiHealth::Probe.any_instance.stubs(:embedding).returns(
@@ -579,7 +579,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status explains when no vector store is configured" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment do
       get ai_status_admin_system_health_url
@@ -591,7 +591,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status marks Qdrant as scaffolded and redacts its URL" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment(
       "VECTOR_STORE_PROVIDER" => "qdrant",
@@ -616,7 +616,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status keeps its standing guidance collapsed" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment do
       get ai_status_admin_system_health_url
@@ -628,7 +628,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status explains when no worker has checked in yet" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment("OPENAI_ACCESS_TOKEN" => "sk-secret-openai") do
       get ai_status_admin_system_health_url
@@ -640,7 +640,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status renders a worker result and flags it matching the web configuration" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment("OPENAI_ACCESS_TOKEN" => "sk-secret-openai") do
       WorkerAiHealth.record!(worker_snapshot(
@@ -661,7 +661,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status flags a worker result whose configuration differs from the web process" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment("OPENAI_ACCESS_TOKEN" => "sk-secret-openai") do
       WorkerAiHealth.record!(worker_snapshot(
@@ -679,7 +679,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status shows a failing worker result with its failure reason" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment("OPENAI_ACCESS_TOKEN" => "sk-secret-openai") do
       WorkerAiHealth.record!(worker_snapshot(
@@ -721,7 +721,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
       assert_equal text, I18n.t("admin.system_health.show.ai.labels.#{key}", locale: :de, fallback: false, raise: true)
     end
 
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     with_ai_environment do
       WorkerAiHealth.record!(worker_snapshot(llm_status: :failing, failure_codes: reasons.keys))
       get ai_status_admin_system_health_url(locale: :de)
@@ -733,7 +733,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "AI status shows a stale worker result as stale rather than passing" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment("OPENAI_ACCESS_TOKEN" => "sk-secret-openai") do
       WorkerAiHealth.record!(worker_snapshot(
@@ -749,7 +749,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "running the checks queues them in a worker and returns at once" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     AiHealth.expects(:new).never
 
     assert_enqueued_with(job: Ai::ProbeJob, queue: Ai::Routes::QUEUES.fetch(:background)) do
@@ -790,8 +790,8 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "German super admin sees worker verification guidance and queued notice" do
-    users(:sure_support_staff).update!(locale: "de")
-    sign_in users(:sure_support_staff)
+    users(:triton_finance_support_staff).update!(locale: "de")
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
 
     with_ai_environment do
@@ -815,8 +815,8 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "German worker results distinguish passing failing stale and differing configurations" do
-    users(:sure_support_staff).update!(locale: "de")
-    sign_in users(:sure_support_staff)
+    users(:triton_finance_support_staff).update!(locale: "de")
+    sign_in users(:triton_finance_support_staff)
 
     with_ai_environment("OPENAI_ACCESS_TOKEN" => "synthetic-token") do
       [
@@ -839,12 +839,12 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "configuration tab reports missing email and provider configuration without secrets or probes" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
     ApplicationMailer.stubs(:perform_deliveries).returns(true)
     ApplicationMailer.stubs(:delivery_method).returns(:smtp)
     ApplicationMailer.stubs(:smtp_settings).returns({ address: nil, port: nil, password: "smtp-secret" })
-    ApplicationMailer.stubs(:default).returns({ from: "Sure <sender@sure.local>" })
+    ApplicationMailer.stubs(:default).returns({ from: "Triton Finance <sender@tritonfinance.local>" })
     ApplicationMailer.stubs(:default_url_options).returns({})
     Setting.stubs(:enabled_securities_providers).returns([ "twelve_data", "yahoo_finance" ])
     Setting.stubs(:twelve_data_api_key).returns(nil)
@@ -879,14 +879,14 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "configuration tab does not expose configured mailer or storage values" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
     ApplicationMailer.stubs(:perform_deliveries).returns(true)
     ApplicationMailer.stubs(:delivery_method).returns(:smtp)
     ApplicationMailer.stubs(:smtp_settings).returns({
       address: "smtp.private.test", port: 587, user_name: "private-user", password: "private-password"
     })
-    ApplicationMailer.stubs(:default).returns({ from: "Sure <private-sender@private.test>" })
+    ApplicationMailer.stubs(:default).returns({ from: "Triton Finance <private-sender@private.test>" })
     ApplicationMailer.stubs(:default_url_options).returns({ host: "private-domain.test" })
     Rails.application.config.active_storage.stubs(:service).returns(:generic_s3)
     Rails.application.config.active_storage.stubs(:service_configurations).returns({
@@ -905,7 +905,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "German configuration tab has localized copy without fallback" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
     get admin_system_health_url(tab: "configuration", locale: :de)
 
@@ -918,7 +918,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "optional services are at the bottom with neutral absent statuses and collapsed guidance" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
     get admin_system_health_url(tab: "configuration")
 
@@ -934,7 +934,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "optional service rendering exposes no configured values and creates no clients" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
     Sentry.stubs(:configuration).returns(OpenStruct.new(dsn: "optional-sentry-secret", enabled_in_current_env?: true))
     LangfuseTracing.expects(:new).never
@@ -966,7 +966,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "German optional service copy renders with setup guidance" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
     get admin_system_health_url(tab: "configuration", locale: :de)
 
@@ -991,7 +991,7 @@ class Admin::SystemHealthControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "provider settings links belong only to the two provider cards in self hosted mode" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     stub_healthy_sidekiq
     Rails.application.config.stubs(:app_mode).returns("self_hosted".inquiry)
     ClimateControl.modify("EXCHANGE_RATE_PROVIDER" => "private-invalid-provider") do

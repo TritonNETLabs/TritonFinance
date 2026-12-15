@@ -63,7 +63,7 @@ class SimplefinItem::ReplacementDetectorTest < ActiveSupport::TestCase
     suggestion = suggestions.first
     assert_equal dormant.id, suggestion["dormant_sfa_id"]
     assert_equal active.id, suggestion["active_sfa_id"]
-    assert_equal linked_account.id, suggestion["sure_account_id"]
+    assert_equal linked_account.id, suggestion["triton_finance_account_id"]
     assert_equal "Citibank", suggestion["institution_name"]
     assert_equal "high", suggestion["confidence"]
   end

@@ -1,6 +1,6 @@
 # An exchange rate multiplies an amount into another currency, so a zero,
 # negative or NaN rate misstates every balance converted with it: a stored zero
-# CHF->CNY rate showed CHF accounts as worth nothing (we-promise/sure#1187).
+# CHF->CNY rate showed CHF accounts as worth nothing.
 #
 # Such rows are provider glitches, not history worth keeping. Deleting them
 # leaves gaps that the next sync refetches (ExchangeRate::Importer only skips a

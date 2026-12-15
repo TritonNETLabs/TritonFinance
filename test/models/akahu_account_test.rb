@@ -17,7 +17,7 @@ class AkahuAccountTest < ActiveSupport::TestCase
     )
   end
 
-  test "maps common Akahu account types to Sure accountable types" do
+  test "maps common Akahu account types to Triton Finance accountable types" do
     @account.update!(account_type: "CHECKING")
     assert_equal "Depository", @account.suggested_account_type
     assert_equal "checking", @account.suggested_subtype

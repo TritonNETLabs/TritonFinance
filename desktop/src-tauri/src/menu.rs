@@ -69,7 +69,7 @@ pub fn on_event(app: &tauri::AppHandle, id: &str) {
             let prefs = app.get_webview_window("prefs");
             if let Some(main) = app.get_webview_window("main") {
                 let _ = main.eval(&format!(
-                    "console.log('[sure] menu {} -> prefs window present: {}')",
+                    "console.log('[triton-finance] menu {} -> prefs window present: {}')",
                     id,
                     prefs.is_some()
                 ));

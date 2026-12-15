@@ -2,7 +2,7 @@
 
 # NEW constraint: add per-item unique index on lunchflow_accounts. Unlike Plaid/Snaptrade,
 # there was no prior unique index—this can fail if existing data has duplicate
-# (lunchflow_item_id, account_id) pairs. See: https://github.com/we-promise/sure/issues/740
+# (lunchflow_item_id, account_id) pairs.
 class ScopeLunchflowAccountUniquenessToItem < ActiveRecord::Migration[7.2]
   def up
     return if index_exists?(:lunchflow_accounts, [ :lunchflow_item_id, :account_id ], unique: true, name: "index_lunchflow_accounts_on_item_and_account_id")

@@ -5,7 +5,7 @@ class Admin::SystemHealthPushNotificationsTest < ActionDispatch::IntegrationTest
     Rails.application.config.stubs(:app_mode).returns("managed".inquiry)
     Apns::Client.stubs(:configured?).returns(true)
     Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
-    @user = users(:sure_support_staff)
+    @user = users(:triton_finance_support_staff)
     sign_in @user
   end
 
@@ -14,7 +14,7 @@ class Admin::SystemHealthPushNotificationsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "button[role='tab']", count: 3
     assert_select "button[disabled][aria-describedby='push-notification-help']", text: "Send test push notification"
-    assert_match "Enable push notifications in the Sure iOS app", response.body
+    assert_match "Enable push notifications in the Triton Finance iOS app", response.body
 
     register_device
     get admin_system_health_url(tab: "background_jobs")

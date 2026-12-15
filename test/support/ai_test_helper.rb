@@ -257,7 +257,7 @@ module AiTestHelper
   end
 
   # Replays (or, with RECORD_CASSETTES=1 and the keys in ENV, records) a cassette under
-  # test/vcr_cassettes/ai/<preset>/. Local servers listen on localhost, which Sure's VCR setup
+  # test/vcr_cassettes/ai/<preset>/. Local servers listen on localhost, which Triton Finance's VCR setup
   # ignores, so localhost is recorded inside the block only. Keys are filtered.
   #
   # With AI_LIVE=1 (the `ai-live` label's workflow) the block runs against the real provider

@@ -240,7 +240,7 @@ class SharesightAccount::ProcessorTest < ActiveSupport::TestCase
     assert_equal [ "AUD", BigDecimal("300") ], [ entry.currency, entry.entryable.price ]
   end
 
-  test "brokerage in a third currency is converted at Sure's rate for the day" do
+  test "brokerage in a third currency is converted at Triton Finance's rate for the day" do
     ExchangeRate.where(from_currency: "GBP", to_currency: "USD").delete_all
     ExchangeRate.create!(from_currency: "GBP", to_currency: "USD", date: Date.new(2025, 6, 2), rate: 1.25)
     gbp_fee = TRADES[1].merge("id" => 111, "brokerage" => 10.0, "brokerage_currency_code" => "GBP")

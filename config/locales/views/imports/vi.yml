@@ -100,7 +100,7 @@ vi:
         account_label: Tài khoản
         name_label: Tên
         note_label: Ghi chú
-        no_security_provider_warning: Nhà cung cấp giá chứng khoán chưa được cấu hình. Nhập giao dịch sẽ hoạt động, nhưng Sure sẽ không bổ sung lịch sử giá. Vui lòng vào cài đặt để cấu hình.
+        no_security_provider_warning: Nhà cung cấp giá chứng khoán chưa được cấu hình. Nhập giao dịch sẽ hoạt động, nhưng Triton Finance sẽ không bổ sung lịch sử giá. Vui lòng vào cài đặt để cấu hình.
         date_format_label: Định dạng ngày
         apply_configuration: Áp dụng cấu hình
       category_import:
@@ -131,7 +131,7 @@ vi:
         description: Chọn các cột tương ứng với từng trường trong CSV.
         title: Cấu hình nhập dữ liệu
     confirms:
-      sure_import:
+      triton_finance_import:
         title: Xác nhận nhập dữ liệu
         description: Xem lại dữ liệu sẽ được nhập từ tệp xuất.
         summary: Tóm tắt nhập dữ liệu
@@ -141,7 +141,7 @@ vi:
       mappings:
         create_account: Tạo tài khoản
         csv_mapping_label: "%{mapping} trong CSV"
-        sure_mapping_label: "%{mapping} trong %{product_name}"
+        triton_finance_mapping_label: "%{mapping} trong %{product_name}"
         no_accounts: Bạn chưa có tài khoản nào. Vui lòng tạo tài khoản để sử dụng cho các hàng (chưa gán) trong CSV hoặc quay lại bước Làm sạch và cung cấp tên tài khoản.
         rows_label: Hàng
         unassigned_account: Cần tạo tài khoản mới cho các hàng chưa gán?
@@ -187,7 +187,7 @@ vi:
         instructions_4: Các cột được đánh dấu dấu hoa thị (*) là dữ liệu bắt buộc.
         instructions_5: Không có dấu phẩy, ký hiệu tiền tệ và dấu ngoặc đơn trong số.
         title: Nhập dữ liệu
-      sure_import:
+      triton_finance_import:
         title: Nhập từ xuất
         description: Tải lên tệp all.ndjson từ xuất dữ liệu để khôi phục tài khoản, giao dịch, danh mục và nhiều hơn nữa.
         drop_title: Thả NDJSON để tải lên
@@ -293,7 +293,7 @@ vi:
       rule_import: "Nhập quy tắc"
       pdf_import: "Nhập PDF"
       document_import: "Nhập tài liệu"
-      sure_import: "Nhập từ Sure"
+      triton_finance_import: "Nhập từ Triton Finance"
     steps:
       upload: Tải lên
       configure: Cấu hình
@@ -326,7 +326,7 @@ vi:
           rule_import: "Quy tắc"
           pdf_import: "PDF"
           document_import: "Tài liệu"
-          sure_import: "Sure"
+          triton_finance_import: "Triton Finance"
         status:
           in_progress: Đang xử lý
           uploading: Đang xử lý hàng
@@ -353,8 +353,8 @@ vi:
       import_rules: Nhập quy tắc
       import_transactions: Nhập giao dịch
       import_qif: Nhập từ Quicken (QIF)
-      import_sure: Nhập từ Sure
-      import_sure_description: Tệp xuất .ndjson đầy đủ
+      import_triton_finance: Nhập từ Triton Finance
+      import_triton_finance_description: Tệp xuất .ndjson đầy đủ
       import_file: Nhập tài liệu
       import_file_description: Phân tích bằng AI cho PDF và tải lên tệp tìm kiếm được
       requires_account: Nhập tài khoản trước để mở khóa tùy chọn này.

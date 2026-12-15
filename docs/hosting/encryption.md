@@ -24,7 +24,7 @@ in the `active_record_encryption` block), or, for an install that never
 set `SECRET_KEY_BASE`, in the default of the `compose.yml` it was started
 with. If that file was already
 replaced, read the value from the old `web` container instead. Run this in
-your Sure directory, adding the `-f` and `-p` options you normally pass to
+your Triton Finance directory, adding the `-f` and `-p` options you normally pass to
 `docker compose`. It works whether the container is running or stopped:
 
 ```sh
@@ -47,7 +47,7 @@ different key replaces the container, and `docker compose down` removes it, so
 read the value before either. If no container is found, check the directory and
 the options. Without a Compose file, find the container's name with
 `docker ps -a --filter "name=web" --format "{{.Names}}"` (other projects on
-the host can have a `web` container too, so pick the one that belongs to Sure)
+the host can have a `web` container too, so pick the one that belongs to Triton Finance)
 and use that name in place of `"$WEB_CONTAINER"` in the `docker inspect`
 command.
 

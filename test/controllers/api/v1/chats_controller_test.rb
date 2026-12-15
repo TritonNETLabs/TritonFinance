@@ -187,7 +187,7 @@ class Api::V1::ChatsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "API key authentication should not inherit web session impersonation" do
-    support_user = users(:sure_support_staff)
+    support_user = users(:triton_finance_support_staff)
     support_user.update!(ai_enabled: true)
     support_user.api_keys.active.destroy_all
     support_chat = support_user.chats.create!(title: "Support Chat")
@@ -220,7 +220,7 @@ class Api::V1::ChatsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "OAuth authentication should not inherit web session impersonation" do
-    support_user = users(:sure_support_staff)
+    support_user = users(:triton_finance_support_staff)
     support_user.update!(ai_enabled: true)
     support_chat = support_user.chats.create!(title: "Support Chat")
     support_token = Doorkeeper::AccessToken.create!(

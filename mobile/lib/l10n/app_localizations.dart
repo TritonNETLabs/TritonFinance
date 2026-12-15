@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// Application title shown in the OS task switcher.
   ///
   /// In en, this message translates to:
-  /// **'Sure Finances'**
+  /// **'Triton Finance'**
   String get appTitle;
 
   /// Generic cancel action label.
@@ -802,13 +802,13 @@ abstract class AppLocalizations {
   /// **'Link Your Account'**
   String get ssoOnboardingTitle;
 
-  /// Tab label for linking an existing Sure account via SSO.
+  /// Tab label for linking an existing Triton Finance account via SSO.
   ///
   /// In en, this message translates to:
   /// **'Link existing'**
   String get ssoOnboardingTabLink;
 
-  /// Tab label for creating a new Sure account via SSO.
+  /// Tab label for creating a new Triton Finance account via SSO.
   ///
   /// In en, this message translates to:
   /// **'Create new'**
@@ -949,7 +949,7 @@ abstract class AppLocalizations {
   /// Subtitle below the headline on the backend configuration screen.
   ///
   /// In en, this message translates to:
-  /// **'Update your Sure server URL'**
+  /// **'Update your Triton Finance server URL'**
   String get backendConfigSubtitle;
 
   /// Label for the example URLs info box on the config screen.
@@ -961,13 +961,13 @@ abstract class AppLocalizations {
   /// Label for the server URL field on the config screen.
   ///
   /// In en, this message translates to:
-  /// **'Sure server URL'**
+  /// **'Triton Finance server URL'**
   String get backendConfigUrlLabel;
 
   /// Hint text for the server URL field.
   ///
   /// In en, this message translates to:
-  /// **'https://app.sure.am'**
+  /// **'https://app.tritonfinance.example'**
   String get backendConfigUrlHint;
 
   /// Label for the custom proxy headers section on the config screen.
@@ -1228,7 +1228,7 @@ abstract class AppLocalizations {
   /// **'Local data cleared successfully. Pull to refresh to sync from server.'**
   String get settingsClearDataSuccessDetailed;
 
-  /// Snackbar shown when the contact/Discord link cannot be opened.
+  /// Snackbar shown when the contact link cannot be opened.
   ///
   /// In en, this message translates to:
   /// **'Unable to open link'**
@@ -1483,7 +1483,7 @@ abstract class AppLocalizations {
   /// Heading above the displayed server URL on the login screen.
   ///
   /// In en, this message translates to:
-  /// **'Sure server URL:'**
+  /// **'Triton Finance server URL:'**
   String get loginServerUrlHeading;
 
   /// Button label to open the API key login dialog.
@@ -1663,7 +1663,7 @@ abstract class AppLocalizations {
   /// Helper text for the name field in the create form.
   ///
   /// In en, this message translates to:
-  /// **'Optional (default: SureApp)'**
+  /// **'Optional (default: TritonFinanceApp)'**
   String get transactionFormNameHelper;
 
   /// Placeholder shown while categories are loading in the create form.
@@ -1849,7 +1849,7 @@ abstract class AppLocalizations {
   /// Error shown when the server returns a non-success status during the connection test.
   ///
   /// In en, this message translates to:
-  /// **'Server responded with status {code}. Please check if this is a Sure backend server.'**
+  /// **'Server responded with status {code}. Please check if this is a Triton Finance backend server.'**
   String backendConfigServerError(int code);
 
   /// Error shown when the connection test fails with an exception.
@@ -2059,13 +2059,13 @@ abstract class AppLocalizations {
   /// Explains how to create a budget when none exists for the selected month.
   ///
   /// In en, this message translates to:
-  /// **'Budgets are created in Sure on the web. Open Budgets there to set one up for this month.'**
+  /// **'Budgets are created in Triton Finance on the web. Open Budgets there to set one up for this month.'**
   String get budgetsNoBudgetMessage;
 
   /// Shown when a budget exists for the month but has no amounts set.
   ///
   /// In en, this message translates to:
-  /// **'No spending limits are set for this month yet. Set them up in Sure on the web.'**
+  /// **'No spending limits are set for this month yet. Set them up in Triton Finance on the web.'**
   String get budgetsNotSetUpMessage;
 
   /// Shown when no category line has a budget or spending.
@@ -2263,7 +2263,7 @@ abstract class AppLocalizations {
   /// Error state message when the device is offline and no report is loaded.
   ///
   /// In en, this message translates to:
-  /// **'You\'re offline. Cash flow is calculated by your Sure server, so it needs a connection.'**
+  /// **'You\'re offline. Cash flow is calculated by your Triton Finance server, so it needs a connection.'**
   String get cashFlowOffline;
 
   /// Badge shown when the displayed report could not be refreshed.

@@ -7,18 +7,18 @@ nl:
       page_title: "Upgraden"
       account_settings: "Accountinstellingen"
       sign_out: "Uitloggen"
-      contribute_and_support_sure: "Bijdragen en Sure ondersteunen"
+      contribute_and_support_triton_finance: "Bijdragen en Triton Finance ondersteunen"
       cta: "Blijf de ontwikkeling van deze codebase ondersteunen!"
       header:
         support: "Ondersteunen"
-        sure: "Sure"
+        triton_finance: "Triton Finance"
         today: "vandaag"
       redirect_to_stripe: "In de volgende stap wordt u doorgestuurd naar Stripe, dat creditcards voor ons verwerkt."
       trialing: "Uw gegevens worden over %{days} dagen verwijderd"
       trial_over: "Uw proefperiode is voorbij"
     create:
-      welcome: "Welkom bij Sure!"
+      welcome: "Welkom bij Triton Finance!"
       trial_already_used: "U heeft al een proefperiode gestart of afgerond. Upgrade om door te gaan."
     success:
-      welcome_with_contribution: "Welkom bij Sure! We waarderen uw bijdrage."
+      welcome_with_contribution: "Welkom bij Triton Finance! We waarderen uw bijdrage."
       contribution_failed: "Er ging iets mis bij het verwerken van uw bijdrage. Probeer het opnieuw."

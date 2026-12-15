@@ -37,7 +37,7 @@ class DailyWebUsageTest < ActionDispatch::IntegrationTest
     assert_equal 1, @events.size
     event = @events.first
     assert_equal "web_ui_served_daily", event[:event]
-    assert_equal({ preview_features_enabled: false, sure_version: Sure.version.to_s,
+    assert_equal({ preview_features_enabled: false, triton_finance_version: TritonFinance.version.to_s,
                    "$process_person_profile" => false, "$geoip_disable" => false,
                    "$ip" => "203.0.113.42" }, event[:properties])
     assert_match(/\A[0-9a-f]{64}\z/, event[:distinct_id])

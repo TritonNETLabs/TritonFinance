@@ -72,7 +72,7 @@ de:
         balance_column: Kontostand heute
         import_label: "%{name} importieren"
         destination_label: "Wohin %{name} importiert wird"
-        name_label: "Name in Sure für %{name}"
+        name_label: "Name in Triton Finance für %{name}"
         monarch_name: "In Monarch: %{name}"
         type_label: "Typ von %{name}"
         status_label: "%{name} ist offen"
@@ -131,7 +131,7 @@ de:
         format_label: Format
         leave_empty: Leer lassen
         name_label: Name
-        no_security_provider_warning: Der Anbieter für Wertpapierkurse ist nicht eingerichtet. Deine Trade-Importe funktionieren trotzdem, Sure ergänzt aber keine Kurshistorie. Richte den Anbieter in den Einstellungen ein.
+        no_security_provider_warning: Der Anbieter für Wertpapierkurse ist nicht eingerichtet. Deine Trade-Importe funktionieren trotzdem, Triton Finance ergänzt aber keine Kurshistorie. Richte den Anbieter in den Einstellungen ein.
         note_label: Notiz
         price_label: Kurs
         quantity_label: Stückzahl
@@ -214,7 +214,7 @@ de:
       mappings:
         create_account: Konto erstellen
         csv_mapping_label: "%{mapping} in CSV"
-        sure_mapping_label: "%{mapping} in %{product_name}"
+        triton_finance_mapping_label: "%{mapping} in %{product_name}"
         no_accounts: Du hast noch keine Konten. Bitte erstelle ein Konto, das wir für nicht zugewiesene Zeilen in deiner CSV verwenden können, oder gehe zurück zum Bereinigungsschritt und gib dort einen Kontonamen an.
         rows_label: Zeilen
         unassigned_account: Neues Konto für nicht zugewiesene Zeilen erstellen?
@@ -229,7 +229,7 @@ de:
         tag_mapping_description: Weise alle Tags aus deiner importierten Datei den bestehenden Tags in %{product_name} zu. Du kannst auch neue Tags hinzufügen oder sie ohne Kategorie lassen.
         tag_mapping_title: Tags zuweisen
         invalid_data: Deine Daten enthalten Fehler. Korrigier sie, bis keine Fehler mehr übrig sind.
-      sure_import:
+      triton_finance_import:
         cancel: Abbrechen
         description: Sieh dir an, welche Daten aus deiner Exportdatei importiert werden.
         empty_summary: In dieser Datei wurden keine importierbaren Datensätze gefunden. Sie ist womöglich leer, oder die Zeilen passen nicht zum erwarteten Exportformat (jede Zeile sollte ein JSON-Objekt mit den Schlüsseln „type“ und „data“ sein, mit einem Typ, den dieser Import unterstützt).
@@ -281,7 +281,7 @@ de:
       handle_qif_upload:
         qif_uploaded: QIF-Datei hochgeladen.
         qif_account_required: Wähl ein Konto für den QIF-Import aus
-      sure_import:
+      triton_finance_import:
         browse: Durchsuchen
         browse_hint: um deine Datei all.ndjson hinzuzufügen
         description: Lad die Datei all.ndjson aus deinem Datenexport hoch, um Konten, Transaktionen, Kategorien und mehr wiederherzustellen.
@@ -351,7 +351,7 @@ de:
           pdf_import: PDF
           qif_import: QIF
           rule_import: Regel
-          sure_import: Sure
+          triton_finance_import: Triton Finance
           trade_import: Trade
           transaction_import: Transaktion
           ynab_import: YNAB
@@ -375,8 +375,8 @@ de:
       title: Neuer CSV-Import
       import_actual: Aus Actual Budget importieren
       import_merchants: Händler importieren
-      import_sure: Aus Sure importieren
-      import_sure_description: Vollexport als .ndjson-Datei
+      import_triton_finance: Aus Triton Finance importieren
+      import_triton_finance_description: Vollexport als .ndjson-Datei
       import_ynab: Aus YNAB importieren
       import_monarch: Aus Monarch importieren
       tab_financial_tools: Finanz-Tools & Dateien
@@ -476,7 +476,7 @@ de:
       monarch_overlap_description:
         one: 1 vorhandene Transaktion liegt im Monarch-Zeitraum eines Kontos, in das du importierst, und passt zu keiner Monarch-Transaktion. Sie bleibt erhalten und zählt zum Kontostand.
         other: "%{count} vorhandene Transaktionen liegen im Monarch-Zeitraum von Konten, in die du importierst, und passen zu keiner Monarch-Transaktion. Sie bleiben erhalten und zählen zum Kontostand."
-      monarch_duplicates_title: Transaktionen, die schon in Sure sind, werden übersprungen
+      monarch_duplicates_title: Transaktionen, die schon in Triton Finance sind, werden übersprungen
       monarch_duplicates_description:
         one: 1 Monarch-Transaktion ist bereits im Zielkonto – aus einem früheren Import oder mit gleichem Datum und Betrag – und wird daher übersprungen.
         other: "%{count} Monarch-Transaktionen sind bereits in ihren Zielkonten – aus einem früheren Import oder mit gleichem Datum und Betrag – und werden daher übersprungen."
@@ -494,8 +494,8 @@ de:
       back_to_imports: Zurück zu Importen
       missing_merchant_warning_title: In diesem Export fehlen einige Händler
       missing_merchant_warning_description:
-        one: 1 Händlerverweis in dieser Datei zeigt auf einen Händler, der nicht enthalten ist. Das kann bei Exporten passieren, die erstellt wurden, bevor vom Anbieter zugewiesene Händler in Sure-Exporte aufgenommen wurden. Du kannst diesen Import trotzdem übernehmen – der betroffene Eintrag wird dann ohne Händler importiert, und du kannst ihn nachträglich zuordnen.
-        other: "%{count} Händlerverweise in dieser Datei zeigen auf Händler, die nicht enthalten sind. Das kann bei Exporten passieren, die erstellt wurden, bevor vom Anbieter zugewiesene Händler in Sure-Exporte aufgenommen wurden. Du kannst diesen Import trotzdem übernehmen – die betroffenen Einträge werden dann ohne Händler importiert, und du kannst sie nachträglich zuordnen."
+        one: 1 Händlerverweis in dieser Datei zeigt auf einen Händler, der nicht enthalten ist. Das kann bei Exporten passieren, die erstellt wurden, bevor vom Anbieter zugewiesene Händler in Triton-Finance-Exporte aufgenommen wurden. Du kannst diesen Import trotzdem übernehmen – der betroffene Eintrag wird dann ohne Händler importiert, und du kannst ihn nachträglich zuordnen.
+        other: "%{count} Händlerverweise in dieser Datei zeigen auf Händler, die nicht enthalten sind. Das kann bei Exporten passieren, die erstellt wurden, bevor vom Anbieter zugewiesene Händler in Triton-Finance-Exporte aufgenommen wurden. Du kannst diesen Import trotzdem übernehmen – die betroffenen Einträge werden dann ohne Händler importiert, und du kannst sie nachträglich zuordnen."
       skipped_recurring_description:
         one: 1 wiederkehrende Transaktion hat keinen Namen und ihr Händler fehlt, daher wird sie übersprungen. Automatisch erkannte wiederkehrende Transaktionen werden nach dem Import neu aufgebaut.
         other: "%{count} wiederkehrende Transaktionen haben keinen Namen und ihre Händler fehlen, daher werden sie übersprungen. Automatisch erkannte wiederkehrende Transaktionen werden nach dem Import neu aufgebaut."
@@ -582,7 +582,7 @@ de:
       check_status: Status prüfen
       description: Dein Import läuft. Den Stand siehst du im Import-Menü, oder du klickst auf „Status prüfen“, um die Seite zu aktualisieren. Du kannst die App währenddessen normal weiternutzen.
       title: Import läuft
-    configuration_locked: Die Daten dieses Imports sind bereits in Sure, daher lassen sich seine Dateien und Einstellungen nicht mehr ändern. Versuch es erneut, um ihn abzuschließen, oder lösche ihn, um neu zu beginnen.
+    configuration_locked: Die Daten dieses Imports sind bereits in Triton Finance, daher lassen sich seine Dateien und Einstellungen nicht mehr ändern. Versuch es erneut, um ihn abzuschließen, oder lösche ihn, um neu zu beginnen.
     mapping_labels:
       account: Konto
       account_type: Kontoart
@@ -622,7 +622,7 @@ de:
       pdf_import: PDF-Import
       qif_import: QIF-Import
       rule_import: Regelimport
-      sure_import: Sure-Import
+      triton_finance_import: Triton-Finance-Import
       trade_import: Trade-Import
       transaction_import: Transaktionsimport
       ynab_import: YNAB-Import
