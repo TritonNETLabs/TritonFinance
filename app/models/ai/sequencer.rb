@@ -135,7 +135,7 @@ module Ai::Sequencer
   # Runs an external assistant's turn with no new background request starting on this worker's local
   # hosts, one of which may serve the assistant's own models: its calls don't pass a gate. The
   # message has been sent, so it ends the typing hold. The turn holds no place, so a tool it calls
-  # in Sure never waits for it.
+  # in Triton Finance never waits for it.
   def external_chat(user)
     gates = local_endpoints.filter_map { gate_for(_1) }.uniq
     gates.each(&:hold_off_background)

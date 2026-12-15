@@ -139,7 +139,7 @@ class AiTransportContractTest < ActiveSupport::TestCase
       assert_equal 60, transport.send(:ruby_llm_context).config.request_timeout
     end
 
-    test "#{protocol}: RubyLLM's requests get Sure's TLS settings" do
+    test "#{protocol}: RubyLLM's requests get Triton Finance's TLS settings" do
       Ai::Transport::Http.stubs(:faraday_ssl_options).returns(verify: false)
       transport = Ai::Transport.for(endpoint(protocol))
       # The Faraday connection RubyLLM's own requests use (Provider#connection is :nodoc:, read here only).
@@ -178,8 +178,8 @@ class AiTransportContractTest < ActiveSupport::TestCase
   end
 
   # Faraday's own ENV lookup drops the port before matching NO_PROXY, so it would proxy a
-  # request Sure's resolver sends direct. RubyLLM's adapter applies Sure's decision instead.
-  test "RubyLLM's adapter connects as Sure's proxy resolver decides, port-qualified NO_PROXY included" do
+  # request Triton Finance's resolver sends direct. RubyLLM's adapter applies Triton Finance's decision instead.
+  test "RubyLLM's adapter connects as Triton Finance's proxy resolver decides, port-qualified NO_PROXY included" do
     with_env_overrides("HTTP_PROXY" => "http://proxy.internal:8888", "HTTPS_PROXY" => nil, "NO_PROXY" => "10.0.0.5:8080") do
       adapter = Ai::Transport::Http::ProxyNetHttp.new(->(_env) { })
       connect = ->(url) { adapter.send(:build_connection, Faraday::Env.from(url: URI(url), request: Faraday::RequestOptions.new)) }
@@ -273,8 +273,8 @@ class AiTransportContractTest < ActiveSupport::TestCase
   end
 
   # RubyLLM hides internal helpers from its documented API between releases (RubyLLM #1438). These are
-  # the public methods Sure relies on; an upgrade that drops one fails here, not in production.
-  test "the RubyLLM surface Sure uses is still public" do
+  # the public methods Triton Finance relies on; an upgrade that drops one fails here, not in production.
+  test "the RubyLLM surface Triton Finance uses is still public" do
     { RubyLLM => %i[context workflow with_owner render_prompt], RubyLLM::OpenTelemetry => %i[enable] }.each do |owner, methods|
       methods.each { assert owner.respond_to?(_1), "RubyLLM.#{_1}" }
     end
@@ -401,14 +401,14 @@ class AiTransportContractTest < ActiveSupport::TestCase
     RubyLLM.config.logger = ActiveSupport::Logger.new(output, level: Logger::DEBUG)
     stub_request(:post, "https://llm.example.test/v1/chat/completions")
       .to_return(status: 401, headers: { "Content-Type" => "application/json" },
-                 body: { error: { message: "Invalid API Key sk-sure-secret" } }.to_json)
-    model = ai_model(endpoint: ai_endpoint(api_key: "sk-sure-secret"))
+                 body: { error: { message: "Invalid API Key sk-triton-finance-secret" } }.to_json)
+    model = ai_model(endpoint: ai_endpoint(api_key: "sk-triton-finance-secret"))
 
     assert_raises(Ai::Error::Unauthorized) { Ai::Transport.for(model.endpoint).probe(model, :chat) }
 
     assert_match(%r{POST https://llm.example.test/v1/chat/completions}, output.string)
     assert_match(/Invalid API Key \[FILTERED\]/, output.string)
-    assert_no_match(/sk-sure-secret/, output.string)
+    assert_no_match(/sk-triton-finance-secret/, output.string)
     assert_no_match(Ai::Transport::Base::PROBE_PROMPT, output.string, "no request body")
   ensure
     RubyLLM.config.logger = rails_logger

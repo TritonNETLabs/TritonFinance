@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 import '../providers/privacy_provider.dart';
-import '../widgets/sure_logo.dart';
+import '../widgets/triton_finance_logo.dart';
 import 'chat_list_screen.dart';
 import 'dashboard_screen.dart';
 import 'intro_screen.dart';
@@ -132,7 +132,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         alignment: Alignment.topLeft,
         child: const Padding(
           padding: EdgeInsets.only(top: 12, left: 12),
-          child: SureLogo(),
+          child: TritonFinanceLogo(),
         ),
       ),
       actions: [

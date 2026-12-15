@@ -421,7 +421,7 @@ class RuleImportTest < ActiveSupport::TestCase
     assert_includes NotificationDelivery.where(rule: rule).pluck(:transaction_id), tea.id
   end
 
-  # Review of we-promise/sure#4150 (Codex, P1). The import clears the rule's
+  # The import clears the rule's
   # conditions with destroy_all before it saves, so a row with no conditions left
   # nothing for the rule to see changing, and a rule with no conditions matches
   # every transaction.
@@ -455,7 +455,7 @@ class RuleImportTest < ActiveSupport::TestCase
     assert_includes NotificationDelivery.where(rule: rule).pluck(:transaction_id), tea.id
   end
 
-  # Review of we-promise/sure#4150 (CodeRabbit). The import replaces every
+  # The import replaces every
   # condition, so each one reads as changing even when the row holds the same
   # criteria. Re-seeding then would record a match still waiting for the next run
   # as delivered, and it would never be emailed.

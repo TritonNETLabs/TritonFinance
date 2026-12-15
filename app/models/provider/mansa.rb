@@ -1,6 +1,6 @@
 # Mansa API (mansaapi.com) — African stock exchange data across the 20
 # exchanges Mansa tracks (NGX, JSE, NSE, GSE, BRVM, EGX, ...). Added because
-# none of Sure's existing securities providers cover NGX: TwelveData/
+# none of Triton Finance's existing securities providers cover NGX: TwelveData/
 # YahooFinance don't list it, and EODHD's own MIC-code map in this codebase
 # (see Provider::Eodhd::MIC_TO_EODHD_EXCHANGE) has no XNSA entry despite
 # EODHD's marketing pages listing Nigeria as a covered exchange generally —

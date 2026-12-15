@@ -3,7 +3,7 @@
 class IndexaCapitalAccount::ActivitiesProcessor
   include IndexaCapitalAccount::DataHelpers
 
-  # Map provider activity types to Sure activity labels
+  # Map provider activity types to Triton Finance activity labels
   # TODO: Customize for your provider's activity types
   ACTIVITY_TYPE_TO_LABEL = {
     "BUY" => "Buy",
@@ -198,9 +198,9 @@ class IndexaCapitalAccount::ActivitiesProcessor
     def normalize_cash_amount(amount, activity_type)
       case activity_type
       when "WITHDRAWAL", "TRANSFER_OUT", "FEE", "TAX"
-        amount.abs   # Money out should be positive in Sure
+        amount.abs   # Money out should be positive in Triton Finance
       when "CONTRIBUTION", "TRANSFER_IN", "DIVIDEND", "DIV", "INTEREST"
-        -amount.abs  # Money in should be negative in Sure
+        -amount.abs  # Money in should be negative in Triton Finance
       else
         amount
       end

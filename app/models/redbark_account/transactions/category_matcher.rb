@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Auto-matches a Redbark transaction's bank-assigned category to one of the family's
-# existing Sure categories. Mirrors MonobankAccount::Transactions::CategoryMatcher: a fast,
+# existing Triton Finance categories. Mirrors MonobankAccount::Transactions::CategoryMatcher: a fast,
 # cheap, high-confidence pass that never creates categories and never overwrites user data
 # (the import adapter applies the result via enrich_attribute, which respects locks). The
 # category table lives in RedbarkAccount::Transactions::CategoryTaxonomy, the MCC table in

@@ -43,7 +43,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
 
   test "enables MFA with valid code" do
     @user.setup_mfa!
-    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances")
+    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance")
 
     post mfa_path, params: { code: totp.now, password: user_password_test }
 
@@ -62,7 +62,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
 
   test "does not enable MFA when the audit log write fails" do
     @user.setup_mfa!
-    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances")
+    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance")
     SecurityAuditLog.stubs(:log_mfa_enabled!).raises(ActiveRecord::RecordInvalid.new(SecurityAuditLog.new))
 
     post mfa_path, params: { code: totp.now }
@@ -76,7 +76,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
   # before the guard this fell into disable_mfa! and wiped the whole setup.
   test "resubmitting the enrollment code does not tear down the finished setup" do
     @user.setup_mfa!
-    code = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances").now
+    code = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance").now
 
     post mfa_path, params: { code: code, password: user_password_test }
     assert_response :success
@@ -102,7 +102,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
   # the user can enter the next code instead of restarting setup.
   test "a replayed enrollment code keeps the pending secret" do
     @user.setup_mfa!
-    code = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances").now
+    code = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance").now
     assert @user.verify_otp?(code), "simulates the concurrent submit that claimed the step first"
     secret = @user.otp_secret
 
@@ -178,7 +178,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to verify_mfa_path
     assert_equal @user.id, session[:mfa_user_id]
 
-    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances")
+    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance")
 
     post verify_mfa_path, params: { code: totp.now }
 
@@ -195,7 +195,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to verify_mfa_path
     assert_equal @user.id, session[:mfa_user_id]
 
-    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances")
+    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance")
     @user.update_column(:active, false)
 
     assert_no_difference -> { Session.where(user_id: @user.id).count } do
@@ -212,7 +212,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
     post sessions_path, params: { email: @user.email, password: user_password_test }
     assert_redirected_to verify_mfa_path
 
-    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances")
+    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance")
     User.find(@user.id).update!(password: "NewSecure1!pass", password_confirmation: "NewSecure1!pass")
 
     assert_no_difference -> { Session.where(user_id: @user.id).count } do
@@ -258,7 +258,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
     # Frozen so the code cannot expire between generating and submitting it.
     freeze_time do
       post sessions_path, params: { email: @user.email, password: user_password_test }
-      code = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances").now
+      code = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance").now
 
       # Forgery protection is on, as in production: the first submit rotates the
       # session, so the repeat submit arrives with a token that no longer verifies.
@@ -494,7 +494,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
     @user.enable_mfa!
     sign_out
 
-    impersonator = users(:sure_support_staff)
+    impersonator = users(:triton_finance_support_staff)
     sign_in impersonator
     post join_impersonation_sessions_path, params: { impersonation_session_id: impersonation_sessions(:in_progress).id }
     assert_response :redirect
@@ -534,7 +534,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
   # session can strip the second factor.
   test "enabling MFA requires the password" do
     @user.setup_mfa!
-    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances")
+    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance")
 
     post mfa_path, params: { code: totp.now, password: "wrong-password" }
 
@@ -545,7 +545,7 @@ class MfaControllerTest < ActionDispatch::IntegrationTest
   test "a wrong password while enabling does not discard the setup in progress" do
     @user.setup_mfa!
     secret = @user.otp_secret
-    totp = ROTP::TOTP.new(secret, issuer: "Sure Finances")
+    totp = ROTP::TOTP.new(secret, issuer: "Triton Finance")
 
     post mfa_path, params: { code: totp.now, password: "wrong-password" }
 

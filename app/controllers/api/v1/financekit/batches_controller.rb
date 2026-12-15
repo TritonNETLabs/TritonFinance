@@ -17,7 +17,7 @@ class Api::V1::Financekit::BatchesController < ActionController::API
     item = authenticated_item!
 
     batch = FinancekitBatch.accept!(item, limited_body,
-      claimed_digest: request.headers["X-Sure-Payload-SHA256"],
+      claimed_digest: request.headers["X-Triton-Finance-Payload-SHA256"],
       idempotency_key: request.headers["Idempotency-Key"])
     render json: batch.receipt, status: :accepted
   end

@@ -79,7 +79,7 @@ class SophtronAccount < ApplicationRecord
     end
   end
 
-  # The provider balance before Sure applies its sign convention.
+  # The provider balance before Triton Finance applies its sign convention.
   #
   # @return [Numeric]
   def observed_balance

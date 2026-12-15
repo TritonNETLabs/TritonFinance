@@ -12,7 +12,7 @@ class Provider::Brex
   # Transaction syncs are date-window bounded; this is only a runaway cursor guard.
   MAX_PAGES = 25
 
-  headers "User-Agent" => "Sure Finance Brex Client"
+  headers "User-Agent" => "Triton Finance Brex Client"
   # The credential travels in a custom header, and HTTParty resends custom
   # headers on a redirect; its host-change protection covers basic_auth only.
   # A redirect off the allow-listed host would carry the token with it, so

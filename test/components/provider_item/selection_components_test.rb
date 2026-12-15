@@ -10,7 +10,7 @@ class ProviderItem::SelectionComponentsTest < ActiveSupport::TestCase
     Current.stubs(:user).returns(users(:family_admin))
     # The new-account dialogs name the product; pin it so a PRODUCT_NAME set
     # in the environment does not change the snapshots.
-    Rails.configuration.x.stubs(:product_name).returns("Sure")
+    Rails.configuration.x.stubs(:product_name).returns("Triton Finance")
     @accounts = [
       { id: "cash_acc_1", name: "Brex Operating", account_kind: "cash", current_balance: { amount: 125_000, currency: "USD" }, status: "ACTIVE" },
       { id: "card_acc_1", name: "", account_kind: "card", status: "ACTIVE" }

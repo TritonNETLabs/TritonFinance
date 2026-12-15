@@ -130,9 +130,9 @@ class SophtronAccount::Processor
       false
     end
 
-    # Converts a Sophtron balance into Sure's stored sign.
+    # Converts a Sophtron balance into Triton Finance's stored sign.
     #
-    # Sure stores liability debt as a positive amount. Automatic mode keeps
+    # Triton Finance stores liability debt as a positive amount. Automatic mode keeps
     # the historical flip for credit cards and loans. An explicit credit card
     # override is authoritative because some Sophtron institutions already
     # report debt as positive and others report it as negative.

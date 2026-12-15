@@ -1,16 +1,16 @@
-# Works out the balance valuations Sure needs to reproduce an account's
+# Works out the balance valuations Triton Finance needs to reproduce an account's
 # Monarch balance history.
 #
-# Sure's forward calculator carries a balance from day to day by applying
+# Triton Finance's forward calculator carries a balance from day to day by applying
 # transactions, and a valuation sets the balance outright on its date. So a
 # valuation is only needed where Monarch's balance differs from what the
 # transactions already give. Everything here uses Monarch's signs: balances
 # are negative for amounts owed, and flows are net transaction amounts with
 # inflows positive.
 #
-# An account that already exists in Sure brings its own entries. Its
+# An account that already exists in Triton Finance brings its own entries. Its
 # valuations are fixed: where one disagrees with Monarch on the same day,
-# Sure's value is kept and the day is reported as a conflict. Its transactions
+# Triton Finance's value is kept and the day is reported as a conflict. Its transactions
 # count toward the balance like imported ones.
 class MonarchImport::BalanceHistory
   attr_reader :conflicts
@@ -42,7 +42,7 @@ class MonarchImport::BalanceHistory
     (anchors.reject { |date, _| date == as_of } + [ [ as_of, balance ] ]).sort_by(&:first)
   end
 
-  # { date => balance } the way Sure's forward calculator derives it, on every
+  # { date => balance } the way Triton Finance's forward calculator derives it, on every
   # date with an entry and on through. Between those dates the balance holds.
   def replay(anchors = self.anchors, through: nil)
     valuations = @existing_valuations.merge(anchors.to_h)

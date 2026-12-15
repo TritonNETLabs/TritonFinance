@@ -45,7 +45,7 @@ class Assistant::Function::GetTransactions < Assistant::Function
         - `rail` is how the money moved ("card", "direct_debit", "transfer",
           "withdrawal", "cheque", "fee", "loan_payment", "refund"), read from
           the label. `rail: "refund"` is the only signal that an inflow is money
-          coming back rather than earnings, since Sure stores no refund link.
+          coming back rather than earnings, since Triton Finance stores no refund link.
         - `operation_date` is the date printed in the bank label, present only
           when it differs from `date`. `date` is whatever the provider supplied
           and is often the settlement date, so use `operation_date` when the

@@ -212,7 +212,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
     assert_equal "Jar", jar.name
   end
 
-  # A new balance Sure could not save (a database error, here an amount beyond
+  # A new balance Triton Finance could not save (a database error, here an amount beyond
   # the column) stayed in the item's balances as an unsaved record, and the
   # import crashed on it ("comparison of WiseAccount with WiseAccount failed")
   # instead of counting it and storing the other balances' rows.
@@ -538,7 +538,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
                  eur.current_account.entries.where(source: "wise").pluck(:external_id, :amount).to_h)
   end
 
-  test "reports a transfer in a status Sure does not book once" do
+  test "reports a transfer in a status Triton Finance does not book once" do
     stuck = build_transfer(id: 20).merge("status" => "unknown")
     provider = FakeWiseProvider.new(transfers: [ stuck ], transfer_details: { "20" => stuck },
                                     raise_on: { get_balance_statements: statements_forbidden })
@@ -554,7 +554,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
   end
 
   # Known limitation: Wise does not say whether a pay-in was drawn from
-  # another balance ("send to myself"), so Sure books only its credit and
+  # another balance ("send to myself"), so Triton Finance books only its credit and
   # says so once.
   test "reports a pay-in whose activity shows a debit or another currency once" do
     balances = [ %w[GBP 77777000], %w[USD 77777001] ].each_with_index.map do |(currency, recipient_id), i|
@@ -1396,7 +1396,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
   end
 
   # Consecutive statement rows chain through their runningBalance. A break
-  # (CARD-2, which its fee would explain) tells support Sure may read the
+  # (CARD-2, which its fee would explain) tells support Triton Finance may read the
   # amounts wrongly; the credit's amount, already net of its fee, chains, and
   # so do two rows of the same second whatever their order.
   test "tells support when statement rows do not follow on from the running balance" do
@@ -1520,9 +1520,9 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
   end
 
   # A sync that fetched the whole history again lifts the clean-up's cap only
-  # for the entries a row Sure holds can have booked, never for every stale
+  # for the entries a row Triton Finance holds can have booked, never for every stale
   # entry: here Wise entries no row of the item explains.
-  test "lifts the clean-up's cap only for the entries a row Sure holds explains" do
+  test "lifts the clean-up's cap only for the entries a row Triton Finance holds explains" do
     usd = @wise_item.wise_accounts.create!(balance_id: "10000001", name: "Wise USD", currency: "USD", raw_payload: { "type" => "STANDARD" })
     account = link_account(usd).current_account
     history = (1..12).map do |i|
@@ -2034,7 +2034,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
     assert_equal 2, Transfer.where(status: "confirmed").count
   end
 
-  # With only the GBP jar of that name known (the EUR one closed before Sure
+  # With only the GBP jar of that name known (the EUR one closed before Triton Finance
   # saw it), a deposit credited in EUR is not taken out of the GBP jar, also
   # where a stored copy says it went there (as an earlier build decided), and
   # the GBP balance books its debit.
@@ -2183,7 +2183,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
   end
 
   # A jar takes no row from before Wise opened it, such as interest stored
-  # on the balance that earned it before Sure kept where rows went.
+  # on the balance that earned it before Triton Finance kept where rows went.
   test "leaves interest from before a jar was opened on the balance that earned it" do
     interest = holding_activity("interest_gbp", "BALANCE_INTEREST", "<positive>+ 0.10 GBP</positive>", created_on: 10.days.ago.utc.iso8601(3))
     @wise_item.wise_accounts.create!(balance_id: "20000002", currency: "GBP", name: "Wise GBP", raw_payload: { "type" => "STANDARD" },
@@ -2220,7 +2220,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
   end
 
   # A jar linked after the first sync books the moves that sync stored, and
-  # the leg of a withdrawal Sure had booked on the wrong side is renamed in
+  # the leg of a withdrawal Triton Finance had booked on the wrong side is renamed in
   # place, so both link.
   test "a jar linked after the first sync books its stored moves and renames a leg booked on the wrong side" do
     jar = jar_balance("10000002", "EUR", "Holiday", 250)
@@ -2296,8 +2296,8 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
 
   # A deposit into the account details from a bank or another Wise profile has
   # no /v1/transfers row, so its activity is booked; the activity of a
-  # transfer Sure has only enriches that transfer.
-  test "books a deposit for no transfer Sure has, and only attaches one for a transfer it has" do
+  # transfer Triton Finance has only enriches that transfer.
+  test "books a deposit for no transfer Triton Finance has, and only attaches one for a transfer it has" do
     top_up = build_transfer(id: 9000000104, target_account: 99999001)
     matched = build_transfer_activity(9000000104, primary: "<positive>+ 100 EUR</positive>").merge("type" => "BALANCE_DEPOSIT")
     deposit = build_transfer_activity(77001, id: "bank_deposit", primary: "<positive>+ 450 EUR</positive>").merge("type" => "BALANCE_DEPOSIT")
@@ -2369,7 +2369,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
 
   # Transfers are listed before activities, so a top-up created in between was
   # missing from the list, booked from its activity, then once more from its
-  # transfer on the next sync. A credit for a transfer Sure does not have,
+  # transfer on the next sync. A credit for a transfer Triton Finance does not have,
   # created after the list was read, now waits for the next sync's list (and
   # no balance is replayed meanwhile).
   test "books a top-up created after the transfer list was read once, from its transfer" do
@@ -2418,7 +2418,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
     end
   end
 
-  test "drops a stored deposit once Sure has the transfer it belongs to" do
+  test "drops a stored deposit once Triton Finance has the transfer it belongs to" do
     deposit = build_transfer_activity(77001, id: "bank_deposit", primary: "<positive>+ 450 EUR</positive>").merge("type" => "BALANCE_DEPOSIT")
     eur = @wise_item.wise_accounts.create!(balance_id: "10000001", name: "Wise EUR", currency: "EUR",
                                            raw_payload: { "type" => "STANDARD", "recipient_id" => 99999001 },
@@ -2431,7 +2431,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
     assert_equal [ 77001 ], eur.reload.raw_transactions_payload.map { |row| row["id"] }
   end
 
-  # Wrapper types move money as transfers Sure already imports, and the rest
+  # Wrapper types move money as transfers Triton Finance already imports, and the rest
   # have not been seen; none is booked.
   # Booked in full on the first balance the payment lists, which support
   # should know is an estimate.
@@ -2447,7 +2447,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
     assert_equal [ "warn", 1 ], [ note.level, note.metadata["foreign_split_count"] ]
   end
 
-  test "stores no activity Sure cannot book and reports them once per sync" do
+  test "stores no activity Triton Finance cannot book and reports them once per sync" do
     activities = [
       build_card_activity("card_check", "0 EUR", type: "CARD_CHECK", status: "CANCELLED"),
       build_card_activity("scheduled_1", "50 EUR", type: "SCHEDULED_SEND_ORDER", resource_type: "SEND_ORDER"),
@@ -2677,7 +2677,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
     assert_equal [ [ "GBP", 7102 ] ], funding_marks
   end
 
-  # GBP got a 90 top-up and a 4 GBP fee refund (a type Sure does not book),
+  # GBP got a 90 top-up and a 4 GBP fee refund (a type Triton Finance does not book),
   # paid a 93 GBP payout from the balance, got 12 more and paid 7.42 GBP of a
   # 150 EUR cash withdrawal the euro balance paid the rest of. EUR has a jar,
   # so it is not replayed. GBP reconciled only by giving its leftover to that
@@ -2699,7 +2699,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
   end
 
   # As above, but the euro balance is replayed (it paid 145 EUR of the
-  # withdrawal) and Sure knows no EUR/GBP rate. GBP reconciled only with the
+  # withdrawal) and Triton Finance knows no EUR/GBP rate. GBP reconciled only with the
   # payout taken as externally funded and a 96.42 GBP share no rate bounds; it
   # kept the payout booked and the share was written too, so GBP booked the 93
   # twice (-87.42 for a live 5.58). Now the withdrawal keeps its parts (none):
@@ -2748,7 +2748,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
   test "replays only balances whose rows can hold everything that moved them" do
     jar = { "id" => 60000009, "type" => "SAVINGS", "currency" => "GBP", "name" => "Holiday",
             "amount" => { "value" => 0.0, "currency" => "GBP" }, "totalWorth" => { "value" => 0.0, "currency" => "GBP" } }
-    # A credit for a transfer Sure does not have, after the payout.
+    # A credit for a transfer Triton Finance does not have, after the payout.
     deposit = build_transfer_activity(99001, id: "bank_deposit", primary: "<positive>+ 30 GBP</positive>",
                                              created_on: "2026-07-16T10:00:00.000Z").merge("type" => "BALANCE_DEPOSIT")
     # Older than the payout balance, which takes every row (a currency Wise
@@ -3574,7 +3574,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
     end
 
     # What a token Wise asks for SCA gets for every statement without an SCA
-    # key: 403 with Wise's SCA challenge, which Sure cannot sign. With a key,
+    # key: 403 with Wise's SCA challenge, which Triton Finance cannot sign. With a key,
     # what Wise answers to the signed retry.
     def statements_challenged
       Provider::Wise::WiseError.new("Access forbidden — check token permissions", :access_forbidden, sca_challenged: true)
@@ -3749,7 +3749,7 @@ class WiseItem::ImporterTest < ActiveSupport::TestCase
     end
 
     # The split withdrawal scenario: GBP got a 90 top-up and a 4 GBP fee
-    # refund (a type Sure does not book), paid a 93 GBP payout from the
+    # refund (a type Triton Finance does not book), paid a 93 GBP payout from the
     # balance, got 12 more, and paid what the euro balance did not of a
     # 150 EUR cash withdrawal; the euro balance got eur_top_up just before.
     # Wise holds GBP 5.58 and EUR 0.

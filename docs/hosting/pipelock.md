@@ -1,25 +1,25 @@
 # Pipelock: AI Agent Security Proxy
 
-[Pipelock](https://github.com/pipelab-org/pipelock) is an optional security proxy that scans AI agent traffic flowing through Sure. It protects against secret exfiltration, prompt injection, and tool poisoning.
+[Pipelock](https://github.com/pipelab-org/pipelock) is an optional security proxy that scans AI agent traffic flowing through Triton Finance. It protects against secret exfiltration, prompt injection, and tool poisoning.
 
 ## What Pipelock does
 
-Pipelock runs as a separate proxy service alongside Sure with two listeners:
+Pipelock runs as a separate proxy service alongside Triton Finance with two listeners:
 
 | Listener | Port | Direction | What it scans |
 |----------|------|-----------|---------------|
-| Forward proxy | 8888 | Outbound (Sure to LLM) | Destination, SSRF, rate, budget, CONNECT-header DLP, and receipt controls for HTTPS tunnels |
-| MCP reverse proxy | 8889 | Inbound (agent to Sure /mcp) | Prompt injection, tool poisoning, DLP |
+| Forward proxy | 8888 | Outbound (Triton Finance to LLM) | Destination, SSRF, rate, budget, CONNECT-header DLP, and receipt controls for HTTPS tunnels |
+| MCP reverse proxy | 8889 | Inbound (agent to Triton Finance /mcp) | Prompt injection, tool poisoning, DLP |
 
 ### Forward proxy (outbound)
 
-When `HTTPS_PROXY=http://pipelock:8888` is set, outbound HTTPS requests from clients that honor the variable are routed through Pipelock. The default Sure examples don't configure TLS interception, so Pipelock can control the tunnel destination and connection but can't read encrypted request or response bodies. Body scanning requires TLS interception plus installing Pipelock's CA in the client container.
+When `HTTPS_PROXY=http://pipelock:8888` is set, outbound HTTPS requests from clients that honor the variable are routed through Pipelock. The default Triton Finance examples don't configure TLS interception, so Pipelock can control the tunnel destination and connection but can't read encrypted request or response bodies. Body scanning requires TLS interception plus installing Pipelock's CA in the client container.
 
 Faraday-based OpenAI calls honor the proxy variables. Some provider clients may open direct connections, and Docker Compose doesn't enforce a network route that prevents bypass.
 
 ### MCP reverse proxy (inbound)
 
-External AI assistants that call Sure's `/mcp` endpoint should connect through Pipelock on port 8889 instead of directly to port 3000. Pipelock scans:
+External AI assistants that call Triton Finance's `/mcp` endpoint should connect through Pipelock on port 8889 instead of directly to port 3000. Pipelock scans:
 
 - Tool call arguments (DLP, shell obfuscation detection)
 - Tool responses (injection payloads)
@@ -32,8 +32,8 @@ The `compose.example.ai.yml` file includes Pipelock. To use it:
 
 1. Download the compose file and Pipelock config:
    ```bash
-   curl -fsSL -o compose.ai.yml https://github.com/we-promise/sure/releases/latest/download/compose.example.ai.yml
-   curl -fsSL -o pipelock.example.yaml https://github.com/we-promise/sure/releases/latest/download/pipelock.example.yaml
+   curl -fsSL -o compose.ai.yml https://github.com/tritonnetlabs/TritonFinance/releases/latest/download/compose.example.ai.yml
+   curl -fsSL -o pipelock.example.yaml https://github.com/tritonnetlabs/TritonFinance/releases/latest/download/pipelock.example.yaml
    ```
 
 2. Make sure `.env` has a `SECRET_KEY_BASE` unique to your install; the stack will not start without one. On a new install, set one as described in [Configure your environment](docker.md#step-3-required-configure-your-environment). An existing install keeps the key it already runs with; see [Upgrading an install that is already running](docker.md#upgrading-an-install-that-is-already-running-keep-your-secret_key_base).
@@ -58,7 +58,7 @@ The `compose.example.ai.yml` file includes Pipelock. To use it:
    # --out must be an absolute path inside the container. The key is written
    # 0600 owned by uid 1000, which is the user the Pipelock proxy runs as.
    docker run --rm -v "$PWD/pipelock-keys:/keys" ghcr.io/pipelab-org/pipelock:3.8.0@sha256:9ac2bdf26ca104a5b2f5dfe4e90f0396ec9feb554152d50aac42f75ec268197f \
-     signing key generate --purpose receipt-signing --out /keys/flight-recorder-signing.key --id sure-compose
+     signing key generate --purpose receipt-signing --out /keys/flight-recorder-signing.key --id triton-finance-compose
    ```
 
    If your host user is not uid 1000, use this variant instead so the mounted key and evidence directory are readable and writable by the same user that runs the Pipelock service. `compose.example.ai.yml` already has `user: "${PIPELOCK_UID:-1000}:${PIPELOCK_GID:-1000}"` on the `pipelock` service, so export those variables in the same shell before restarting, or put them in your `.env` file:
@@ -66,7 +66,7 @@ The `compose.example.ai.yml` file includes Pipelock. To use it:
    ```bash
    export PIPELOCK_UID="$(id -u)" PIPELOCK_GID="$(id -g)"
    docker run --rm --user "$PIPELOCK_UID:$PIPELOCK_GID" -v "$PWD/pipelock-keys:/keys" ghcr.io/pipelab-org/pipelock:3.8.0@sha256:9ac2bdf26ca104a5b2f5dfe4e90f0396ec9feb554152d50aac42f75ec268197f \
-     signing key generate --purpose receipt-signing --out /keys/flight-recorder-signing.key --id sure-compose
+     signing key generate --purpose receipt-signing --out /keys/flight-recorder-signing.key --id triton-finance-compose
    ```
 
    Then uncomment the `pipelock-evidence` and `pipelock-keys` volume mounts in `compose.example.ai.yml`, uncomment `flight_recorder.dir` and `flight_recorder.signing_key_path` in `pipelock.example.yaml`, and restart Pipelock from the same shell if you exported `PIPELOCK_UID` and `PIPELOCK_GID`:
@@ -98,7 +98,7 @@ MCP_USER_EMAIL=your@email.com
 
 ### MCP listener authentication
 
-Pipelock 3.2 and later refuse to start a non-loopback MCP listener unless it has a listener token or the `--mcp-allow-unauthenticated` acknowledgement. The example uses the acknowledgement: Sure's `/mcp` still requires its own token, `/mcp` is already reachable on port 3000, and OAuth-only MCP clients can't send the extra header a listener token needs.
+Pipelock 3.2 and later refuse to start a non-loopback MCP listener unless it has a listener token or the `--mcp-allow-unauthenticated` acknowledgement. The example uses the acknowledgement: Triton Finance's `/mcp` still requires its own token, `/mcp` is already reachable on port 3000, and OAuth-only MCP clients can't send the extra header a listener token needs.
 
 To require a listener token in Docker Compose:
 
@@ -110,7 +110,7 @@ To require a listener token in Docker Compose:
 
 In Helm, set `pipelock.mcpProxy.authTokenSecret.name` to a Secret holding the token (key `token`, or set `authTokenSecret.key`). The pod's `fsGroup` (1000 by default) is what lets Pipelock read the mounted Secret; keep it if you override `podSecurityContext`.
 
-Clients then send `Proxy-Authorization: Bearer <listener token>` alongside their usual `Authorization: Bearer <MCP_API_TOKEN>` for Sure. Without the listener token Pipelock answers `407 Proxy Authentication Required`.
+Clients then send `Proxy-Authorization: Bearer <listener token>` alongside their usual `Authorization: Bearer <MCP_API_TOKEN>` for Triton Finance. Without the listener token Pipelock answers `407 Proxy Authentication Required`.
 
 ### Running without Pipelock
 
@@ -132,7 +132,7 @@ pipelock:
 
 This creates a separate Deployment, Service, and ConfigMap. The chart auto-injects `HTTPS_PROXY`/`HTTP_PROXY`/`NO_PROXY` into web and worker pods.
 
-Sure pins Pipelock 3.8.0 by tag and multi-architecture image digest. Read the [Pipelock release notes](https://github.com/pipelab-org/pipelock/releases/tag/v3.8.0) before overriding that pin.
+Triton Finance pins Pipelock 3.8.0 by tag and multi-architecture image digest. Read the [Pipelock release notes](https://github.com/pipelab-org/pipelock/releases/tag/v3.8.0) before overriding that pin.
 
 ### Signed action receipts
 
@@ -142,16 +142,16 @@ The chart exposes `pipelock.flightRecorder`, but recording is inert until you mo
 
 ```bash
 # --out must be an absolute path; "$PWD/..." writes the key into the current directory.
-pipelock signing key generate --purpose receipt-signing --out "$PWD/flight-recorder-signing.key" --id sure-k8s
-kubectl create namespace sure
-kubectl create secret generic sure-pipelock-receipts \
-  --namespace sure \
+pipelock signing key generate --purpose receipt-signing --out "$PWD/flight-recorder-signing.key" --id triton-finance-k8s
+kubectl create namespace triton-finance
+kubectl create secret generic triton-finance-pipelock-receipts \
+  --namespace triton-finance \
   --from-file=flight-recorder-signing.key=./flight-recorder-signing.key
 ```
 
-If you don't have the `pipelock` binary installed, generate the key with the pinned image instead: `docker run --rm -v "$PWD:/out" ghcr.io/pipelab-org/pipelock:3.8.0@sha256:9ac2bdf26ca104a5b2f5dfe4e90f0396ec9feb554152d50aac42f75ec268197f signing key generate --purpose receipt-signing --out /out/flight-recorder-signing.key --id sure-k8s`.
+If you don't have the `pipelock` binary installed, generate the key with the pinned image instead: `docker run --rm -v "$PWD:/out" ghcr.io/pipelab-org/pipelock:3.8.0@sha256:9ac2bdf26ca104a5b2f5dfe4e90f0396ec9feb554152d50aac42f75ec268197f signing key generate --purpose receipt-signing --out /out/flight-recorder-signing.key --id triton-finance-k8s`.
 
-Example Helm values using an existing PVC named `sure-pipelock-evidence`:
+Example Helm values using an existing PVC named `triton-finance-pipelock-evidence`:
 
 ```yaml
 pipelock:
@@ -165,10 +165,10 @@ pipelock:
   extraVolumes:
     - name: pipelock-evidence
       persistentVolumeClaim:
-        claimName: sure-pipelock-evidence
+        claimName: triton-finance-pipelock-evidence
     - name: pipelock-receipt-key
       secret:
-        secretName: sure-pipelock-receipts
+        secretName: triton-finance-pipelock-receipts
         # 0440 (group-read), not 0400: the chart runs Pipelock as uid 1000 with
         # fsGroup 1000, so the secret file is owned root:1000. A 0400 file would
         # be unreadable by the non-root process and Pipelock would crash on
@@ -209,7 +209,7 @@ pipelock:
 Or port-forward for testing:
 
 ```bash
-kubectl port-forward svc/sure-pipelock 8889:8889 -n sure
+kubectl port-forward svc/triton-finance-pipelock 8889:8889 -n triton-finance
 ```
 
 ### Monitoring
@@ -238,7 +238,7 @@ pipelock:
     maxUnavailable: 1
 ```
 
-See the [Helm chart README](../../charts/sure/README.md#pipelock-ai-agent-security-proxy) for all configuration options.
+See the [Helm chart README](../../charts/triton-finance/README.md#pipelock-ai-agent-security-proxy) for all configuration options.
 
 ## Pipelock configuration file
 
@@ -319,7 +319,7 @@ If requests are being incorrectly blocked, switch to `audit` mode in the config 
 mode: audit
 ```
 
-### MCP requests not reaching Sure
+### MCP requests not reaching Triton Finance
 
 Verify the MCP upstream is configured correctly:
 ```bash
@@ -327,7 +327,7 @@ Verify the MCP upstream is configured correctly:
 docker compose -f compose.ai.yml exec pipelock /pipelock healthcheck --addr 127.0.0.1:8888
 ```
 
-Check that `MCP_API_TOKEN` and `MCP_USER_EMAIL` are set in your `.env` file and that the email matches an existing Sure user.
+Check that `MCP_API_TOKEN` and `MCP_USER_EMAIL` are set in your `.env` file and that the email matches an existing Triton Finance user.
 
 ### Receipts are not being written
 

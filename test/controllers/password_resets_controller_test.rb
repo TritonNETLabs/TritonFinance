@@ -111,20 +111,20 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
 
     get new_password_reset_path
     assert_redirected_to new_session_path
-    assert_equal "Password reset via Sure is disabled. Please reset your password through your identity provider.", flash[:alert]
+    assert_equal "Password reset via Triton Finance is disabled. Please reset your password through your identity provider.", flash[:alert]
 
     post password_reset_path, params: { email: @user.email }
     assert_redirected_to new_session_path
-    assert_equal "Password reset via Sure is disabled. Please reset your password through your identity provider.", flash[:alert]
+    assert_equal "Password reset via Triton Finance is disabled. Please reset your password through your identity provider.", flash[:alert]
 
     get edit_password_reset_path(token: @user.generate_token_for(:password_reset))
     assert_redirected_to new_session_path
-    assert_equal "Password reset via Sure is disabled. Please reset your password through your identity provider.", flash[:alert]
+    assert_equal "Password reset via Triton Finance is disabled. Please reset your password through your identity provider.", flash[:alert]
 
     patch password_reset_path(token: @user.generate_token_for(:password_reset)),
       params: { user: { password: "password", password_confirmation: "password" } }
     assert_redirected_to new_session_path
-    assert_equal "Password reset via Sure is disabled. Please reset your password through your identity provider.", flash[:alert]
+    assert_equal "Password reset via Triton Finance is disabled. Please reset your password through your identity provider.", flash[:alert]
   end
 
   # Security: SSO-only users should not receive password reset emails
@@ -179,7 +179,7 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "update revokes the user's OAuth tokens and grants, so a refresh token stops working" do
-    oauth_app = Doorkeeper::Application.create!(name: "Sure Mobile", redirect_uri: "https://client.example.com/callback", scopes: "read_write")
+    oauth_app = Doorkeeper::Application.create!(name: "Triton Finance Mobile", redirect_uri: "https://client.example.com/callback", scopes: "read_write")
     access_token = Doorkeeper::AccessToken.create!(application: oauth_app, resource_owner_id: @user.id, expires_in: 2.hours, scopes: "read_write", use_refresh_token: true)
     refresh_token = access_token.plaintext_refresh_token
     grant = Doorkeeper::AccessGrant.create!(application: oauth_app, resource_owner_id: @user.id, expires_in: 10.minutes, redirect_uri: oauth_app.redirect_uri, scopes: "read_write")
@@ -197,7 +197,7 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a rejected reset leaves the user's OAuth tokens alone" do
-    oauth_app = Doorkeeper::Application.create!(name: "Sure Mobile", redirect_uri: "https://client.example.com/callback", scopes: "read_write")
+    oauth_app = Doorkeeper::Application.create!(name: "Triton Finance Mobile", redirect_uri: "https://client.example.com/callback", scopes: "read_write")
     access_token = Doorkeeper::AccessToken.create!(application: oauth_app, resource_owner_id: @user.id, expires_in: 2.hours, scopes: "read_write")
 
     patch password_reset_path(token: @user.generate_token_for(:password_reset)),

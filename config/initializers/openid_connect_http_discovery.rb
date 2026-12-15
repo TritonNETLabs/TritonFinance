@@ -12,7 +12,6 @@
 # never drops an explicit port or reuses an https:// issuer's cached metadata.
 #
 # Verified against openid_connect 2.3.1 / swd 2.0.3 - revisit if those are upgraded.
-# See https://github.com/we-promise/sure/issues/2844.
 require "openid_connect"
 
 module OpenIDConnect

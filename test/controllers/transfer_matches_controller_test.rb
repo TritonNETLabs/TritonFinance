@@ -145,7 +145,7 @@ class TransferMatchesControllerTest < ActionDispatch::IntegrationTest
     assert_equal category, outflow_txn.category
   end
 
-  # we-promise/sure#4226: marking a synced bank outflow as a transfer to a
+  # Marking a synced bank outflow as a transfer to a
   # manual account creates the deposit there, which must resolve its pledge.
   test "matching an outflow to a new inflow on a pledged account resolves the pledge" do
     investment = accounts(:investment)

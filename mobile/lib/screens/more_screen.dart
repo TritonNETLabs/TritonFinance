@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_tokens.dart';
-import '../widgets/sure_list_group.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_tokens.dart';
+import '../widgets/triton_finance_list_group.dart';
 import 'budgets_screen.dart';
 import 'calendar_screen.dart';
 import 'cash_flow_screen.dart';
@@ -22,9 +22,9 @@ class MoreScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            SureListGroup(
+            TritonFinanceListGroup(
               children: [
-                SureListRow(
+                TritonFinanceListRow(
                   leading: _iconBadge(context, Icons.pie_chart_outline),
                   title: l.moreBudgets,
                   subtitle: l.moreBudgetsSubtitle,
@@ -38,7 +38,7 @@ class MoreScreen extends StatelessWidget {
                     );
                   },
                 ),
-                SureListRow(
+                TritonFinanceListRow(
                   leading: _iconBadge(context, Icons.calendar_month),
                   title: l.moreCalendar,
                   subtitle: l.moreCalendarSubtitle,
@@ -52,7 +52,7 @@ class MoreScreen extends StatelessWidget {
                     );
                   },
                 ),
-                SureListRow(
+                TritonFinanceListRow(
                   leading: _iconBadge(context, Icons.insights),
                   title: l.moreCashFlow,
                   subtitle: l.moreCashFlowSubtitle,
@@ -66,7 +66,7 @@ class MoreScreen extends StatelessWidget {
                     );
                   },
                 ),
-                SureListRow(
+                TritonFinanceListRow(
                   leading: _iconBadge(context, Icons.receipt_long),
                   title: l.moreRecentTransactions,
                   subtitle: l.moreRecentTransactionsSubtitle,
@@ -89,12 +89,12 @@ class MoreScreen extends StatelessWidget {
   }
 
   Widget _iconBadge(BuildContext context, IconData icon) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: palette.surfaceInset,
-        borderRadius: BorderRadius.circular(SureTokens.radiusMd),
+        borderRadius: BorderRadius.circular(TritonFinanceTokens.radiusMd),
       ),
       child: Icon(icon, color: palette.textPrimary),
     );

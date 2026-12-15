@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/models/budget.dart';
+import 'package:triton_finance_mobile/models/budget.dart';
 
 import '../support/budget_fixtures.dart';
 

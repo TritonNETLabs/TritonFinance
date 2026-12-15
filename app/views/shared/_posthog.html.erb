@@ -5,7 +5,7 @@
         defaults: '2025-11-30',
         person_profiles: 'always', // or 'identified_only'
         loaded: function(client) {
-            client.register({ sure_version: <%= raw json_escape(Sure.version.to_s.to_json) %> });
+            client.register({ triton_finance_version: <%= raw json_escape(TritonFinance.version.to_s.to_json) %> });
             document.dispatchEvent(new Event('posthog:ready'));
         },
     })

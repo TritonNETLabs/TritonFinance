@@ -485,7 +485,7 @@ class HoldingTest < ActiveSupport::TestCase
     end
   end
 
-  # Known divergence, out of scope here (we-promise/sure#2012): with no rate
+  # Known divergence, out of scope here: with no rate
   # stored for a foreign trade's own date, Money#exchange_to falls back to the
   # nearest earlier rate, so the calculator stores a basis, while the fallback's
   # exact-date join finds no rate and reports the cost as unknown. This pins

@@ -28,11 +28,11 @@ class Provider::SnaptradeOauthTest < ActiveSupport::TestCase
     configure_device_flow_only!
 
     assert_raises(Provider::Snaptrade::ConfigurationError) do
-      Provider::Snaptrade.authorize_url(redirect_uri: "https://sure.test/cb", state: "s", code_challenge: "c")
+      Provider::Snaptrade.authorize_url(redirect_uri: "https://triton-finance.test/cb", state: "s", code_challenge: "c")
     end
 
     assert_raises(Provider::Snaptrade::ConfigurationError) do
-      Provider::Snaptrade.exchange_code(code: "c0de", redirect_uri: "https://sure.test/cb", code_verifier: "v")
+      Provider::Snaptrade.exchange_code(code: "c0de", redirect_uri: "https://triton-finance.test/cb", code_verifier: "v")
     end
   end
 
@@ -116,14 +116,14 @@ class Provider::SnaptradeOauthTest < ActiveSupport::TestCase
   test "authorize_url contains all required OAuth params" do
     configure_oauth!
     url = Provider::Snaptrade.authorize_url(
-      redirect_uri: "https://sure.test/callback", state: "st4te", code_challenge: "ch4llenge"
+      redirect_uri: "https://triton-finance.test/callback", state: "st4te", code_challenge: "ch4llenge"
     )
     uri = URI.parse(url)
     params = Rack::Utils.parse_query(uri.query)
     assert_equal "dashboard.snaptrade.com", uri.host
     assert_equal "code", params["response_type"]
     assert_equal "client-id", params["client_id"]
-    assert_equal "https://sure.test/callback", params["redirect_uri"]
+    assert_equal "https://triton-finance.test/callback", params["redirect_uri"]
     assert_equal "read", params["scope"]
     assert_equal "st4te", params["state"]
     assert_equal "ch4llenge", params["code_challenge"]
@@ -138,7 +138,7 @@ class Provider::SnaptradeOauthTest < ActiveSupport::TestCase
       .returns(faraday_response(status: 200, body: { access_token: "at", refresh_token: "rt", expires_in: 900, token_type: "Bearer", scope: "read" }.to_json))
     Provider::Snaptrade.stubs(:oauth_connection).returns(connection)
 
-    payload = Provider::Snaptrade.exchange_code(code: "c0de", redirect_uri: "https://sure.test/cb", code_verifier: "v3rifier")
+    payload = Provider::Snaptrade.exchange_code(code: "c0de", redirect_uri: "https://triton-finance.test/cb", code_verifier: "v3rifier")
 
     assert_equal "at", payload["access_token"]
     assert_equal "Basic #{Base64.strict_encode64('client-id:client-secret')}", request.headers["Authorization"]
@@ -146,7 +146,7 @@ class Provider::SnaptradeOauthTest < ActiveSupport::TestCase
     assert_equal "authorization_code", body["grant_type"]
     assert_equal "c0de", body["code"]
     assert_equal "v3rifier", body["code_verifier"]
-    assert_equal "https://sure.test/cb", body["redirect_uri"]
+    assert_equal "https://triton-finance.test/cb", body["redirect_uri"]
   end
 
   test "token request raises AuthenticationError on 4xx with error description" do
@@ -520,10 +520,10 @@ class Provider::SnaptradeOauthTest < ActiveSupport::TestCase
       .returns(faraday_response(status: 200, body: { redirectURI: "https://app.snaptrade.com/connect/xyz" }.to_json))
     provider.stubs(:api_connection).returns(connection)
 
-    url = provider.get_connection_url(redirect_url: "https://sure.test/return", broker: "QUESTRADE")
+    url = provider.get_connection_url(redirect_url: "https://triton-finance.test/return", broker: "QUESTRADE")
     assert_equal "https://app.snaptrade.com/connect/xyz", url
     body = JSON.parse(request.body)
-    assert_equal "https://sure.test/return", body["customRedirect"]
+    assert_equal "https://triton-finance.test/return", body["customRedirect"]
     assert_equal "read", body["connectionType"]
     assert_equal "QUESTRADE", body["broker"]
   end

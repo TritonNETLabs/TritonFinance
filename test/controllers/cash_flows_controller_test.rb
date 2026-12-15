@@ -97,7 +97,7 @@ class CashFlowsControllerTest < ActionDispatch::IntegrationTest
     target = users(:family_member)
     target.update!(preferences: { "preview_features_enabled" => true })
     target.family.update!(currency: "JPY")
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     post join_impersonation_sessions_path, params: { impersonation_session_id: impersonation_sessions(:in_progress).id }
     get dashboard_cash_flow_path, params: @dates, headers: { "X-Api-Key" => "not-used-for-browser-auth" }
     assert_response :success

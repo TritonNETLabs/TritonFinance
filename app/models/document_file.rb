@@ -5,7 +5,7 @@
 class DocumentFile
   # `code` is what the admin's AI status shows (#3275): :missing_binary, :timeout, :failed,
   # :too_large, :unreadable, :blank_page, or :unsupported for a file that's neither a PDF nor an
-  # image Sure takes, or whose bytes aren't what it claims to be.
+  # image Triton Finance takes, or whose bytes aren't what it claims to be.
   class Error < StandardError
     attr_reader :code
 
@@ -79,7 +79,7 @@ class DocumentFile
   end
 
   private
-    def unsupported = Error.new("not a PDF or an image Sure takes: #{content_type.presence || "unknown"}", code: :unsupported)
+    def unsupported = Error.new("not a PDF or an image Triton Finance takes: #{content_type.presence || "unknown"}", code: :unsupported)
 
     # The loader check in ImageCleaner still decides whether the bytes are what they claim.
     def resolve_content_type(declared)

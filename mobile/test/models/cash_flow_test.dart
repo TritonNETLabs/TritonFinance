@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/models/cash_flow.dart';
+import 'package:triton_finance_mobile/models/cash_flow.dart';
 
 import '../support/cash_flow_fixture.dart';
 

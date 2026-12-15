@@ -3,7 +3,7 @@ module IbkrAccount::DataHelpers
 
   # IBKR quotes a bond as a percentage of its face value, and a bond's position
   # or trade quantity is that face value; its multiplier (0.01) relates the two.
-  # Sure counts every bond in units of 100 face, the unit its price is quoted
+  # Triton Finance counts every bond in units of 100 face, the unit its price is quoted
   # per, so the price reads as IBKR quotes it and quantity x price is its value.
   #
   # The unit is fixed rather than decided from the report. A sync imports only
@@ -115,7 +115,7 @@ module IbkrAccount::DataHelpers
       asset_category(row) == "BOND"
     end
 
-    # What one unit of the row's quantity counts as in Sure: a bond's face
+    # What one unit of the row's quantity counts as in Triton Finance: a bond's face
     # value counts per 100 face, anything else as IBKR reports it.
     def quantity_multiplier(row)
       bond?(row) ? BOND_MULTIPLIER : BigDecimal("1")

@@ -225,16 +225,16 @@ class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
   end
 
   test "allows a plain-http generic S3 endpoint for images" do
-    with_env_overrides(GENERIC_S3_ENDPOINT: "http://minio.local:9000", GENERIC_S3_BUCKET: "sure", GENERIC_S3_FORCE_PATH_STYLE: "true") do
+    with_env_overrides(GENERIC_S3_ENDPOINT: "http://minio.local:9000", GENERIC_S3_BUCKET: "triton-finance", GENERIC_S3_FORCE_PATH_STYLE: "true") do
       get new_session_url
       assert_includes csp_directive("img-src"), "http://minio.local:9000"
-      assert_not_includes csp_directive("img-src"), "http://sure.minio.local:9000"
+      assert_not_includes csp_directive("img-src"), "http://triton-finance.minio.local:9000"
     end
 
-    with_env_overrides(GENERIC_S3_ENDPOINT: "http://minio.local:9000/", GENERIC_S3_BUCKET: "sure", GENERIC_S3_FORCE_PATH_STYLE: "false") do
+    with_env_overrides(GENERIC_S3_ENDPOINT: "http://minio.local:9000/", GENERIC_S3_BUCKET: "triton-finance", GENERIC_S3_FORCE_PATH_STYLE: "false") do
       get new_session_url
       assert_includes csp_directive("img-src"), "http://minio.local:9000"
-      assert_includes csp_directive("img-src"), "http://sure.minio.local:9000"
+      assert_includes csp_directive("img-src"), "http://triton-finance.minio.local:9000"
     end
   end
 

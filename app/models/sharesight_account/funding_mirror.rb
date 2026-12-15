@@ -1,5 +1,5 @@
-# Top-ups to the broker from a bank account that's already in Sure. Sharesight
-# never sees them, so Sure would only show the bank side, as spending. While
+# Top-ups to the broker from a bank account that's already in Triton Finance. Sharesight
+# never sees them, so Triton Finance would only show the bank side, as spending. While
 # the broker holds the cash, any bank transaction with one of the funding terms
 # in its name or notes gets mirrored into the investment account and linked as
 # a transfer.

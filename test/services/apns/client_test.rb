@@ -7,7 +7,7 @@ class Apns::ClientTest < ActiveSupport::TestCase
       "APNS_ENABLED" => nil,
       "APNS_KEY_ID" => "key-id",
       "APNS_TEAM_ID" => "team-id",
-      "APNS_BUNDLE_ID" => "com.example.sure",
+      "APNS_BUNDLE_ID" => "com.example.tritonfinance",
       "APNS_PRIVATE_KEY_BASE64" => Base64.strict_encode64("private-key")
     }
   end
@@ -23,7 +23,7 @@ class Apns::ClientTest < ActiveSupport::TestCase
     end.returns(connection)
     connection.expects(:push).with do |notification, options|
       options == { timeout: 10 } &&
-      notification.topic == "com.example.sure" &&
+      notification.topic == "com.example.tritonfinance" &&
         notification.push_type == "alert" &&
         notification.custom_payload == { insight_id: "insight-id", destination: "insights" }
     end.returns(response)
@@ -33,7 +33,7 @@ class Apns::ClientTest < ActiveSupport::TestCase
       result = Apns::Client.new(environment: "sandbox").deliver(
         token: "ab" * 32,
         title: "New financial insight",
-        body: "Open Sure to review your latest insight.",
+        body: "Open Triton Finance to review your latest insight.",
         insight_id: "insight-id"
       )
 

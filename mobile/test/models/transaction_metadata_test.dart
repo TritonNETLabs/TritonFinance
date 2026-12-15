@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/models/offline_transaction.dart';
-import 'package:sure_mobile/models/transaction.dart';
+import 'package:triton_finance_mobile/models/offline_transaction.dart';
+import 'package:triton_finance_mobile/models/transaction.dart';
 
 void main() {
   group('Transaction metadata', () {

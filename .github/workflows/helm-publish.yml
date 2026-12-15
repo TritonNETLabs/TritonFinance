@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.repository == 'we-promise/sure'
+    if: github.repository == 'tritonnetlabs/TritonFinance'
     runs-on: ubuntu-latest
     outputs:
       chart_version: ${{ steps.version.outputs.chart_version }}
@@ -70,7 +70,7 @@ jobs:
           # must match the OCI image tag in GHCR, which is published without a
           # leading `v`. Without this, a release on tag `v0.7.1-rc.1` writes
           # `appVersion: "v0.7.1-rc.1"` into Chart.yaml / index.yaml, and Helm
-          # then fails to pull `ghcr.io/we-promise/sure:v0.7.1-rc.1` (the real
+          # then fails to pull `ghcr.io/tritonnetlabs/tritonfinance:v0.7.1-rc.1` (the real
           # tag is `0.7.1-rc.1`). See #2050.
           if [ -n "$APP_VERSION_INPUT" ]; then
             APP_VERSION="$(normalize_version "$APP_VERSION_INPUT")"
@@ -87,8 +87,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sed -i -E "s/^version:.*/version: ${{ steps.version.outputs.chart_version }}/" charts/sure/Chart.yaml
-          sed -i -E "s/^appVersion:.*/appVersion: \"${{ steps.version.outputs.app_version }}\"/" charts/sure/Chart.yaml
+          sed -i -E "s/^version:.*/version: ${{ steps.version.outputs.chart_version }}/" charts/triton-finance/Chart.yaml
+          sed -i -E "s/^appVersion:.*/appVersion: \"${{ steps.version.outputs.app_version }}\"/" charts/triton-finance/Chart.yaml
 
       - name: Add Helm repositories
         run: |
@@ -97,12 +97,12 @@ jobs:
           helm repo update
 
       - name: Build dependencies
-        run: helm dependency build charts/sure
+        run: helm dependency build charts/triton-finance
 
       - name: Package chart
         run: |
           mkdir -p .cr-release-packages
-          helm package charts/sure -d .cr-release-packages
+          helm package charts/triton-finance -d .cr-release-packages
 
       - name: Package compatibility chart
         if: inputs.compatibility_version != ''
@@ -112,7 +112,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$COMPATIBILITY_VERSION" =~ ^0\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.(0|[1-9][0-9]*))?$ ]] || exit 1
-          helm package charts/sure --version "$COMPATIBILITY_VERSION" --app-version "$APP_VERSION" -d .cr-release-packages
+          helm package charts/triton-finance --version "$COMPATIBILITY_VERSION" --app-version "$APP_VERSION" -d .cr-release-packages
 
       - name: Upload packaged chart artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -149,9 +149,9 @@ jobs:
 
           index_and_commit() {
             if [ -f index.yaml ]; then
-              helm repo index . --url https://we-promise.github.io/sure --merge index.yaml
+              helm repo index . --url https://tritonnetlabs.github.io/TritonFinance --merge index.yaml
             else
-              helm repo index . --url https://we-promise.github.io/sure
+              helm repo index . --url https://tritonnetlabs.github.io/TritonFinance
             fi
 
             git add .

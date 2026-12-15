@@ -9,13 +9,13 @@ class Provider::GithubTest < ActiveSupport::TestCase
   test "fetch_release_notes returns serialized notes for the exact tag" do
     release = mock
     author = mock
-    author.stubs(:avatar_url).returns("https://github.com/we-promise.png")
-    author.stubs(:login).returns("we-promise")
+    author.stubs(:avatar_url).returns("https://github.com/tritonnetlabs.png")
+    author.stubs(:login).returns("tritonnetlabs")
     release.stubs(author: author, name: "v1.0.0", published_at: Time.current, body: "notes")
 
     client = mock
-    client.expects(:release_for_tag).with("we-promise/sure", "v1.0.0").returns(release)
-    client.expects(:markdown).with("notes", mode: "gfm", context: "we-promise/sure").returns("<p>notes</p>")
+    client.expects(:release_for_tag).with("tritonnetlabs/TritonFinance", "v1.0.0").returns(release)
+    client.expects(:markdown).with("notes", mode: "gfm", context: "tritonnetlabs/TritonFinance").returns("<p>notes</p>")
     @provider.stubs(:client).returns(client)
 
     notes = @provider.fetch_release_notes("v1.0.0")

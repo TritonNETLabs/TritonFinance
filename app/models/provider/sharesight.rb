@@ -17,7 +17,7 @@ class Provider::Sharesight
   end
 
   BASE_URI = "https://api.sharesight.com".freeze
-  USER_AGENT = "Sure Finance Sharesight Client".freeze
+  USER_AGENT = "Triton Finance Sharesight Client".freeze
 
   RETRYABLE_ERRORS = [
     SocketError,

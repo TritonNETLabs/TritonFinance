@@ -184,7 +184,7 @@ class RackAttackTest < ActionDispatch::IntegrationTest
   test "password change throttle keys an impersonation by the impersonated user" do
     user_block = Rack::Attack.throttles["password_change/user"].block
     impersonation = impersonation_sessions(:in_progress)
-    support_session = users(:sure_support_staff).sessions.create!(active_impersonator_session: impersonation)
+    support_session = users(:triton_finance_support_staff).sessions.create!(active_impersonator_session: impersonation)
 
     request = throttle_request("/password", method: "PATCH", session_cookie: support_session.id)
     assert_equal "user:#{users(:family_member).id}", user_block.call(request),
@@ -192,7 +192,7 @@ class RackAttackTest < ActionDispatch::IntegrationTest
 
     impersonation.complete!
     request = throttle_request("/password", method: "PATCH", session_cookie: support_session.id)
-    assert_equal "user:#{users(:sure_support_staff).id}", user_block.call(request),
+    assert_equal "user:#{users(:triton_finance_support_staff).id}", user_block.call(request),
       "once the impersonation ends the session owner is the user again"
   end
 

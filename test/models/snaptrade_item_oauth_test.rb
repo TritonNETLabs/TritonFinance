@@ -34,10 +34,10 @@ class SnaptradeItemOauthTest < ActiveSupport::TestCase
   test "complete_oauth_exchange! stores tokens and marks item good" do
     @item.update!(status: :requires_update)
     Provider::Snaptrade.expects(:exchange_code)
-      .with(code: "c0de", redirect_uri: "https://sure.test/cb", code_verifier: "v")
+      .with(code: "c0de", redirect_uri: "https://triton-finance.test/cb", code_verifier: "v")
       .returns({ "access_token" => "at", "refresh_token" => "rt", "expires_in" => 900 })
 
-    @item.complete_oauth_exchange!(code: "c0de", redirect_uri: "https://sure.test/cb", code_verifier: "v")
+    @item.complete_oauth_exchange!(code: "c0de", redirect_uri: "https://triton-finance.test/cb", code_verifier: "v")
 
     assert_equal "at", @item.oauth_access_token
     assert @item.good?

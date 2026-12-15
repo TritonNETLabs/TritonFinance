@@ -10,18 +10,18 @@ import '../services/cash_flow_service.dart';
 import '../services/categories_service.dart';
 import '../services/connectivity_service.dart';
 import '../services/transactions_service.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_spacing.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_spacing.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../utils/money_masker.dart';
 import '../widgets/cash_flow_donut_chart.dart';
 import '../widgets/money_text.dart';
-import '../widgets/sure_button.dart';
-import '../widgets/sure_card.dart';
-import '../widgets/sure_chip.dart';
-import '../widgets/sure_icon.dart';
-import '../widgets/sure_list_group.dart';
-import '../widgets/sure_segmented_control.dart';
+import '../widgets/triton_finance_button.dart';
+import '../widgets/triton_finance_card.dart';
+import '../widgets/triton_finance_chip.dart';
+import '../widgets/triton_finance_icon.dart';
+import '../widgets/triton_finance_list_group.dart';
+import '../widgets/triton_finance_segmented_control.dart';
 import 'cash_flow_category_transactions_screen.dart';
 
 /// Loads an access token. Defaults to [AuthProvider.getValidAccessToken];
@@ -252,14 +252,14 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
           // Keep pull-to-refresh available even when content is short.
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
-            SureSpacing.xl,
-            SureSpacing.md,
-            SureSpacing.xl,
-            SureSpacing.huge,
+            TritonFinanceSpacing.xl,
+            TritonFinanceSpacing.md,
+            TritonFinanceSpacing.xl,
+            TritonFinanceSpacing.huge,
           ),
           children: [
             _PeriodSelector(selected: _period, onSelected: _selectPeriod),
-            const SizedBox(height: SureSpacing.xl),
+            const SizedBox(height: TritonFinanceSpacing.xl),
             if (report == null)
               _buildPlaceholder(context)
             else ...[
@@ -267,29 +267,29 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
                 report: report,
                 stale: _stale.contains(_period),
               ),
-              const SizedBox(height: SureSpacing.xl),
+              const SizedBox(height: TritonFinanceSpacing.xl),
               if (report.isEmpty)
                 _MessageState(
-                  icon: SureIcons.receipt,
+                  icon: TritonFinanceIcons.receipt,
                   title: l.cashFlowEmpty,
                   subtitle: l.cashFlowEmptySubtitle,
                 )
               else ...[
-                SureSegmentedControl<CashFlowSide>(
+                TritonFinanceSegmentedControl<CashFlowSide>(
                   selected: _side,
                   onChanged: (side) => setState(() => _side = side),
                   segments: [
-                    SureSegment(
+                    TritonFinanceSegment(
                       value: CashFlowSide.expense,
                       label: l.cashFlowExpenses,
                     ),
-                    SureSegment(
+                    TritonFinanceSegment(
                       value: CashFlowSide.income,
                       label: l.cashFlowIncome,
                     ),
                   ],
                 ),
-                const SizedBox(height: SureSpacing.xl),
+                const SizedBox(height: TritonFinanceSpacing.xl),
                 _CategoryBreakdown(
                   report: report,
                   side: _side,
@@ -307,19 +307,19 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
     final l = AppLocalizations.of(context);
     if (_loading) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: SureSpacing.huge * 2),
+        padding: EdgeInsets.symmetric(vertical: TritonFinanceSpacing.huge * 2),
         child: Center(child: CircularProgressIndicator()),
       );
     }
     if (_offline || _failed) {
       return _MessageState(
-        icon: SureIcons.circleAlert,
+        icon: TritonFinanceIcons.circleAlert,
         title: l.cashFlowLoadFailed,
         subtitle: _offline ? l.cashFlowOffline : null,
-        action: SureButton(
+        action: TritonFinanceButton(
           label: l.commonTryAgain,
           onPressed: () => _load(force: true),
-          leading: const SureIcon(SureIcons.refresh, size: 18),
+          leading: const TritonFinanceIcon(TritonFinanceIcons.refresh, size: 18),
         ),
       );
     }
@@ -400,8 +400,8 @@ class _PeriodSelector extends StatelessWidget {
         children: [
           for (final period in CashFlowPeriod.values) ...[
             if (period != CashFlowPeriod.values.first)
-              const SizedBox(width: SureSpacing.md),
-            SureChip(
+              const SizedBox(width: TritonFinanceSpacing.md),
+            TritonFinanceChip(
               key: ValueKey('cashFlowPeriod_${period.name}'),
               label: label(l, period),
               selected: period == selected,
@@ -423,7 +423,7 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final theme = Theme.of(context);
     final hidden = context.watch<PrivacyProvider>().hidden;
     String money(double v) => MoneyMasker.mask(
@@ -434,7 +434,7 @@ class _SummaryCard extends StatelessWidget {
     final dates = DateFormat.yMMMd(locale);
     final rate = report.savingsRate;
 
-    return SureCard(
+    return TritonFinanceCard(
       key: const ValueKey('cashFlowSummary'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -451,7 +451,7 @@ class _SummaryCard extends StatelessWidget {
               if (stale)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: SureSpacing.sm,
+                    horizontal: TritonFinanceSpacing.sm,
                     vertical: 1,
                   ),
                   decoration: BoxDecoration(
@@ -462,25 +462,25 @@ class _SummaryCard extends StatelessWidget {
                     l.cashFlowOutdated,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: palette.textSubdued,
-                      fontWeight: SureTokens.weightMedium,
+                      fontWeight: TritonFinanceTokens.weightMedium,
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: SureSpacing.lg),
+          const SizedBox(height: TritonFinanceSpacing.lg),
           Text(
             l.cashFlowNetSavings,
             style: theme.textTheme.labelMedium
                 ?.copyWith(color: palette.textSecondary),
           ),
-          const SizedBox(height: SureSpacing.xs),
+          const SizedBox(height: TritonFinanceSpacing.xs),
           MoneyText(
             money(report.netSavings),
             trend:
                 report.netSavings < 0 ? MoneyTrend.outflow : MoneyTrend.inflow,
             style: theme.textTheme.headlineSmall
-                ?.copyWith(fontWeight: SureTokens.weightMedium),
+                ?.copyWith(fontWeight: TritonFinanceTokens.weightMedium),
           ),
           if (rate != null) ...[
             const SizedBox(height: 2),
@@ -495,9 +495,9 @@ class _SummaryCard extends StatelessWidget {
                   ?.copyWith(color: palette.textSecondary),
             ),
           ],
-          const SizedBox(height: SureSpacing.lg),
+          const SizedBox(height: TritonFinanceSpacing.lg),
           Divider(height: 1, color: palette.borderSecondary),
-          const SizedBox(height: SureSpacing.lg),
+          const SizedBox(height: TritonFinanceSpacing.lg),
           Row(
             children: [
               Expanded(
@@ -507,7 +507,7 @@ class _SummaryCard extends StatelessWidget {
                   trend: MoneyTrend.inflow,
                 ),
               ),
-              const SizedBox(width: SureSpacing.lg),
+              const SizedBox(width: TritonFinanceSpacing.lg),
               Expanded(
                 child: _SummaryStat(
                   label: l.cashFlowExpenses,
@@ -536,7 +536,7 @@ class _SummaryStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -554,7 +554,7 @@ class _SummaryStat extends StatelessWidget {
             value,
             trend: trend,
             style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: SureTokens.weightMedium),
+                ?.copyWith(fontWeight: TritonFinanceTokens.weightMedium),
           ),
         ),
       ],
@@ -576,7 +576,7 @@ class _CategoryBreakdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final theme = Theme.of(context);
     final hidden = context.watch<PrivacyProvider>().hidden;
     final categories = report.categoriesFor(side);
@@ -586,7 +586,7 @@ class _CategoryBreakdown extends StatelessWidget {
 
     if (categories.isEmpty) {
       return _MessageState(
-        icon: SureIcons.shapes,
+        icon: TritonFinanceIcons.shapes,
         title: isIncome ? l.cashFlowNoIncome : l.cashFlowNoExpenses,
       );
     }
@@ -609,7 +609,7 @@ class _CategoryBreakdown extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SureCard(
+        TritonFinanceCard(
           child: Column(
             children: [
               CashFlowDonutChart(
@@ -634,9 +634,9 @@ class _CategoryBreakdown extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         money(report.totalFor(side)),
-                        style: SureMoney.tabular(
+                        style: TritonFinanceMoney.tabular(
                           theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: SureTokens.weightMedium,
+                            fontWeight: TritonFinanceTokens.weightMedium,
                             color: palette.textPrimary,
                           ),
                         ),
@@ -648,12 +648,12 @@ class _CategoryBreakdown extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: SureSpacing.xl),
-        SureListGroup(
+        const SizedBox(height: TritonFinanceSpacing.xl),
+        TritonFinanceListGroup(
           header: title,
           children: [
             for (var i = 0; i < categories.length; i++)
-              SureListRow(
+              TritonFinanceListRow(
                 key: ValueKey('cashFlowCategory_${categories[i].id}'),
                 leading: _CategoryDot(color: colorAt(i)),
                 title: categories[i].name,
@@ -666,23 +666,23 @@ class _CategoryBreakdown extends StatelessWidget {
                   children: [
                     Text(
                       money(categories[i].amount),
-                      style: SureMoney.tabular(
+                      style: TritonFinanceMoney.tabular(
                         theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: SureTokens.weightMedium,
+                          fontWeight: TritonFinanceTokens.weightMedium,
                           color: palette.textPrimary,
                         ),
                       ),
                     ),
-                    const SizedBox(width: SureSpacing.sm),
+                    const SizedBox(width: TritonFinanceSpacing.sm),
                     // Keep amounts aligned whether or not a row drills down.
                     if (categories[i].canDrillDown)
-                      SureIcon(
-                        SureIcons.chevronRight,
-                        size: SureIconSize.md,
+                      TritonFinanceIcon(
+                        TritonFinanceIcons.chevronRight,
+                        size: TritonFinanceIconSize.md,
                         color: palette.textSubdued,
                       )
                     else
-                      const SizedBox(width: SureIconSize.md),
+                      const SizedBox(width: TritonFinanceIconSize.md),
                   ],
                 ),
                 onTap: categories[i].canDrillDown
@@ -735,24 +735,24 @@ class _MessageState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(
-        vertical: SureSpacing.huge,
-        horizontal: SureSpacing.xl,
+        vertical: TritonFinanceSpacing.huge,
+        horizontal: TritonFinanceSpacing.xl,
       ),
       child: Column(
         children: [
-          SureIcon(icon, size: SureIconSize.xxl, color: palette.textSubdued),
-          const SizedBox(height: SureSpacing.lg),
+          TritonFinanceIcon(icon, size: TritonFinanceIconSize.xxl, color: palette.textSubdued),
+          const SizedBox(height: TritonFinanceSpacing.lg),
           Text(
             title,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium,
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: SureSpacing.sm),
+            const SizedBox(height: TritonFinanceSpacing.sm),
             Text(
               subtitle!,
               textAlign: TextAlign.center,
@@ -761,7 +761,7 @@ class _MessageState extends StatelessWidget {
             ),
           ],
           if (action != null) ...[
-            const SizedBox(height: SureSpacing.xl),
+            const SizedBox(height: TritonFinanceSpacing.xl),
             action!,
           ],
         ],

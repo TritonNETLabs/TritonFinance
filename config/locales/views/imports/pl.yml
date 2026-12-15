@@ -96,7 +96,7 @@ pl:
         leave_empty: Zostaw puste
         name_label: Nazwa
         no_security_provider_warning: Dostawca cen papierów wartościowych nie jest
-          skonfigurowany. Import transakcji zadziała, ale Sure nie uzupełni historii
+          skonfigurowany. Import transakcji zadziała, ale Triton Finance nie uzupełni historii
           cen. Skonfiguruj to w ustawieniach.
         note_label: Notatka
         price_label: Cena
@@ -159,7 +159,7 @@ pl:
           dla nieprzypisanych wierszy w CSV, albo wróć do etapu czyszczenia i podaj
           nazwę konta, której można użyć.
         rows_label: Wiersze
-        sure_mapping_label: "%{mapping} w %{product_name}"
+        triton_finance_mapping_label: "%{mapping} w %{product_name}"
         unassigned_account: Chcesz utworzyć nowe konto dla nieprzypisanych wierszy?
       show:
         account_mapping_description: Przypisz wszystkie konta z importowanego pliku
@@ -178,7 +178,7 @@ pl:
           istniejących tagów %{product_name}. Możesz też dodać nowe tagi lub zostawić
           je bez przypisania.
         tag_mapping_title: Przypisz tagi
-      sure_import:
+      triton_finance_import:
         cancel: Anuluj
         description: Przejrzyj dane, które zostaną zaimportowane z pliku eksportu.
         empty_summary: Nie udało się znaleźć w tym pliku żadnych rekordów nadających
@@ -262,7 +262,7 @@ pl:
         to_see_format: aby zobaczyć wymagany format CSV
         upload_csv_button: Prześlij CSV
         upload_csv_tab: Prześlij CSV
-      sure_import:
+      triton_finance_import:
         browse: Przeglądaj
         browse_hint: aby dodać tutaj plik all.ndjson
         description: Prześlij plik all.ndjson z eksportu danych, aby przywrócić konta,
@@ -404,8 +404,8 @@ pl:
       import_portfolio: Importuj inwestycje
       import_qif: Importuj z Quicken (QIF)
       import_rules: Importuj reguły
-      import_sure: Importuj z Sure
-      import_sure_description: Pełny plik eksportu .ndjson
+      import_triton_finance: Importuj z Triton Finance
+      import_triton_finance_description: Pełny plik eksportu .ndjson
       import_transactions: Importuj transakcje
       import_ynab: Importuj z YNAB
       requires_account: Najpierw zaimportuj konta, aby odblokować tę opcję.
@@ -587,7 +587,7 @@ pl:
           pdf_import: PDF
           qif_import: QIF
           rule_import: Reguła
-          sure_import: Sure
+          triton_finance_import: Triton Finance
           trade_import: Transakcja giełdowa
           transaction_import: Transakcja
           ynab_import: YNAB
@@ -602,7 +602,7 @@ pl:
       pdf_import: Import PDF
       qif_import: Import QIF
       rule_import: Import reguł
-      sure_import: Import z Sure
+      triton_finance_import: Import z Triton Finance
       trade_import: Import transakcji giełdowych
       transaction_import: Import transakcji
       ynab_import: Import z YNAB

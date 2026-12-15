@@ -13,7 +13,7 @@ module Ai::Transport::Http
   OPENROUTER_BASE = "https://openrouter.ai/api/v1".freeze
   PROXY_VARIABLES = %w[HTTPS_PROXY https_proxy HTTP_PROXY http_proxy].freeze
   # The key RubyLLM gets for an endpoint without one; ProxyNetHttp sends no Authorization for it.
-  NO_KEY = "sure-no-key".freeze
+  NO_KEY = "triton-finance-no-key".freeze
 
   class << self
     # The proxy URL for a request to `url`, or nil to go direct: HTTPS_PROXY, then HTTP_PROXY,
@@ -157,7 +157,7 @@ module Ai::Transport::Http
       end
   end
 
-  # Net::HTTP with Sure's proxy decision on every request RubyLLM sends, since its config can't
+  # Net::HTTP with Triton Finance's proxy decision on every request RubyLLM sends, since its config can't
   # force a direct connection; an invalid proxy URL is warned about and skipped. TLS options go
   # through the context's config.ssl. RubyLLM's file downloads skip adapters and use
   # config.http_proxy, which is set from the same resolver.

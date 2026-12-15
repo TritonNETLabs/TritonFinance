@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/services/api_config.dart';
-import 'package:sure_mobile/services/auth_service.dart';
+import 'package:triton_finance_mobile/services/api_config.dart';
+import 'package:triton_finance_mobile/services/auth_service.dart';
 
 void main() {
   setUp(() {

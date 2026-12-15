@@ -218,9 +218,9 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
                  json_response["data"]["stats"]["unassigned_mappings_count"]
   end
 
-  test "should show Sure import verification" do
-    sure_import = @family.imports.create!(type: "SureImport")
-    sure_import.ndjson_file.attach(
+  test "should show Triton Finance import verification" do
+    triton_finance_import = @family.imports.create!(type: "TritonFinanceImport")
+    triton_finance_import.ndjson_file.attach(
       io: StringIO.new(build_ndjson([
         { type: "Account", data: {
           id: "account-1",
@@ -238,13 +238,13 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
           kind: "opening_anchor"
         } }
       ])),
-      filename: "sure.ndjson",
+      filename: "triton-finance.ndjson",
       content_type: "application/x-ndjson"
     )
-    sure_import.sync_ndjson_rows_count!
-    sure_import.publish
+    triton_finance_import.sync_ndjson_rows_count!
+    triton_finance_import.publish
 
-    get api_v1_import_url(sure_import), headers: api_headers(@api_key)
+    get api_v1_import_url(triton_finance_import), headers: api_headers(@api_key)
 
     assert_response :success
     json_response = JSON.parse(response.body)
@@ -507,13 +507,13 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal '[{"action_type":"set_transaction_category","value":"Groceries"}]', row.actions
   end
 
-  test "should create Sure import with raw NDJSON content" do
+  test "should create Triton Finance import with raw NDJSON content" do
     ndjson_content = { type: "Account", data: { id: "account_1", name: "Checking" } }.to_json
 
     assert_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content
            },
            headers: api_headers(@api_key)
@@ -524,19 +524,19 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     json_response = JSON.parse(response.body)
     import = Import.find(json_response["data"]["id"])
 
-    assert_instance_of SureImport, import
+    assert_instance_of TritonFinanceImport, import
     assert import.ndjson_file.attached?
     assert_equal 1, import.rows_count
     assert_equal "pending", import.status
   end
 
-  test "should require authentication for Sure import" do
+  test "should require authentication for Triton Finance import" do
     ndjson_content = { type: "Account", data: { id: "account_1", name: "Checking" } }.to_json
 
     assert_no_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content
            }
     end
@@ -544,13 +544,13 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test "should reject Sure import with read-only API key" do
+  test "should reject Triton Finance import with read-only API key" do
     ndjson_content = { type: "Account", data: { id: "account_1", name: "Checking" } }.to_json
 
     assert_no_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content
            },
            headers: api_headers(@read_only_api_key)
@@ -561,18 +561,18 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "insufficient_scope", json_response["error"]
   end
 
-  test "should create Sure import with uploaded NDJSON file" do
+  test "should create Triton Finance import with uploaded NDJSON file" do
     ndjson_content = { type: "Account", data: { id: "account_1", name: "Checking" } }.to_json
     valid_file = Rack::Test::UploadedFile.new(
       StringIO.new(ndjson_content),
       "application/x-ndjson",
-      original_filename: "sure-backup.ndjson"
+      original_filename: "triton-finance-backup.ndjson"
     )
 
     assert_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              file: valid_file
            },
            headers: api_headers(@api_key)
@@ -581,16 +581,16 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
 
     import = Import.find(JSON.parse(response.body)["data"]["id"])
-    assert_instance_of SureImport, import
+    assert_instance_of TritonFinanceImport, import
     assert import.ndjson_file.attached?
     assert_equal 1, import.rows_count
   end
 
-  test "should reject Sure import with no file or raw content" do
+  test "should reject Triton Finance import with no file or raw content" do
     assert_no_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport"
+             type: "TritonFinanceImport"
            },
            headers: api_headers(@api_key)
     end
@@ -600,7 +600,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "missing_content", json_response["error"]
   end
 
-  test "should reject Sure import uploaded file exceeding max size" do
+  test "should reject Triton Finance import uploaded file exceeding max size" do
     test_limit = 1.kilobyte
     large_file = Rack::Test::UploadedFile.new(
       StringIO.new("x" * (test_limit + 1)),
@@ -608,12 +608,12 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
       original_filename: "large.ndjson"
     )
 
-    SureImport.stubs(:max_ndjson_size).returns(test_limit)
+    TritonFinanceImport.stubs(:max_ndjson_size).returns(test_limit)
 
     assert_no_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              file: large_file
            },
            headers: api_headers(@api_key)
@@ -624,18 +624,18 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "file_too_large", json_response["error"]
   end
 
-  test "should reject Sure import uploaded file with invalid type" do
+  test "should reject Triton Finance import uploaded file with invalid type" do
     ndjson_content = { type: "Account", data: { id: "account_1", name: "Checking" } }.to_json
     invalid_file = Rack::Test::UploadedFile.new(
       StringIO.new(ndjson_content),
       "application/pdf",
-      original_filename: "sure-backup.pdf"
+      original_filename: "triton-finance-backup.pdf"
     )
 
     assert_no_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              file: invalid_file
            },
            headers: api_headers(@api_key)
@@ -646,14 +646,14 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "invalid_file_type", json_response["error"]
   end
 
-  test "should clean up Sure import if row sync fails" do
+  test "should clean up Triton Finance import if row sync fails" do
     ndjson_content = { type: "Account", data: { id: "account_1", name: "Checking" } }.to_json
-    SureImport.any_instance.stubs(:sync_ndjson_rows_count!).raises(StandardError, "sync failed")
+    TritonFinanceImport.any_instance.stubs(:sync_ndjson_rows_count!).raises(StandardError, "sync failed")
 
     assert_no_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content
            },
            headers: api_headers(@api_key)
@@ -664,16 +664,16 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "internal_server_error", json_response["error"]
   end
 
-  test "should clean up Sure import if row sync validation fails" do
+  test "should clean up Triton Finance import if row sync validation fails" do
     ndjson_content = { type: "Account", data: { id: "account_1", name: "Checking" } }.to_json
-    invalid_import = SureImport.new
+    invalid_import = TritonFinanceImport.new
     invalid_import.errors.add(:base, "invalid rows")
-    SureImport.any_instance.stubs(:sync_ndjson_rows_count!).raises(ActiveRecord::RecordInvalid.new(invalid_import))
+    TritonFinanceImport.any_instance.stubs(:sync_ndjson_rows_count!).raises(ActiveRecord::RecordInvalid.new(invalid_import))
 
     assert_no_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content
            },
            headers: api_headers(@api_key)
@@ -685,7 +685,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_includes json_response["errors"], "invalid rows"
   end
 
-  test "should preserve Sure import if publish queueing fails" do
+  test "should preserve Triton Finance import if publish queueing fails" do
     ndjson_content = {
       type: "Account",
       data: {
@@ -701,7 +701,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content,
              publish: "true"
            },
@@ -713,13 +713,13 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "publish_failed", json_response["error"]
 
     import = Import.find(json_response["import_id"])
-    assert_instance_of SureImport, import
+    assert_instance_of TritonFinanceImport, import
     assert import.ndjson_file.attached?
     assert_equal 1, import.rows_count
     assert_equal "pending", import.status
   end
 
-  test "should preserve Sure import and return preflight errors when auto publish fails preflight" do
+  test "should preserve Triton Finance import and return preflight errors when auto publish fails preflight" do
     ndjson_content = [
       { type: "Transaction", data: {
         id: "transaction_1",
@@ -734,7 +734,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content,
              publish: "true"
            },
@@ -751,17 +751,17 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert import.ndjson_file.attached?
   end
 
-  test "should preserve Sure import and return not publishable when auto publish has no records" do
+  test "should preserve Triton Finance import and return not publishable when auto publish has no records" do
     ndjson_content = { type: "Account", data: { id: "account_1", name: "Checking" } }.to_json
-    SureImport.any_instance.stubs(:publish_later).raises(
-      SureImport::NotPublishableError,
+    TritonFinanceImport.any_instance.stubs(:publish_later).raises(
+      TritonFinanceImport::NotPublishableError,
       "raw publishability failure with internal state"
     )
 
     assert_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content,
              publish: "true"
            },
@@ -776,13 +776,13 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "raw publishability failure"
 
     import = Import.find(json_response["import_id"])
-    assert_instance_of SureImport, import
+    assert_instance_of TritonFinanceImport, import
     assert import.ndjson_file.attached?
     assert_equal 1, import.rows_count
     assert_equal "pending", import.status
   end
 
-  test "should return unsupported Sure record errors during auto publish preflight" do
+  test "should return unsupported Triton Finance record errors during auto publish preflight" do
     ndjson_content = [
       { type: "MysteryType", data: { id: "mystery_1" } }
     ].map(&:to_json).join("\n")
@@ -790,7 +790,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content,
              publish: "true"
            },
@@ -806,14 +806,14 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "failed", import.status
   end
 
-  test "should preserve Sure import if auto publish exceeds row count" do
+  test "should preserve Triton Finance import if auto publish exceeds row count" do
     ndjson_content = { type: "Account", data: { id: "account_1", name: "Checking" } }.to_json
-    SureImport.any_instance.stubs(:publish_later).raises(Import::MaxRowCountExceededError)
+    TritonFinanceImport.any_instance.stubs(:publish_later).raises(Import::MaxRowCountExceededError)
 
     assert_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content,
              publish: "true"
            },
@@ -825,16 +825,16 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "max_row_count_exceeded", json_response["error"]
 
     import = Import.find(json_response["import_id"])
-    assert_instance_of SureImport, import
+    assert_instance_of TritonFinanceImport, import
     assert import.ndjson_file.attached?
     assert_equal 1, import.rows_count
   end
 
-  test "should reject invalid Sure import NDJSON content" do
+  test "should reject invalid Triton Finance import NDJSON content" do
     assert_no_difference("Import.count") do
       post api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: "not ndjson"
            },
            headers: api_headers(@api_key)
@@ -1119,7 +1119,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_empty data["warnings"]
   end
 
-  test "should preflight Sure import without persisting records" do
+  test "should preflight Triton Finance import without persisting records" do
     ndjson_content = [
       { type: "Account", data: {
         id: "account_1",
@@ -1139,7 +1139,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Import.count") do
       post preflight_api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content
            },
            headers: api_headers(@api_key)
@@ -1148,7 +1148,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     data = JSON.parse(response.body)["data"]
 
-    assert_equal "SureImport", data["type"]
+    assert_equal "TritonFinanceImport", data["type"]
     assert_equal true, data["valid"]
     assert_equal 2, data["stats"]["rows_count"]
     assert_equal 1, data["stats"]["entity_counts"]["accounts"]
@@ -1156,7 +1156,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_empty data["errors"]
   end
 
-  test "should reuse an existing Sure import taxonomy match by name instead of blocking preflight (#3113)" do
+  test "should reuse an existing Triton Finance import taxonomy match by name instead of blocking preflight (#3113)" do
     @family.tags.create!(name: "Reviewed", color: "#12B76A")
     ndjson_content = [
       { type: "Tag", data: { id: "tag_1", name: "Reviewed" } }
@@ -1165,7 +1165,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Import.count") do
       post preflight_api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content
            },
            headers: api_headers(@api_key)
@@ -1178,7 +1178,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert data["warnings"].any? { |warning| warning.include?("already exists in this family and will be reused") }
   end
 
-  test "should report invalid Sure import accountable type during preflight" do
+  test "should report invalid Triton Finance import accountable type during preflight" do
     ndjson_content = [
       { type: "Account", data: {
         id: "account_1",
@@ -1192,7 +1192,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Import.count") do
       post preflight_api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: ndjson_content
            },
            headers: api_headers(@api_key)
@@ -1206,11 +1206,11 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_includes data["errors"].first["message"], "Kernel"
   end
 
-  test "should report invalid Sure import NDJSON during preflight" do
+  test "should report invalid Triton Finance import NDJSON during preflight" do
     assert_no_difference("Import.count") do
       post preflight_api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: "not ndjson"
            },
            headers: api_headers(@api_key)
@@ -1224,11 +1224,11 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "invalid_json", data["errors"].first["code"]
   end
 
-  test "should report non-object Sure import NDJSON records during preflight" do
+  test "should report non-object Triton Finance import NDJSON records during preflight" do
     assert_no_difference("Import.count") do
       post preflight_api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              raw_file_content: "[]"
            },
            headers: api_headers(@read_only_api_key)
@@ -1242,7 +1242,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "invalid_ndjson_record", data["errors"].first["code"]
   end
 
-  test "should report empty Sure import file as invalid during preflight" do
+  test "should report empty Triton Finance import file as invalid during preflight" do
     empty_file = Rack::Test::UploadedFile.new(
       StringIO.new(""),
       "application/x-ndjson",
@@ -1252,7 +1252,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Import.count") do
       post preflight_api_v1_imports_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              file: empty_file
            },
            headers: api_headers(@read_only_api_key)
@@ -1270,7 +1270,7 @@ class Api::V1::ImportsControllerTest < ActionDispatch::IntegrationTest
   test "should reject preflight with no file or raw content" do
     assert_no_difference("Import.count") do
       post preflight_api_v1_imports_url,
-           params: { type: "SureImport" },
+           params: { type: "TritonFinanceImport" },
            headers: api_headers(@api_key)
     end
 

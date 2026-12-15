@@ -420,7 +420,7 @@ class Loan::PayoffChartTest < ActiveSupport::TestCase
 
   # The layout hard-codes `lang="en"`, so the chart cannot learn the locale
   # from the document; the payload carries it for the tooltip's date and
-  # money formatting (Codex on we-promise/sure#3474).
+  # money formatting.
   test "the payload carries the request locale for the tooltip" do
     loan = on_contract_loan
 
@@ -446,7 +446,7 @@ class Loan::PayoffChartTest < ActiveSupport::TestCase
       "a 360-payment schedule ran #{long_count} statements where a 24-payment one ran #{short_count}"
   end
 
-  # we-promise/sure#3958: the tooltip says what each scheduled payment is made
+  # The tooltip says what each scheduled payment is made
   # of. The figures are the schedule's own rows, so the chart and the Schedule
   # tab's table cannot disagree.
   test "each scheduled payment point carries the payment's principal and interest" do

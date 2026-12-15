@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::sync::Mutex;
 
 /// A desktop-SSO flow in progress: the PKCE verifier and the server it targets,
-/// held until the sure://sso/callback deep link arrives.
+/// held until the tritonfinance://sso/callback deep link arrives.
 pub struct PendingSso {
     pub verifier: String,
     pub server: String,

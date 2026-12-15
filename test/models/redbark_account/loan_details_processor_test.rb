@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# we-promise/sure#3891: a loan's rate, read from what the bank reported.
+# A loan's rate, read from what the bank reported.
 #
 # The rows numbered below are the acceptance rows of that issue. Every rate in
 # a payload is a FRACTION as a string, the way

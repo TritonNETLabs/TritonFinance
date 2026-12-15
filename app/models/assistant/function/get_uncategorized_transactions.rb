@@ -7,7 +7,7 @@ class Assistant::Function::GetUncategorizedTransactions < Assistant::Function
   # uncategorized backlog is still actionable.
   MAX_LOOKBACK_DAYS = 730
 
-  # Sure's budget model counts these as expenses even though they are
+  # Triton Finance's budget model counts these as expenses even though they are
   # transfer kinds, and records them as negative amounts. Mirrors the rule in
   # IncomeStatement's own SQL.
   EXPENSE_TRANSFER_KINDS = %w[investment_contribution loan_payment].freeze
@@ -45,8 +45,8 @@ class Assistant::Function::GetUncategorizedTransactions < Assistant::Function
 
         Movements between the user's own accounts (funds_movement, cc_payment)
         and excluded rows are never listed: they are not missing a category.
-        Every other kind is, as in Sure's own Uncategorized filter. Loan payments
-        and investment contributions ARE listed, because Sure's budget counts
+        Every other kind is, as in Triton Finance's own Uncategorized filter. Loan payments
+        and investment contributions ARE listed, because Triton Finance's budget counts
         them as spending, so an uncategorized one is a real gap. One-time
         transactions are listed too because they still need a category, but
         get_income_statement and budget figures leave them out, so they do not
@@ -247,7 +247,7 @@ class Assistant::Function::GetUncategorizedTransactions < Assistant::Function
       entries.sum { |entry| entry.amount.to_d.abs }
     end
 
-    # Nothing in Sure categorizes or detects merchants on import. Both run only
+    # Nothing in Triton Finance categorizes or detects merchants on import. Both run only
     # as Rule actions (Rule::ActionExecutor::AutoCategorize and
     # ::AutoDetectMerchants), and `rules.active` defaults to false, so a family
     # that never built such a rule sees every transaction stay uncategorized

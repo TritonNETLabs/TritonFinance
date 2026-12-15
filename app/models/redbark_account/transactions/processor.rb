@@ -149,7 +149,7 @@ class RedbarkAccount::Transactions::Processor
 
     # The family's existing categories. Importing transactions is intentionally
     # non-destructive with respect to the family's category structure: we do NOT bootstrap
-    # Sure's defaults here. A family that has no categories simply gets uncategorised
+    # Triton Finance's defaults here. A family that has no categories simply gets uncategorised
     # transactions, and matching resumes once the user sets up categories through the
     # normal UI flow.
     def family_categories
@@ -160,7 +160,7 @@ class RedbarkAccount::Transactions::Processor
       @family ||= redbark_account.redbark_item.family
     end
 
-    # The id of the Sure category the transaction's Redbark category code (or, failing
+    # The id of the Triton Finance category the transaction's Redbark category code (or, failing
     # that, its merchant_category_code) maps to, or nil when the account has category
     # matching switched off, or neither signal has a confident equivalent among the
     # family's categories. The import adapter applies this via enrich_attribute, so it
@@ -176,7 +176,7 @@ class RedbarkAccount::Transactions::Processor
       return nil if amount.nil?
 
       # Redbark returns CDR pre-signed amounts: positive = credit (money in),
-      # negative = debit (money out). Sure expects the opposite (positive =
+      # negative = debit (money out). Triton Finance expects the opposite (positive =
       # money out), so negate.
       -amount
     end
@@ -199,7 +199,7 @@ class RedbarkAccount::Transactions::Processor
 
     # The "redbark" namespace is replaced on every import, so a field Redbark
     # stops sending is cleared rather than kept by a deep merge. alias_ids is
-    # Sure's own record (RedbarkItem::Importer#record_alias), so it is carried
+    # Triton Finance's own record (RedbarkItem::Importer#record_alias), so it is carried
     # over from the stored entry.
     def build_extra_metadata(data, external_id)
       {

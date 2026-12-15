@@ -93,7 +93,7 @@ nl:
     providers:
       truelayer_panel:
         client_id_label: "Client-ID"
-        client_id_placeholder: "bijv. sure-abc123 (sandbox-... voor de Mock Bank)"
+        client_id_placeholder: "bijv. triton-finance-abc123 (sandbox-... voor de Mock Bank)"
         client_secret_label: "Clientsecret"
         client_secret_placeholder_new: "Plak uw clientsecret"
         client_secret_placeholder_update: "Leeg laten om het huidige secret te behouden"
@@ -106,8 +106,8 @@ nl:
         save_credentials: "Inloggegevens opslaan"
         step_1_html: "Maak een app aan op %{link} en kopieer de client-ID en het secret."
         step_2_html: "Voeg %{callback_url} toe aan de Allowed redirect URIs van de app."
-        step_3: "Sla hieronder de inloggegevens op en koppel daarna een bank. Sure importeert de volledige geschiedenis binnen enkele minuten nadat u toegang heeft verleend."
-        step_4: "Britse banken vragen u elke 90 dagen opnieuw te koppelen; Sure toont een knop Opnieuw koppelen voordat de toegang verloopt."
+        step_3: "Sla hieronder de inloggegevens op en koppel daarna een bank. Triton Finance importeert de volledige geschiedenis binnen enkele minuten nadat u toegang heeft verleend."
+        step_4: "Britse banken vragen u elke 90 dagen opnieuw te koppelen; Triton Finance toont een knop Opnieuw koppelen voordat de toegang verloopt."
         sync: "Synchroniseren"
         syncing: "Synchroniseren..."
         update_credentials: "Inloggegevens bijwerken"

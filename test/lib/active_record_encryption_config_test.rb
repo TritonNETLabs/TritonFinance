@@ -225,7 +225,7 @@ class ActiveRecordEncryptionConfigTest < ActiveSupport::TestCase
     refute ActiveRecordEncryptionConfig.backfill_completed?
   end
 
-  # Regression coverage for jjmata's review on #3189: the boot check used to
+  # Regression coverage: the boot check used to
   # run partial_credentials? unconditionally, before the complete-ENV branch
   # of the initializer was ever considered - so an installation with a
   # complete, valid ACTIVE_RECORD_ENCRYPTION_* set AND a stale/incomplete

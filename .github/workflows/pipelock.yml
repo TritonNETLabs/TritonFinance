@@ -27,7 +27,7 @@ jobs:
           helm repo add cloudnative-pg https://cloudnative-pg.github.io/charts
           helm repo add ot-helm https://ot-container-kit.github.io/helm-charts
           helm repo update
-          helm dependency build charts/sure
+          helm dependency build charts/triton-finance
 
       - name: Pipelock Scan
         uses: pipelab-org/pipelock@556048c1c18d84f7d61d28f686220178a4ff2c4d # v3.8.0
@@ -88,8 +88,8 @@ jobs:
             exit 1
           fi
 
-          rendered_config="${RUNNER_TEMP}/sure-pipelock.yaml"
-          helm template sure charts/sure \
+          rendered_config="${RUNNER_TEMP}/triton-finance-pipelock.yaml"
+          helm template triton-finance charts/triton-finance \
             --kube-version 1.25.0 \
             --set pipelock.enabled=true \
             --show-only templates/pipelock-configmap.yaml \
@@ -100,13 +100,13 @@ jobs:
           assert_no_blocklist "${rendered_config}"
           pipelock test --fail-on-gap --category "${vector_categories}" --config "${rendered_config}"
 
-          helm template sure charts/sure \
+          helm template triton-finance charts/triton-finance \
             --set rails.externalAssistant.enabled=true \
             --set rails.externalAssistant.url=https://agent.vendor.example/v1/chat \
             --set pipelock.enabled=true \
             >/dev/null
 
-          if rejection_output="$(helm template sure charts/sure \
+          if rejection_output="$(helm template triton-finance charts/triton-finance \
             --set rails.externalAssistant.enabled=true \
             --set rails.externalAssistant.url=https://agent.vendor.example/v1/chat \
             --set pipelock.enabled=false \
@@ -121,7 +121,7 @@ jobs:
             exit 1
           fi
 
-          helm template sure charts/sure \
+          helm template triton-finance charts/triton-finance \
             --set rails.externalAssistant.enabled=true \
             --set rails.externalAssistant.url=https://agent.vendor.example/v1/chat \
             --set pipelock.enabled=false \
@@ -167,12 +167,12 @@ jobs:
           mapfile -t compose_args < <(jq -r '.services.pipelock.command[]' <<<"${compose_json}")
           start_and_check compose "${PWD}/pipelock.example.yaml" "${compose_image}" "${compose_args[@]}"
 
-          chart_config="${RUNNER_TEMP}/sure-chart-pipelock.yaml"
-          chart_deployment="${RUNNER_TEMP}/sure-chart-pipelock-deployment.yaml"
-          helm template sure charts/sure --kube-version 1.25.0 --set pipelock.enabled=true \
+          chart_config="${RUNNER_TEMP}/triton-finance-chart-pipelock.yaml"
+          chart_deployment="${RUNNER_TEMP}/triton-finance-chart-pipelock-deployment.yaml"
+          helm template triton-finance charts/triton-finance --kube-version 1.25.0 --set pipelock.enabled=true \
             --show-only templates/pipelock-configmap.yaml \
             | awk '/pipelock.yaml: \|/{copy=1; next} copy{sub(/^    /, ""); print}' > "${chart_config}"
-          helm template sure charts/sure --kube-version 1.25.0 --set pipelock.enabled=true \
+          helm template triton-finance charts/triton-finance --kube-version 1.25.0 --set pipelock.enabled=true \
             --show-only templates/pipelock-deployment.yaml > "${chart_deployment}"
           chart_image="$(ruby -ryaml -e 'puts YAML.safe_load_file(ARGV[0]).dig("spec", "template", "spec", "containers", 0, "image")' "${chart_deployment}")"
           mapfile -t chart_args < <(ruby -ryaml -e 'puts YAML.safe_load_file(ARGV[0]).dig("spec", "template", "spec", "containers", 0, "args")' "${chart_deployment}")

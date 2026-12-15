@@ -2,7 +2,7 @@ class CreateImportSessions < ActiveRecord::Migration[7.2]
   def change
     create_table :import_sessions, id: :uuid do |t|
       t.references :family, null: false, foreign_key: true, type: :uuid
-      t.string :import_type, null: false, default: "SureImport"
+      t.string :import_type, null: false, default: "TritonFinanceImport"
       t.string :status, null: false, default: "pending"
       t.string :client_session_id, limit: 255
       t.integer :expected_chunks
@@ -20,7 +20,7 @@ class CreateImportSessions < ActiveRecord::Migration[7.2]
       t.check_constraint "expected_chunks IS NULL OR expected_chunks > 0", name: "chk_import_sessions_expected_chunks_positive"
       t.check_constraint "client_session_id IS NULL OR btrim(client_session_id) <> ''",
                          name: "chk_import_sessions_client_session_id_present"
-      t.check_constraint "import_type = 'SureImport'", name: "chk_import_sessions_import_type"
+      t.check_constraint "import_type = 'TritonFinanceImport'", name: "chk_import_sessions_import_type"
       t.check_constraint "status IN ('pending', 'importing', 'complete', 'failed')", name: "chk_import_sessions_status"
       t.check_constraint "jsonb_typeof(summary) = 'object'", name: "chk_import_sessions_summary_object"
       t.check_constraint "jsonb_typeof(error_details) = 'object'", name: "chk_import_sessions_error_details_object"

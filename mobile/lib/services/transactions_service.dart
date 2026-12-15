@@ -4,7 +4,7 @@ import '../models/transaction.dart';
 import 'api_config.dart';
 
 class TransactionsService {
-  static const String mobileIdempotencySource = 'sure_mobile';
+  static const String mobileIdempotencySource = 'triton_finance_mobile';
 
   final http.Client _client;
 

@@ -43,11 +43,11 @@ class DatabaseHelper {
     if (_database != null) return _database!;
 
     try {
-      _database = await _initDB('sure_offline.db');
+      _database = await _initDB('triton_finance_offline.db');
       return _database!;
     } catch (e, stackTrace) {
       _log.error('DatabaseHelper',
-          'Error initializing local database sure_offline.db: ${e.runtimeType}');
+          'Error initializing local database triton_finance_offline.db: ${e.runtimeType}');
       unawaited(TelemetryService.instance.captureHandledException(
         e,
         stackTrace,
@@ -58,7 +58,7 @@ class DatabaseHelper {
           exception: e,
           stack: stackTrace,
           library: 'database_helper',
-          context: ErrorDescription('while opening sure_offline.db'),
+          context: ErrorDescription('while opening triton_finance_offline.db'),
         ),
       );
       rethrow;

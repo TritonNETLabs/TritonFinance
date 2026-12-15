@@ -119,7 +119,7 @@ test("rejects malformed, unsafe, and cyclic graphs", () => {
   }
 });
 
-test("formats zero-decimal currencies and Sure currencies outside Intl", () => {
+test("formats zero-decimal currencies and Triton Finance currencies outside Intl", () => {
   assert.equal(formatCashFlowCurrency(1234, "JPY", "en-US"), "¥1,234");
   assert.equal(formatCashFlowCurrency(1.234, "BHD", "en-US"), "BHD\u00a01.234");
   assert.equal(

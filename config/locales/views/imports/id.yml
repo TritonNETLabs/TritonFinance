@@ -72,7 +72,7 @@ id:
         balance_column: Saldo hari ini
         import_label: "Impor %{name}"
         destination_label: "Tujuan impor %{name}"
-        name_label: "Nama di Sure untuk %{name}"
+        name_label: "Nama di Triton Finance untuk %{name}"
         monarch_name: "Di Monarch: %{name}"
         type_label: "Jenis %{name}"
         status_label: "%{name} terbuka"
@@ -143,7 +143,7 @@ id:
         account_label: Rekening
         name_label: Nama
         note_label: Catatan
-        no_security_provider_warning: Penyedia harga sekuritas belum dikonfigurasi. Impor perdagangan Anda tetap berfungsi, tetapi Sure tidak akan mengisi riwayat harga secara otomatis. Buka pengaturan untuk mengonfigurasinya.
+        no_security_provider_warning: Penyedia harga sekuritas belum dikonfigurasi. Impor perdagangan Anda tetap berfungsi, tetapi Triton Finance tidak akan mengisi riwayat harga secara otomatis. Buka pengaturan untuk mengonfigurasinya.
         date_format_label: Format tanggal
         apply_configuration: Terapkan konfigurasi
         activity_hint: "Baris bertanda Dividend, Interest, atau Fee diimpor menggunakan kolom jumlah sebagai nilainya. Baris Buy dan Sell tetap menggunakan kuantitas dan harga, dan labelnya menentukan arah transaksi. Pengaturan tanda kuantitas hanya berlaku untuk baris tanpa label aktivitas."
@@ -211,7 +211,7 @@ id:
         apply_template: Terapkan templat
         sample_caption: Contoh data dari CSV yang Anda unggah
     confirms:
-      sure_import:
+      triton_finance_import:
         title: Konfirmasi impor Anda
         description: Tinjau data yang akan diimpor dari file ekspor Anda.
         summary: Ringkasan impor
@@ -221,7 +221,7 @@ id:
       mappings:
         create_account: Buat rekening
         csv_mapping_label: "%{mapping} di CSV"
-        sure_mapping_label: "%{mapping} di %{product_name}"
+        triton_finance_mapping_label: "%{mapping} di %{product_name}"
         no_accounts: Anda belum memiliki rekening apa pun. Silakan buat rekening yang dapat kami gunakan untuk baris (belum ditetapkan) di CSV Anda, atau kembali ke langkah Bersihkan dan berikan nama rekening yang dapat kami gunakan.
         rows_label: Baris
         unassigned_account: Perlu membuat rekening baru untuk baris yang belum ditetapkan?
@@ -286,7 +286,7 @@ id:
         instructions_4: Kolom yang ditandai dengan tanda bintang (*) adalah data wajib.
         instructions_5: Tanpa koma, tanpa simbol mata uang, dan tanpa tanda kurung pada angka.
         title: Impor data Anda
-      sure_import:
+      triton_finance_import:
         title: Impor dari ekspor
         description: Unggah file all.ndjson dari ekspor data Anda untuk memulihkan rekening, transaksi, kategori, dan lainnya.
         drop_title: Letakkan NDJSON untuk mengunggah
@@ -299,7 +299,7 @@ id:
       sample_csv:
         unavailable: "Contoh CSV tidak tersedia untuk jenis impor ini."
   imports:
-    configuration_locked: "Data impor ini sudah berada di Sure, sehingga file dan pilihannya tidak dapat diubah. Coba lagi untuk menyelesaikannya, atau hapus untuk memulai ulang."
+    configuration_locked: "Data impor ini sudah berada di Triton Finance, sehingga file dan pilihannya tidak dapat diubah. Coba lagi untuk menyelesaikannya, atau hapus untuk memulai ulang."
     mapping_labels:
       account_type: "Jenis Rekening"
       account: "Rekening"
@@ -421,7 +421,7 @@ id:
       merchant_import: "Impor merchant"
       pdf_import: "Impor PDF"
       document_import: "Impor dokumen"
-      sure_import: "Impor Sure"
+      triton_finance_import: "Impor Triton Finance"
     steps:
       upload: Unggah
       accounts: Rekening
@@ -458,7 +458,7 @@ id:
           merchant_import: "Merchant"
           pdf_import: "PDF"
           document_import: "Dokumen"
-          sure_import: "Sure"
+          triton_finance_import: "Triton Finance"
         status:
           in_progress: Sedang berlangsung
           uploading: Memproses baris
@@ -490,8 +490,8 @@ id:
       import_rules: Impor aturan
       import_transactions: Impor transaksi
       import_qif: Impor dari Quicken (QIF)
-      import_sure: Impor dari Sure
-      import_sure_description: File ekspor lengkap .ndjson
+      import_triton_finance: Impor dari Triton Finance
+      import_triton_finance_description: File ekspor lengkap .ndjson
       import_file: Impor dokumen
       import_file_description: Analisis berbasis AI untuk PDF dan unggahan file yang dapat dicari
       requires_account: Impor rekening terlebih dahulu untuk membuka opsi ini.
@@ -531,7 +531,7 @@ id:
       monarch_overlap_description:
         one: "1 transaksi yang ada berada dalam rentang riwayat Monarch dari rekening tujuan impor dan tidak cocok dengan transaksi Monarch. Transaksi tersebut dipertahankan dan dihitung ke dalam saldo."
         other: "%{count} transaksi yang ada berada dalam rentang riwayat Monarch dari rekening tujuan impor dan tidak cocok dengan transaksi Monarch. Transaksi tersebut dipertahankan dan dihitung ke dalam saldo."
-      monarch_duplicates_title: Transaksi yang sudah ada di Sure dilewati
+      monarch_duplicates_title: Transaksi yang sudah ada di Triton Finance dilewati
       monarch_duplicates_description:
         one: "1 transaksi Monarch sudah ada di rekening tujuannya, dari impor sebelumnya atau dengan tanggal dan jumlah yang sama, sehingga dilewati."
         other: "%{count} transaksi Monarch sudah ada di rekening tujuannya, dari impor sebelumnya atau dengan tanggal dan jumlah yang sama, sehingga dilewati."
@@ -551,12 +551,12 @@ id:
       missing_merchant_warning_description:
         one: >-
           1 referensi merchant dalam file ini mengarah ke merchant yang tidak disertakan. Ini dapat terjadi
-          pada ekspor yang dibuat sebelum merchant yang ditetapkan penyedia ditambahkan ke ekspor Sure. Anda tetap dapat
+          pada ekspor yang dibuat sebelum merchant yang ditetapkan penyedia ditambahkan ke ekspor Triton Finance. Anda tetap dapat
           menerbitkan impor ini -- catatan terkait hanya akan diimpor tanpa merchant, dan Anda dapat menandainya
           nanti.
         other: >-
           %{count} referensi merchant dalam file ini mengarah ke merchant yang tidak disertakan. Ini dapat terjadi
-          pada ekspor yang dibuat sebelum merchant yang ditetapkan penyedia ditambahkan ke ekspor Sure. Anda tetap dapat
+          pada ekspor yang dibuat sebelum merchant yang ditetapkan penyedia ditambahkan ke ekspor Triton Finance. Anda tetap dapat
           menerbitkan impor ini -- catatan terkait hanya akan diimpor tanpa merchant, dan Anda dapat menandainya
           nanti.
       skipped_recurring_description:
@@ -628,7 +628,7 @@ id:
         unavailable:
           capability_missing: "Model AI yang dikonfigurasi di instans ini tidak dapat membaca dokumen."
           default: "Tidak ada model yang dikonfigurasi di instans ini yang dapat membaca PDF ini."
-          invalid_output: "Model AI yang dikonfigurasi di sini merespons, tetapi bukan dalam format yang dapat dibaca Sure sebagai laporan. Coba cara lain untuk membacanya, atau gunakan model yang mengikuti instruksi JSON."
+          invalid_output: "Model AI yang dikonfigurasi di sini merespons, tetapi bukan dalam format yang dapat dibaca Triton Finance sebagai laporan. Coba cara lain untuk membacanya, atau gunakan model yang mengikuti instruksi JSON."
           missing_binary: "Server ini tidak dapat mengubah halaman PDF menjadi gambar: pdftoppm (poppler-utils) belum terpasang. Minta administrator Anda untuk memasangnya."
           needs_documents: "Model AI yang dikonfigurasi di sini tidak dapat membaca file PDF secara langsung. Baca sebagai teks atau gambar sebagai gantinya."
           needs_ocr_route: "Tidak ada model OCR yang dikonfigurasi di instans ini."

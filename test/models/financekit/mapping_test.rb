@@ -259,7 +259,7 @@ class Financekit::MappingTest < ActiveSupport::TestCase
     disagreement["balance"]["money"] = money("999.00", "credit")
     second = accept_and_apply(financekit_payload(sequence: 2, predecessor_digest: first.payload_digest,
       events: [ disagreement ]))
-    @item.financekit_conflicts.open.sole.resolve!(user: @user, resolution: "keep_sure")
+    @item.financekit_conflicts.open.sole.resolve!(user: @user, resolution: "keep_triton_finance")
 
     third = accept_and_apply(financekit_payload(sequence: 3, predecessor_digest: second.payload_digest,
       events: [ disagreement ]))
@@ -276,7 +276,7 @@ class Financekit::MappingTest < ActiveSupport::TestCase
     disagreement["balance"]["money"] = money("999.00", "credit")
     accept_and_apply(financekit_payload(sequence: 2, predecessor_digest: first.payload_digest,
       events: [ disagreement ]))
-    @item.financekit_conflicts.open.sole.resolve!(user: @user, resolution: "keep_sure")
+    @item.financekit_conflicts.open.sole.resolve!(user: @user, resolution: "keep_triton_finance")
     account = @source.account
     lineage = @source.financekit_account_lineage
 
@@ -369,7 +369,7 @@ class Financekit::MappingTest < ActiveSupport::TestCase
     disagreement["balance"]["observed_at"] = "2026-09-10T12:00:00Z"
     second = accept_and_apply(financekit_payload(sequence: 2, predecessor_digest: first.payload_digest,
       events: [ disagreement ]))
-    @item.financekit_conflicts.open.sole.resolve!(user: @user, resolution: "keep_sure")
+    @item.financekit_conflicts.open.sole.resolve!(user: @user, resolution: "keep_triton_finance")
 
     # Same instant, different spelling: it resolves to one stored observation,
     # so it has to resolve to one decision.
@@ -388,7 +388,7 @@ class Financekit::MappingTest < ActiveSupport::TestCase
     disagreement["balance"]["money"] = money("999.00", "credit")
     second = accept_and_apply(financekit_payload(sequence: 2, predecessor_digest: first.payload_digest,
       events: [ disagreement ]))
-    @item.financekit_conflicts.open.sole.resolve!(user: @user, resolution: "keep_sure")
+    @item.financekit_conflicts.open.sole.resolve!(user: @user, resolution: "keep_triton_finance")
 
     other = financekit_events.find { |record| record["kind"] == "balance_upsert" }
     other["balance"]["observed_at"] = 1.minute.from_now.iso8601
@@ -437,7 +437,7 @@ class Financekit::MappingTest < ActiveSupport::TestCase
     retraction = accept_and_apply(financekit_payload(sequence: 3, predecessor_digest: upsert.payload_digest,
       events: [ tombstone ]))
     identity.financekit_conflicts.open.find_by!(kind: "protected_entry")
-      .resolve!(user: @user, resolution: "keep_sure")
+      .resolve!(user: @user, resolution: "keep_triton_finance")
 
     accept_and_apply(financekit_payload(sequence: 4, predecessor_digest: retraction.payload_digest,
       events: [ tombstone ]))
@@ -472,7 +472,7 @@ class Financekit::MappingTest < ActiveSupport::TestCase
     assert_equal 409, error.status
   end
 
-  test "a conflict resolved with keep_sure is not reopened by later captures" do
+  test "a conflict resolved with keep_triton_finance is not reopened by later captures" do
     first = accept_and_apply
     tombstone = {
       "kind" => "transaction_tombstone",
@@ -488,7 +488,7 @@ class Financekit::MappingTest < ActiveSupport::TestCase
     third = accept_and_apply(financekit_payload(sequence: 3, predecessor_digest: second.payload_digest,
       events: [ financekit_events.last ]))
     conflict = @item.financekit_conflicts.sole
-    conflict.resolve!(user: @user, resolution: "keep_sure")
+    conflict.resolve!(user: @user, resolution: "keep_triton_finance")
 
     fourth = accept_and_apply(financekit_payload(sequence: 4, predecessor_digest: third.payload_digest,
       events: [ financekit_events.last ]))

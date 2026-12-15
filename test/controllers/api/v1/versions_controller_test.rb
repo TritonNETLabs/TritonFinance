@@ -5,8 +5,8 @@ require "test_helper"
 class Api::V1::VersionsControllerTest < ActionDispatch::IntegrationTest
   setup do
     Rails.configuration.stubs(:public_version_endpoint).returns(false)
-    Sure.stubs(:version).returns(Calver.new("2026.11.2"))
-    Sure.stubs(:commit_sha).returns("a" * 40)
+    TritonFinance.stubs(:version).returns(Calver.new("2026.11.2"))
+    TritonFinance.stubs(:commit_sha).returns("a" * 40)
     @user = users(:family_admin)
     @user.api_keys.active.destroy_all
     @api_key = ApiKey.create!(user: @user, name: "Version reader", scopes: [ "read" ],
@@ -65,7 +65,7 @@ class Api::V1::VersionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "missing build commit is null" do
-    Sure.stubs(:commit_sha).returns("")
+    TritonFinance.stubs(:commit_sha).returns("")
     get api_v1_version_url, headers: api_headers(@api_key)
     assert_response :success
     assert_nil response.parsed_body.fetch("commit_sha")

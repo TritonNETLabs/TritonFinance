@@ -60,7 +60,7 @@ class Eval::Dataset < ApplicationRecord
 
   # The same id for a dataset's nth sample on every import, so the ids sent to a model, the
   # batches and the train/test split match a recording (the recorded evals replay by them).
-  def self.sample_id(dataset_name, index) = Digest::UUID.uuid_v5(Digest::UUID::URL_NAMESPACE, "sure:eval:#{dataset_name}:#{index}")
+  def self.sample_id(dataset_name, index) = Digest::UUID.uuid_v5(Digest::UUID::URL_NAMESPACE, "triton-finance:eval:#{dataset_name}:#{index}")
 
   # Export dataset to YAML format
   def export_to_yaml

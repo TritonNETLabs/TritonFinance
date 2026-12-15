@@ -13,7 +13,7 @@ class QuestradeAccount::Processor
     account = questrade_account.current_account
     return unless account
 
-    Rails.logger.info "QuestradeAccount::Processor - Processing account #{questrade_account.id} -> Sure account #{account.id}"
+    Rails.logger.info "QuestradeAccount::Processor - Processing account #{questrade_account.id} -> Triton Finance account #{account.id}"
 
     # Capture the reading's date before the import can cross midnight.
     date = Date.current

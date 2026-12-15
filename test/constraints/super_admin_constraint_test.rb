@@ -2,7 +2,7 @@ require "test_helper"
 
 class SuperAdminConstraintTest < ActionDispatch::IntegrationTest
   test "allows a super admin with an active session" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     get "/sidekiq"
 
@@ -10,7 +10,7 @@ class SuperAdminConstraintTest < ActionDispatch::IntegrationTest
   end
 
   test "rejects a super admin whose session is expired" do
-    user = users(:sure_support_staff)
+    user = users(:triton_finance_support_staff)
     sign_in user
     user.sessions.order(created_at: :desc).first.update_column(:updated_at, Session::INACTIVITY_TIMEOUT.ago - 1.day)
 

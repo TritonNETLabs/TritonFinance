@@ -1,7 +1,7 @@
 class TruelayerItemsController < ApplicationController
   include SafeProviderRedirect
 
-  # Consent URLs Sure builds itself are followed only on these hosts (or their
+  # Consent URLs Triton Finance builds itself are followed only on these hosts (or their
   # subdomains); a bank-hosted re-authorisation link is handled in #reauthorize.
   TRUSTED_TRUELAYER_HOSTS = %w[truelayer.com truelayer-sandbox.com].freeze
   SUPPORTED_ACCOUNT_TYPES = %w[Depository CreditCard Loan].freeze
@@ -75,7 +75,7 @@ class TruelayerItemsController < ApplicationController
 
     # The re-authorisation link points at the bank's own consent page, so its
     # host is the bank's rather than TrueLayer's and cannot be allow-listed.
-    # Sure obtained it from TrueLayer's authenticated API over TLS, which is
+    # Triton Finance obtained it from TrueLayer's authenticated API over TLS, which is
     # the trust here; only a well-formed https URL is accepted.
     if reauth_url.present? && https_url?(reauth_url)
       redirect_to reauth_url, allow_other_host: true, status: :see_other

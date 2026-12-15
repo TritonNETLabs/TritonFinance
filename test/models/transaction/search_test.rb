@@ -141,7 +141,6 @@ class Transaction::SearchTest < ActiveSupport::TestCase
   end
 
   test "uncategorized filter lists budget-tracked transfers (loan_payment, investment_contribution)" do
-    # Regression for https://github.com/we-promise/sure/issues/2592
     # The dashboard Cashflow widget counts uncategorized loan_payment /
     # investment_contribution transactions under Outflows → Uncategorized,
     # but the Transactions page filter used TRANSFER_KINDS and hid them, so
@@ -1165,7 +1164,6 @@ class Transaction::SearchTest < ActiveSupport::TestCase
     assert_not_includes ids, synced_entry.entryable.id
   end
 
-  # Regression for https://github.com/we-promise/sure/issues/3174
   # The summary box (COUNT / SUM) on the Transactions page inflated when a
   # transaction was tagged with multiple of the filtered tags, because the
   # previous INNER JOIN produced one row per matching tag while the list

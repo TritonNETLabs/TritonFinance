@@ -93,7 +93,7 @@ nb:
     providers:
       truelayer_panel:
         client_id_label: "Klient-ID"
-        client_id_placeholder: "f.eks. sure-abc123 (sandbox-... for Mock Bank)"
+        client_id_placeholder: "f.eks. triton-finance-abc123 (sandbox-... for Mock Bank)"
         client_secret_label: "Klienthemmelighet"
         client_secret_placeholder_new: "Lim inn klienthemmeligheten din"
         client_secret_placeholder_update: "La stå tomt for å beholde gjeldende hemmelighet"
@@ -106,8 +106,8 @@ nb:
         save_credentials: "Lagre påloggingsinformasjon"
         step_1_html: "Opprett en app på %{link} og kopier klient-ID-en og hemmeligheten."
         step_2_html: "Legg til %{callback_url} under appens Allowed redirect URIs."
-        step_3: "Lagre påloggingsinformasjonen nedenfor, og koble deretter til en bank. Sure importerer hele historikken i løpet av noen minutter etter at du har godkjent tilgangen."
-        step_4: "Britiske banker ber deg koble til på nytt hver 90. dag. Sure viser en «Koble til på nytt»-knapp før tilgangen utløper."
+        step_3: "Lagre påloggingsinformasjonen nedenfor, og koble deretter til en bank. Triton Finance importerer hele historikken i løpet av noen minutter etter at du har godkjent tilgangen."
+        step_4: "Britiske banker ber deg koble til på nytt hver 90. dag. Triton Finance viser en «Koble til på nytt»-knapp før tilgangen utløper."
         sync: "Synkroniser"
         syncing: "Synkroniserer..."
         update_credentials: "Oppdater påloggingsinformasjon"

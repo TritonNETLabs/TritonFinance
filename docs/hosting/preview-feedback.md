@@ -14,8 +14,8 @@ current browser client and event allowlist are still specific to Sankey.
 
 | Deployment | Feedback destination | Configuration |
 | --- | --- | --- |
-| Sure app | Its existing `[app] sure-app` PostHog project | Existing `POSTHOG_KEY` / `POSTHOG_HOST`, plus the feature's survey ID |
-| Demo | Its existing `[app] sure-demo` PostHog project | Existing `POSTHOG_KEY` / `POSTHOG_HOST`, plus the feature's survey ID |
+| Triton Finance app | Its existing `[app] triton-finance-app` PostHog project | Existing `POSTHOG_KEY` / `POSTHOG_HOST`, plus the feature's survey ID |
+| Demo | Its existing `[app] triton-finance-demo` PostHog project | Existing `POSTHOG_KEY` / `POSTHOG_HOST`, plus the feature's survey ID |
 | Production self-hosted | Shared `[app] self-hosted` project | Bundled public project token and feature survey ID; no operator setup |
 
 Managed deployments must use a survey belonging to their own project. Sankey's
@@ -45,7 +45,7 @@ release and installation upgrades; older versions retain the old token. See the
 
 ## Survey behavior
 
-Use a PostHog **API survey** with Sure's own accessible dialog. The application
+Use a PostHog **API survey** with Triton Finance's own accessible dialog. The application
 controls when the survey is offered and validates the configured survey and its
 question IDs. Answers use question UUIDs rather than positional indexes. Changing
 question types or accepted choices requires a corresponding client update.
@@ -71,8 +71,8 @@ compared. Add events only with their capture code, allowlist, and offline tests;
 registering a survey does not automatically instrument the feature.
 
 These are the events **currently implemented for Sankey**. All include
-`preview_version: cash_flow_v1` and `sure_version` (the deployed release string
-from `.sure-version`, including any prerelease suffix):
+`preview_version: cash_flow_v1` and `triton_finance_version` (the deployed release string
+from `.triton-finance-version`, including any prerelease suffix):
 
 | Event | Trigger | Additional properties |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ zero-valued center is equivalent to an empty preview graph. Missing or invalid
 inputs produce no event. Zoomed and expanded views do not create new comparisons.
 
 Only `new_sankey_match` or `new_sankey_mismatch`, plus `preview_version` and
-`sure_version`, is sent to PostHog. No graph, amount, category, user ID, or date range is included in the
+`triton_finance_version`, is sent to PostHog. No graph, amount, category, user ID, or date range is included in the
 comparison payload. Existing managed SDK metadata and self-hosted privacy rules
 still apply. Intentional deficit/netting changes can produce mismatches;
 a match proves input equivalence, not visual correctness. The separate requests
@@ -175,7 +175,7 @@ SDK queue acceptance does not guarantee delivery. A qualifying full UI response
 can still be requested by a background tab or automation; browser-cached opens
 that never reach Rails cannot count.
 
-The event includes the Boolean preview state, `sure_version`, and the visitor IP
+The event includes the Boolean preview state, `triton_finance_version`, and the visitor IP
 that Rails resolves through `request.remote_ip`, sent as `$ip`. GeoIP enrichment
 is explicitly allowed with `$geoip_disable: false`, subject to the destination
 project's settings. Correct visitor geography depends on the deployment's proxy
@@ -224,7 +224,7 @@ built-in assistant or the external assistant client. Web and mobile/API chat
 entry points share these paths. Viewing a chat page, enqueueing a response, and
 non-chat AI features do not trigger it. Tool-call rounds and provider retries
 share the same daily claim. A failed LLM request still counts as an attempt.
-Externally initiated MCP clients that do not call Sure's chat backend are not
+Externally initiated MCP clients that do not call Triton Finance's chat backend are not
 observable through this event.
 
 `job_served_daily` records entry into Sidekiq server job execution, including
@@ -233,7 +233,7 @@ web requests; failing jobs still count. Capture uses the feedback SDK directly,
 not another Sidekiq job, so it cannot create a telemetry-job loop.
 
 `mcp_call_served_daily` records an authenticated `tools/call` execution attempt
-through Sure's MCP endpoint, using either OAuth or the environment token. The
+through Triton Finance's MCP endpoint, using either OAuth or the environment token. The
 tool must exist and be available to the authenticated user; a tool failure still
 counts. Initialization, tool listing, notifications, malformed JSON/JSON-RPC,
 rejected authentication, invalid sessions/protocol versions and unknown or unavailable
@@ -244,9 +244,9 @@ assistant's internal tool calls do not trigger this event.
 response, with one independent daily claim per installation and client category.
 Both OAuth and API-key authentication qualify. Public login/version responses,
 rejected authentication, rate limits, other non-2xx responses, and MCP traffic do
-not count. The optional `X-Sure-Client` header selects one of these fixed values:
+not count. The optional `X-Triton-Finance-Client` header selects one of these fixed values:
 
-- `sure_cli`
+- `triton_finance_cli`
 - `flutter_android`
 - `flutter_ios`
 - `swift_mobile`
@@ -271,8 +271,8 @@ user/account ID, API key, endpoint, payload, user agent or client version.
 Each event has an independent atomic Redis claim per installation per UTC
 calendar day. Unlike the existing per-user, family-local web event, these events
 have no user or family context. The installation pseudonym now persists across days and upgrades. On first
-qualifying capture, Sure atomically inserts a random UUID under
-`sure_installation_id` in PostgreSQL's `ar_internal_metadata`; the event uses a
+qualifying capture, Triton Finance atomically inserts a random UUID under
+`triton_finance_installation_id` in PostgreSQL's `ar_internal_metadata`; the event uses a
 domain-separated SHA-256 digest of that UUID. Rails' `environment` and
 `schema_sha1` entries are untouched. No migration or extra table is required.
 The identity does not depend on the Rails deployment secret or Redis. Processes
@@ -293,7 +293,7 @@ part of the Rails schema dump. When cloning into a separately operated install,
 stop its web/workers and regenerate only this entry on the clone:
 
 ```sh
-bin/rails runner 'ActiveRecord::Base.connection_pool.internal_metadata["sure_installation_id"] = SecureRandom.uuid'
+bin/rails runner 'ActiveRecord::Base.connection_pool.internal_metadata["triton_finance_installation_id"] = SecureRandom.uuid'
 ```
 
 Do not regenerate it for ordinary upgrades or disaster recovery. Opting out
@@ -304,7 +304,7 @@ use, capture is skipped rather than falling back to a transient identity.
 These events reuse the bundled feedback destination, production/development
 opt-in rules and `POSTHOG_FEEDBACK_ENABLED` opt-out above. Tests are disabled
 unless a test explicitly replaces the collector and environment gates. Browser
-opt-outs cannot control server capture. Event properties are Sure's
+opt-outs cannot control server capture. Event properties are Triton Finance's
 version, disabled person-profile processing and disabled GeoIP (plus the bounded
 `client` category for API events): no prompt,
 response, user/account ID, IP, tool name, tool arguments/results, job class, queue

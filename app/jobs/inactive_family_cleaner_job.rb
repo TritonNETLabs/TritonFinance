@@ -52,7 +52,7 @@ class InactiveFamilyCleanerJob < ApplicationJob
 
         archive.export_file.attach(
           io: export_data,
-          filename: "sure_archive_#{family.id}.zip",
+          filename: "triton_finance_archive_#{family.id}.zip",
           content_type: "application/zip"
         )
 

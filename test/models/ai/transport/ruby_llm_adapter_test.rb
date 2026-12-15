@@ -21,7 +21,7 @@ class Ai::Transport::RubyLlmAdapterTest < ActiveSupport::TestCase
     assert_match "Unsupported attachment type: audio/mpeg", error.message
   end
 
-  test "an ArgumentError from Sure's own code stays a bug" do
+  test "an ArgumentError from Triton Finance's own code stays a bug" do
     assert_raises(ArgumentError) { @transport.send(:mapping_errors) { Integer("not a number") } }
   end
 

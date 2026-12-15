@@ -13,7 +13,7 @@ class AddCashSettingsToSharesightAccounts < ActiveRecord::Migration[8.1]
       t.string :dividend_mode, default: "with_cash", null: false
       t.references :dividend_account, type: :uuid, foreign_key: { to_table: :accounts, on_delete: :nullify }
 
-      # Top-ups from a bank account that's already in Sure.
+      # Top-ups from a bank account that's already in Triton Finance.
       t.references :funding_account, type: :uuid, foreign_key: { to_table: :accounts, on_delete: :nullify }
       t.jsonb :funding_match_terms, default: [], null: false
 

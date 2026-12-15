@@ -75,7 +75,7 @@ class Api::V1::Financekit::BatchesBodyLimitTest < ActionDispatch::IntegrationTes
     payload = financekit_payload
     raw = JSON.generate(payload)
     headers = { "Authorization" => "Bearer #{@credential}", "Content-Type" => "application/json",
-                "X-Sure-Payload-SHA256" => Digest::SHA256.hexdigest(raw), "Idempotency-Key" => payload.fetch("batch_id") }
+                "X-Triton-Finance-Payload-SHA256" => Digest::SHA256.hexdigest(raw), "Idempotency-Key" => payload.fetch("batch_id") }
     ApiRateLimiter.stubs(:limit).returns(nil)
 
     upload(@path, raw, headers, chunked: true)

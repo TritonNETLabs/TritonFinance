@@ -112,7 +112,7 @@ class WiseItem < ApplicationRecord
     results
   end
 
-  # For a balance the user has just linked to a Sure account. A sync in flight
+  # For a balance the user has just linked to a Triton Finance account. A sync in flight
   # picked the accounts it processes before the link existed, and sync_later
   # would only reuse it, so the balance then gets processing of its own.
   def sync_linked_account_later(wise_account)
@@ -127,7 +127,7 @@ class WiseItem < ApplicationRecord
     accounts.any?
   end
 
-  # Sure's own sync bookkeeping (fetch coverage, the multi-currency account)
+  # Triton Finance's own sync bookkeeping (fetch coverage, the multi-currency account)
   # lives in raw_payload, which Wise never fills.
   def sync_metadata
     raw_payload.is_a?(Hash) ? raw_payload : {}

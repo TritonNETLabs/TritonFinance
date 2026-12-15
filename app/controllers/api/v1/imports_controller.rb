@@ -73,7 +73,7 @@ class Api::V1::ImportsController < Api::V1::BaseController
         message: "Monarch imports need per-account choices that only the web app collects. Use the import flow in the web app."
       }, status: :unprocessable_entity
     end
-    return create_sure_import(family) if type == "SureImport"
+    return create_triton_finance_import(family) if type == "TritonFinanceImport"
 
     # 2. Build the import object with permitted config attributes
     @import = family.imports.build(import_config_params.merge(type: type))
@@ -284,12 +284,12 @@ class Api::V1::ImportsController < Api::V1::BaseController
       params.permit(*Import::Preflight::PARAM_KEYS)
     end
 
-    def create_sure_import(family)
-      content, filename, content_type = sure_import_upload_attributes
+    def create_triton_finance_import(family)
+      content, filename, content_type = triton_finance_import_upload_attributes
       return unless content
 
       begin
-        @import = persist_sure_import!(family, content, filename, content_type)
+        @import = persist_triton_finance_import!(family, content, filename, content_type)
       rescue ActiveRecord::RecordInvalid => e
         render json: {
           error: "validation_failed",
@@ -298,7 +298,7 @@ class Api::V1::ImportsController < Api::V1::BaseController
         }, status: :unprocessable_entity
         return
       rescue StandardError => e
-        Rails.logger.error "Sure import creation failed: #{e.message}"
+        Rails.logger.error "Triton Finance import creation failed: #{e.message}"
         render json: {
           error: "internal_server_error",
           message: "Import could not be created"
@@ -315,16 +315,16 @@ class Api::V1::ImportsController < Api::V1::BaseController
           import_id: @import.id
         }, status: :unprocessable_entity
         return
-      rescue SureImport::PreflightError
+      rescue TritonFinanceImport::PreflightError
         render json: {
           error: "preflight_failed",
-          message: "Import was uploaded but did not pass Sure NDJSON preflight.",
-          errors: sure_import_error_lines,
+          message: "Import was uploaded but did not pass Triton Finance NDJSON preflight.",
+          errors: triton_finance_import_error_lines,
           import_id: @import.id
         }, status: :unprocessable_entity
         return
-      rescue SureImport::NotPublishableError => e
-        Rails.logger.warn "Sure import not publishable for import #{@import.id}: #{e.message}"
+      rescue TritonFinanceImport::NotPublishableError => e
+        Rails.logger.warn "Triton Finance import not publishable for import #{@import.id}: #{e.message}"
         render json: {
           error: "not_publishable",
           message: "Import was uploaded but has no publishable records.",
@@ -332,8 +332,8 @@ class Api::V1::ImportsController < Api::V1::BaseController
         }, status: :unprocessable_entity
         return
       rescue StandardError => e
-        Rails.logger.error "Sure import publish failed for import #{@import.id}: #{e.message}"
-        restore_pending_sure_import_after_publish_failure
+        Rails.logger.error "Triton Finance import publish failed for import #{@import.id}: #{e.message}"
+        restore_pending_triton_finance_import_after_publish_failure
         render json: {
           error: "publish_failed",
           message: "Import was uploaded but could not be queued for processing.",
@@ -345,9 +345,9 @@ class Api::V1::ImportsController < Api::V1::BaseController
       render :show, status: :created
     end
 
-    def persist_sure_import!(family, content, filename, content_type)
+    def persist_triton_finance_import!(family, content, filename, content_type)
       import = nil
-      import = family.imports.create!(type: "SureImport")
+      import = family.imports.create!(type: "TritonFinanceImport")
       import.ndjson_file.attach(
         io: StringIO.new(content),
         filename: filename,
@@ -356,90 +356,90 @@ class Api::V1::ImportsController < Api::V1::BaseController
       import.sync_ndjson_rows_count!
       import
     rescue StandardError => e
-      clean_up_failed_sure_import(import)
+      clean_up_failed_triton_finance_import(import)
       raise
     end
 
-    def restore_pending_sure_import_after_publish_failure
+    def restore_pending_triton_finance_import_after_publish_failure
       # Import#publish_later flips status to importing before enqueueing the job.
       @import.update_column(:status, "pending") if @import&.persisted? && @import.importing?
     end
 
-    def sure_import_error_lines = @import.error.to_s.lines.map(&:strip).reject(&:blank?)
+    def triton_finance_import_error_lines = @import.error.to_s.lines.map(&:strip).reject(&:blank?)
 
-    def clean_up_failed_sure_import(import)
+    def clean_up_failed_triton_finance_import(import)
       return unless import
 
       begin
         import.ndjson_file.purge if import.ndjson_file.attached?
       rescue StandardError => e
-        Rails.logger.warn "Failed to purge Sure import attachment #{import.id}: #{e.message}"
+        Rails.logger.warn "Failed to purge Triton Finance import attachment #{import.id}: #{e.message}"
       ensure
         import.destroy if import.persisted?
       end
     end
 
-    def sure_import_upload_attributes
+    def triton_finance_import_upload_attributes
       if params[:file].present?
-        sure_import_file_upload_attributes(params[:file])
+        triton_finance_import_file_upload_attributes(params[:file])
       elsif params[:raw_file_content].present?
-        sure_import_raw_content_attributes(params[:raw_file_content].to_s)
+        triton_finance_import_raw_content_attributes(params[:raw_file_content].to_s)
       else
         render json: {
           error: "missing_content",
-          message: "Provide a Sure NDJSON file or raw_file_content."
+          message: "Provide a Triton Finance NDJSON file or raw_file_content."
         }, status: :unprocessable_entity
         nil
       end
     end
 
-    def sure_import_file_upload_attributes(file)
-      if file.size > SureImport.max_ndjson_size
+    def triton_finance_import_file_upload_attributes(file)
+      if file.size > TritonFinanceImport.max_ndjson_size
         render json: {
           error: "file_too_large",
-          message: "File is too large. Maximum size is #{SureImport.max_ndjson_size / 1.megabyte}MB."
+          message: "File is too large. Maximum size is #{TritonFinanceImport.max_ndjson_size / 1.megabyte}MB."
         }, status: :unprocessable_entity
         return
       end
 
       extension = File.extname(file.original_filename.to_s).downcase
-      unless SureImport::ALLOWED_NDJSON_CONTENT_TYPES.include?(file.content_type) || extension.in?(%w[.ndjson .json])
+      unless TritonFinanceImport::ALLOWED_NDJSON_CONTENT_TYPES.include?(file.content_type) || extension.in?(%w[.ndjson .json])
         render json: {
           error: "invalid_file_type",
-          message: "Invalid file type. Please upload a Sure NDJSON file."
+          message: "Invalid file type. Please upload a Triton Finance NDJSON file."
         }, status: :unprocessable_entity
         return
       end
 
       content = file.read
-      sure_import_validated_attributes(
+      triton_finance_import_validated_attributes(
         content: content,
-        filename: file.original_filename.presence || "sure-import.ndjson",
+        filename: file.original_filename.presence || "triton-finance-import.ndjson",
         content_type: file.content_type.presence || "application/x-ndjson"
       )
     end
 
-    def sure_import_raw_content_attributes(content)
-      if content.bytesize > SureImport.max_ndjson_size
+    def triton_finance_import_raw_content_attributes(content)
+      if content.bytesize > TritonFinanceImport.max_ndjson_size
         render json: {
           error: "content_too_large",
-          message: "Content is too large. Maximum size is #{SureImport.max_ndjson_size / 1.megabyte}MB."
+          message: "Content is too large. Maximum size is #{TritonFinanceImport.max_ndjson_size / 1.megabyte}MB."
         }, status: :unprocessable_entity
         return
       end
 
-      sure_import_validated_attributes(
+      triton_finance_import_validated_attributes(
         content: content,
-        filename: "sure-import.ndjson",
+        filename: "triton-finance-import.ndjson",
         content_type: "application/x-ndjson"
       )
     end
 
-    def sure_import_validated_attributes(content:, filename:, content_type:)
-      unless SureImport.valid_ndjson_first_line?(content)
+    def triton_finance_import_validated_attributes(content:, filename:, content_type:)
+      unless TritonFinanceImport.valid_ndjson_first_line?(content)
         render json: {
           error: "invalid_ndjson",
-          message: "Invalid Sure NDJSON content."
+          message: "Invalid Triton Finance NDJSON content."
         }, status: :unprocessable_entity
         return
       end

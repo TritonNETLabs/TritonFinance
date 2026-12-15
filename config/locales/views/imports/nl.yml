@@ -100,7 +100,7 @@ nl:
         account_label: "Account"
         name_label: "Naam"
         note_label: "Notitie"
-        no_security_provider_warning: "De provider voor effectenkoersen is niet geconfigureerd. Uw transactie-imports werken wel, maar Sure vult de koershistorie niet aan. Ga naar uw instellingen om dit te configureren."
+        no_security_provider_warning: "De provider voor effectenkoersen is niet geconfigureerd. Uw transactie-imports werken wel, maar Triton Finance vult de koershistorie niet aan. Ga naar uw instellingen om dit te configureren."
         date_format_label: "Datumformaat"
         apply_configuration: "Configuratie toepassen"
       category_import:
@@ -165,7 +165,7 @@ nl:
         apply_template: "Sjabloon toepassen"
         sample_caption: "Voorbeeldgegevens uit uw geüploade CSV"
     confirms:
-      sure_import:
+      triton_finance_import:
         title: "Uw import bevestigen"
         description: "Controleer de gegevens die uit uw exportbestand worden geïmporteerd."
         summary: "Importoverzicht"
@@ -175,7 +175,7 @@ nl:
       mappings:
         create_account: "Account aanmaken"
         csv_mapping_label: "%{mapping} in CSV"
-        sure_mapping_label: "%{mapping} in %{product_name}"
+        triton_finance_mapping_label: "%{mapping} in %{product_name}"
         no_accounts: "U heeft nog geen accounts. Maak een account aan dat we kunnen gebruiken voor (niet-toegewezen) rijen in uw CSV of ga terug naar de Opschoon stap en geef een accountnaam op die we kunnen gebruiken."
         rows_label: "Rijen"
         unassigned_account: "Moet u een nieuw account aanmaken voor niet-toegewezen rijen?"
@@ -224,7 +224,7 @@ nl:
         instructions_4: "Kolommen gemarkeerd met een asterisk (*) zijn verplichte gegevens."
         instructions_5: "Geen komma's, geen valutasymbolen en geen haakjes in getallen."
         title: "Uw gegevens importeren"
-      sure_import:
+      triton_finance_import:
         title: "Importeren vanuit export"
         description: "Upload het bestand all.ndjson uit uw gegevensexport om uw accounts, transacties, categorieën en meer te herstellen."
         drop_title: "Sleep NDJSON hierheen om te uploaden"
@@ -353,7 +353,7 @@ nl:
       merchant_import: "Handelaarsimport"
       pdf_import: "PDF-import"
       document_import: "Documentimport"
-      sure_import: "Sure-import"
+      triton_finance_import: "Triton Finance-import"
     steps:
       upload: "Uploaden"
       configure: "Configureren"
@@ -390,7 +390,7 @@ nl:
           merchant_import: "Handelaar"
           pdf_import: "PDF"
           document_import: "Document"
-          sure_import: "Sure"
+          triton_finance_import: "Triton Finance"
         status:
           in_progress: "Bezig"
           uploading: "Rijen verwerken"
@@ -420,8 +420,8 @@ nl:
       import_rules: "Regels importeren"
       import_transactions: "Transacties importeren"
       import_qif: "Importeren vanuit Quicken (QIF)"
-      import_sure: "Importeren vanuit Sure"
-      import_sure_description: ".ndjson-bestand van volledige export"
+      import_triton_finance: "Importeren vanuit Triton Finance"
+      import_triton_finance_description: ".ndjson-bestand van volledige export"
       import_file: "Document importeren"
       import_file_description: "AI-analyse voor PDF's en uploaden van doorzoekbare bestanden"
       requires_account: "Importeer eerst accounts om deze optie te ontgrendelen."
@@ -457,8 +457,8 @@ nl:
       back_to_imports: "Terug naar importen"
       missing_merchant_warning_title: "Sommige handelaren ontbreken in deze export"
       missing_merchant_warning_description:
-        one: "1 handelaarsverwijzing in dit bestand verwijst naar een handelaar die niet is opgenomen. Dit kan gebeuren bij een export die is gemaakt voordat door providers toegewezen handelaren aan Sure-exports werden toegevoegd. U kunt deze import nog steeds publiceren -- het betreffende record wordt dan zonder handelaar geïmporteerd en u kunt het achteraf taggen."
-        other: "%{count} handelaarsverwijzingen in dit bestand verwijzen naar handelaren die niet zijn opgenomen. Dit kan gebeuren bij een export die is gemaakt voordat door providers toegewezen handelaren aan Sure-exports werden toegevoegd. U kunt deze import nog steeds publiceren -- de betreffende records worden dan zonder handelaar geïmporteerd en u kunt ze achteraf taggen."
+        one: "1 handelaarsverwijzing in dit bestand verwijst naar een handelaar die niet is opgenomen. Dit kan gebeuren bij een export die is gemaakt voordat door providers toegewezen handelaren aan Triton Finance-exports werden toegevoegd. U kunt deze import nog steeds publiceren -- het betreffende record wordt dan zonder handelaar geïmporteerd en u kunt het achteraf taggen."
+        other: "%{count} handelaarsverwijzingen in dit bestand verwijzen naar handelaren die niet zijn opgenomen. Dit kan gebeuren bij een export die is gemaakt voordat door providers toegewezen handelaren aan Triton Finance-exports werden toegevoegd. U kunt deze import nog steeds publiceren -- de betreffende records worden dan zonder handelaar geïmporteerd en u kunt ze achteraf taggen."
       skipped_recurring_description:
         one: "1 terugkerende transactie heeft geen naam en de handelaar ontbreekt, dus deze wordt overgeslagen. Automatisch gedetecteerde terugkerende transacties worden na de import opnieuw opgebouwd."
         other: "%{count} terugkerende transacties hebben geen naam en hun handelaren ontbreken, dus deze worden overgeslagen. Automatisch gedetecteerde terugkerende transacties worden na de import opnieuw opgebouwd."

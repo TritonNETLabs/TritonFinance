@@ -1,6 +1,6 @@
-# Deploying Sure on Hetzner Cloud
+# Deploying Triton Finance on Hetzner Cloud
 
-This guide will help you deploy Sure on a Hetzner Cloud server with Docker Compose, including SSL certificates, security hardening, and automated backups.
+This guide will help you deploy Triton Finance on a Hetzner Cloud server with Docker Compose, including SSL certificates, security hardening, and automated backups.
 
 ## Prerequisites
 
@@ -54,11 +54,11 @@ systemctl start fail2ban
 
 ```bash
 # Create directory for the application
-mkdir -p /opt/sure
-cd /opt/sure
+mkdir -p /opt/triton-finance
+cd /opt/triton-finance
 
 # Download the Docker Compose configuration
-curl -fsSL -o compose.yml https://github.com/we-promise/sure/releases/latest/download/compose.example.yml
+curl -fsSL -o compose.yml https://github.com/tritonnetlabs/TritonFinance/releases/latest/download/compose.example.yml
 ```
 
 ## Step 3: Configure Environment Variables
@@ -70,9 +70,9 @@ Create the environment file with a secret key and database password unique to yo
 SECRET_KEY_BASE="$(openssl rand -hex 64)"
 
 # Database configuration
-POSTGRES_USER="sure_user"
+POSTGRES_USER="triton_finance_user"
 POSTGRES_PASSWORD="$(openssl rand -hex 32)"
-POSTGRES_DB="sure_production"
+POSTGRES_DB="triton_finance_production"
 
 # Optional: OpenAI integration (add your API key if you want AI features)
 # OPENAI_ACCESS_TOKEN="your_openai_api_key_here"
@@ -99,7 +99,7 @@ We'll use Nginx as a reverse proxy with Let's Encrypt SSL certificates:
 apt install -y nginx certbot python3-certbot-nginx
 
 # Create Nginx configuration for your domain
-nano /etc/nginx/sites-available/sure
+nano /etc/nginx/sites-available/triton-finance
 ```
 
 Add this Nginx configuration (replace `yourdomain.com` with your actual domain):
@@ -123,7 +123,7 @@ server {
 
 ```bash
 # Enable the site
-ln -s /etc/nginx/sites-available/sure /etc/nginx/sites-enabled/
+ln -s /etc/nginx/sites-available/triton-finance /etc/nginx/sites-enabled/
 rm /etc/nginx/sites-enabled/default
 
 # Test Nginx configuration
@@ -139,11 +139,11 @@ certbot --nginx -d yourdomain.com -d www.yourdomain.com
 
 ## Step 5: Deploy the Application
 
-Now let's deploy the Sure application:
+Now let's deploy the Triton Finance application:
 
 ```bash
 # Navigate to the application directory
-cd /opt/sure
+cd /opt/triton-finance
 
 # Pull the latest Docker images
 docker compose pull
@@ -191,10 +191,10 @@ For single-admin or tightly controlled deployments, set the onboarding mode to *
 The `compose.yml` you downloaded includes a backup service that saves the database, uploaded files and your configuration together, organized by app version. It uses the same image as the app, so there is nothing to install. Start it to take a backup every day:
 
 ```bash
-cd /opt/sure
+cd /opt/triton-finance
 
 # Optional: change the defaults in .env
-#   BACKUP_DIR=/opt/sure/backups   (default: ./backups)
+#   BACKUP_DIR=/opt/triton-finance/backups   (default: ./backups)
 #   BACKUP_SCHEDULE="0 2 * * *"     (daily at 02:00 UTC)
 #   BACKUP_KEEP_DAYS=7
 
@@ -219,7 +219,7 @@ Create a health check script to monitor your application:
 apt install -y htop
 
 # Create a simple health check script
-nano /opt/sure/health-check.sh
+nano /opt/triton-finance/health-check.sh
 ```
 
 Add this health check script:
@@ -231,14 +231,14 @@ if curl -f -s https://yourdomain.com > /dev/null; then
     echo "$(date): Application is healthy"
 else
     echo "$(date): Application is down - restarting"
-    cd /opt/sure
+    cd /opt/triton-finance
     docker compose restart web worker
 fi
 ```
 
 ```bash
 # Make health check executable
-chmod +x /opt/sure/health-check.sh
+chmod +x /opt/triton-finance/health-check.sh
 
 # Add to crontab to run every 5 minutes
 crontab -e
@@ -246,7 +246,7 @@ crontab -e
 
 Add this line:
 ```bash
-*/5 * * * * /opt/sure/health-check.sh >> /var/log/sure-health.log 2>&1
+*/5 * * * * /opt/triton-finance/health-check.sh >> /var/log/triton-finance-health.log 2>&1
 ```
 
 ## Maintenance Commands
@@ -255,7 +255,7 @@ Here are the essential commands for maintaining your deployment:
 
 ### Update the application:
 ```bash
-cd /opt/sure
+cd /opt/triton-finance
 docker compose run --rm backup create
 docker compose pull web worker
 docker compose up -d
@@ -294,11 +294,11 @@ df -h
 ### Restore from backup:
 On the same server (for example to undo an upgrade):
 ```bash
-cd /opt/sure
+cd /opt/triton-finance
 docker compose run --rm backup list
 docker compose stop web worker
 docker compose run --rm backup restore <version>/<backup>   # or "latest"
-# Set SURE_IMAGE_TAG in .env to the version printed by restore, then:
+# Set TRITON_FINANCE_IMAGE_TAG in .env to the version printed by restore, then:
 docker compose up -d
 ```
 
@@ -337,7 +337,7 @@ netstat -tulpn | grep :3000
 docker compose logs db
 
 # Test database connection
-docker compose exec db psql -U sure_user -d sure_production -c "SELECT 1;"
+docker compose exec db psql -U triton_finance_user -d triton_finance_production -c "SELECT 1;"
 ```
 
 **SSL certificate issues:**
@@ -358,7 +358,7 @@ df -h
 docker system prune -a
 
 # Clean up old scheduled backups (backups you took by hand are kept)
-cd /opt/sure && docker compose run --rm backup prune
+cd /opt/triton-finance && docker compose run --rm backup prune
 ```
 
 **Application is slow:**
@@ -419,12 +419,12 @@ If you encounter issues:
 1. Check the [troubleshooting section](#troubleshooting) above
 2. Review the application logs: `docker compose logs -f`
 3. Check system resources: `htop` and `df -h`
-4. Open a discussion in our [GitHub repository](https://github.com/we-promise/sure/discussions)
+4. Open a discussion in our [GitHub repository](https://github.com/tritonnetlabs/TritonFinance/discussions)
 
 ## Security Reminders
 
 - Keep your server updated: `apt update && apt upgrade`
-- Monitor your logs regularly: `docker compose logs backup` and `/var/log/sure-health.log`
+- Monitor your logs regularly: `docker compose logs backup` and `/var/log/triton-finance-health.log`
 - Use strong passwords for all accounts
 - Consider setting up SSH key authentication instead of password authentication
 - Regularly review your firewall rules: `ufw status`

@@ -1045,7 +1045,7 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Not paid off on the current repayment", card.at_css("p").text.strip
   end
 
-  # Codex on we-promise/sure#3473: `update` persisted the balance change (a
+  # `update` persisted the balance change (a
   # valuation and the account's cached balance) before the loan's validation
   # ran, so a rejected form had committed half of itself.
   test "a rejected update does not persist the balance change submitted with it" do
@@ -1068,7 +1068,7 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
     assert_equal balance_before, @account.reload.balance, "the balance half of a rejected form must not commit"
   end
 
-  # CodeRabbit on we-promise/sure#3474: `lock_saved_attributes!` saves with
+  # `lock_saved_attributes!` saves with
   # `update!`. Run after the transaction had committed, a raise there left the
   # balance change and the attribute update in place behind a failed request.
   test "an update whose attribute lock fails commits neither the balance nor the attributes" do
@@ -1102,7 +1102,7 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
     assert_equal BigDecimal("7.25"), @account.loan.reload.interest_rate
   end
 
-  # CodeRabbit on we-promise/sure#3473: a failed balance result exits before
+  # A failed balance result exits before
   # the ordinary update path, so the 422 form must still receive the other
   # values the user submitted.
   test "a failed balance update keeps the other submitted values in the form" do
@@ -1132,7 +1132,7 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
     assert_equal rate_before, @account.loan.reload.interest_rate
   end
 
-  # CodeRabbit on we-promise/sure#3473: `loans/new` renders the method
+  # `loans/new` renders the method
   # selector when `step=method_select`, which reads `@provider_configs`; the
   # rescue path must set it up as `new` does.
   test "a rejected create with the method-select step still renders" do
@@ -1177,7 +1177,7 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-rate-change-row] input[id]", count: 0
   end
 
-  # CodeRabbit on we-promise/sure#3473: `create_and_sync` can raise RecordInvalid
+  # `create_and_sync` can raise RecordInvalid
   # from the opening valuation's `entries.create!` or from `lock_saved_attributes!`,
   # and then `e.record` is an Entry or the accountable, not the account the form
   # renders.
@@ -1369,7 +1369,7 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes chart_payload["visible"], "extra"
   end
 
-  # The form is built as Sure's other forms are: the shared money field shows
+  # The form is built as Triton Finance's other forms are: the shared money field shows
   # the loan's currency, which cannot be changed here (and so is not
   # submitted), and how often is a select of the three choices.
   test "the extra repayments form uses the money field and a frequency select" do

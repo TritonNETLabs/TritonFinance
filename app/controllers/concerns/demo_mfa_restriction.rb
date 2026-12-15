@@ -8,12 +8,12 @@ module DemoMfaRestriction
   private
     def demo_family_mfa_restricted?
       # Include the deployment domain so an alternate host cannot bypass the
-      # restriction on a sure.am installation. Do not match lookalike domains.
-      sure_domain = [ request.host, ENV["APP_DOMAIN"] ].compact.any? do |value|
+      # restriction on a tritonfinance.example installation. Do not match lookalike domains.
+      triton_finance_domain = [ request.host, ENV["APP_DOMAIN"] ].compact.any? do |value|
         host = value.downcase.delete_suffix(".")
-        host == "sure.am" || host.end_with?(".sure.am")
+        host == "tritonfinance.example" || host.end_with?(".tritonfinance.example")
       end
-      return false unless sure_domain && Current.family
+      return false unless triton_finance_domain && Current.family
 
       # The generator marks demo subscriptions independently of editable user
       # emails and their encrypted/legacy storage representation.

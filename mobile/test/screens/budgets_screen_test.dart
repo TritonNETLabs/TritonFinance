@@ -5,16 +5,16 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sure_mobile/l10n/app_localizations.dart';
-import 'package:sure_mobile/providers/budgets_provider.dart';
-import 'package:sure_mobile/providers/privacy_provider.dart';
-import 'package:sure_mobile/screens/budget_category_transactions_screen.dart';
-import 'package:sure_mobile/screens/budgets_screen.dart';
-import 'package:sure_mobile/services/budgets_service.dart';
-import 'package:sure_mobile/services/preferences_service.dart';
-import 'package:sure_mobile/theme/sure_theme.dart';
-import 'package:sure_mobile/widgets/budget_category_row.dart';
-import 'package:sure_mobile/widgets/budget_progress_bar.dart';
+import 'package:triton_finance_mobile/l10n/app_localizations.dart';
+import 'package:triton_finance_mobile/providers/budgets_provider.dart';
+import 'package:triton_finance_mobile/providers/privacy_provider.dart';
+import 'package:triton_finance_mobile/screens/budget_category_transactions_screen.dart';
+import 'package:triton_finance_mobile/screens/budgets_screen.dart';
+import 'package:triton_finance_mobile/services/budgets_service.dart';
+import 'package:triton_finance_mobile/services/preferences_service.dart';
+import 'package:triton_finance_mobile/theme/triton_finance_theme.dart';
+import 'package:triton_finance_mobile/widgets/budget_category_row.dart';
+import 'package:triton_finance_mobile/widgets/budget_progress_bar.dart';
 
 import '../support/budget_fixtures.dart';
 
@@ -40,7 +40,7 @@ void main() {
     return ChangeNotifierProvider<PrivacyProvider>(
       create: (_) => PrivacyProvider(initialHidden: hidden),
       child: MaterialApp(
-        theme: SureTheme.light,
+        theme: TritonFinanceTheme.light,
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [

@@ -1,8 +1,7 @@
 default: &default
   hosts:
-    - sure-demo.pikapod.net
-    - demo.sure.am
-    - app.sure.am
+    - demo.tritonfinance.example
+    - app.tritonfinance.example
   email: user@example.com
   password: Password1!
 

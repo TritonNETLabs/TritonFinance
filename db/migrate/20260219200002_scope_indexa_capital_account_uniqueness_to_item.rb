@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Scope indexa_capital_accounts uniqueness to indexa_capital_item so the same
-# external account can be linked in multiple families. See: https://github.com/we-promise/sure/issues/740
+# external account can be linked in multiple families.
 class ScopeIndexaCapitalAccountUniquenessToItem < ActiveRecord::Migration[7.2]
   def up
     remove_index :indexa_capital_accounts, name: "index_indexa_capital_accounts_on_indexa_capital_account_id", if_exists: true

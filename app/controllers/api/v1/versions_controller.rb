@@ -6,7 +6,7 @@ class Api::V1::VersionsController < Api::V1::BaseController
   before_action :ensure_read_scope, unless: :public_version_request?
 
   def show
-    render_json({ version: Sure.version.to_s, commit_sha: Sure.commit_sha.presence })
+    render_json({ version: TritonFinance.version.to_s, commit_sha: TritonFinance.commit_sha.presence })
   end
 
   private

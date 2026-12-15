@@ -24,7 +24,7 @@ class ActiveRecordEncryptionInitializerTest < ActiveSupport::TestCase
     assert Rails.application.config.active_record.encryption.extend_queries
   end
 
-  # jjmata flagged that ExtendedDeterministicQueries/
+  # ExtendedDeterministicQueries/
   # ExtendedDeterministicUniquenessValidator (called directly in
   # config/initializers/active_record_encryption.rb - see its comment for
   # why the public extend_queries config flag alone isn't enough) are

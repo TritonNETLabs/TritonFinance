@@ -2,8 +2,8 @@
 # log run in every mode; tracing has two modes, never at once, or Langfuse would get each
 # generation twice:
 #
-#   content   Sure's `.ai` events through LangfuseSubscriber: prompts, outputs, usage, route,
-#             Sure's error class and session. The default, when Langfuse keys are set.
+#   content   Triton Finance's `.ai` events through LangfuseSubscriber: prompts, outputs, usage, route,
+#             Triton Finance's error class and session. The default, when Langfuse keys are set.
 #   metadata  RubyLLM's OpenTelemetry spans to OTLP_ENDPOINT: model, settings, tokens, latency,
 #             no content. For operators who want cost and latency without sending financial
 #             data to a tracing backend.

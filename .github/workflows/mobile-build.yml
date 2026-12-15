@@ -99,21 +99,21 @@ jobs:
           # Copy debug APK if it exists
           if [ -f "${{ runner.temp }}/mobile-artifacts/app-debug.apk" ]; then
             cp "${{ runner.temp }}/mobile-artifacts/app-debug.apk" \
-               "${{ runner.temp }}/release-assets/sure-${VERSION}-debug.apk"
+               "${{ runner.temp }}/release-assets/triton-finance-${VERSION}-debug.apk"
             echo "✓ Debug APK prepared"
           fi
 
           # Copy release APK if it exists
           if [ -f "${{ runner.temp }}/mobile-artifacts/app-release.apk" ]; then
             cp "${{ runner.temp }}/mobile-artifacts/app-release.apk" \
-               "${{ runner.temp }}/release-assets/sure-${VERSION}.apk"
+               "${{ runner.temp }}/release-assets/triton-finance-${VERSION}.apk"
             echo "✓ Release APK prepared"
           fi
 
           # Create iOS app archive (zip the .app bundle)
           if [ -d "${{ runner.temp }}/ios-build/ios/iphoneos/Runner.app" ]; then
             cd "${{ runner.temp }}/ios-build/ios/iphoneos"
-            zip -r "${{ runner.temp }}/release-assets/sure-${VERSION}-ios-unsigned.zip" Runner.app
+            zip -r "${{ runner.temp }}/release-assets/triton-finance-${VERSION}-ios-unsigned.zip" Runner.app
             echo "✓ iOS build archive prepared"
           fi
 
@@ -185,14 +185,14 @@ jobs:
 
           # Build download links based on which assets were produced
           LINKS=""
-          if [ -f "${{ runner.temp }}/release-assets/sure-${VERSION}.apk" ]; then
-            LINKS="${LINKS}- **Android APK**: [sure-${VERSION}.apk](https://github.com/${REPO}/releases/download/${TAG}/sure-${VERSION}.apk)\n"
+          if [ -f "${{ runner.temp }}/release-assets/triton-finance-${VERSION}.apk" ]; then
+            LINKS="${LINKS}- **Android APK**: [triton-finance-${VERSION}.apk](https://github.com/${REPO}/releases/download/${TAG}/triton-finance-${VERSION}.apk)\n"
           fi
-          if [ -f "${{ runner.temp }}/release-assets/sure-${VERSION}-debug.apk" ]; then
-            LINKS="${LINKS}- **Android Debug APK**: [sure-${VERSION}-debug.apk](https://github.com/${REPO}/releases/download/${TAG}/sure-${VERSION}-debug.apk)\n"
+          if [ -f "${{ runner.temp }}/release-assets/triton-finance-${VERSION}-debug.apk" ]; then
+            LINKS="${LINKS}- **Android Debug APK**: [triton-finance-${VERSION}-debug.apk](https://github.com/${REPO}/releases/download/${TAG}/triton-finance-${VERSION}-debug.apk)\n"
           fi
-          if [ -f "${{ runner.temp }}/release-assets/sure-${VERSION}-ios-unsigned.zip" ]; then
-            LINKS="${LINKS}- **iOS Build (unsigned)**: [sure-${VERSION}-ios-unsigned.zip](https://github.com/${REPO}/releases/download/${TAG}/sure-${VERSION}-ios-unsigned.zip)\n"
+          if [ -f "${{ runner.temp }}/release-assets/triton-finance-${VERSION}-ios-unsigned.zip" ]; then
+            LINKS="${LINKS}- **iOS Build (unsigned)**: [triton-finance-${VERSION}-ios-unsigned.zip](https://github.com/${REPO}/releases/download/${TAG}/triton-finance-${VERSION}-ios-unsigned.zip)\n"
           fi
 
           # Build the mobile downloads section
@@ -218,7 +218,7 @@ jobs:
 
           if [ ! -f "$README" ]; then
             # No README yet — create one
-            printf "# Sure\n\n%s\n" "$SECTION" > "$README"
+            printf "# Triton Finance\n\n%s\n" "$SECTION" > "$README"
           elif grep -q '<!-- MOBILE_DOWNLOADS_START -->' "$README"; then
             # Write section to a temp file so awk can read it without quoting issues
             printf '%s\n' "$SECTION" > "${README}.section"

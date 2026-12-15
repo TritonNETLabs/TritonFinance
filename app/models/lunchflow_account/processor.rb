@@ -116,7 +116,7 @@ class LunchflowAccount::Processor
       )
       return debt if debt
 
-      message = "Cannot compute debt from available credit because no credit limit is set; keeping previous Sure account balance"
+      message = "Cannot compute debt from available credit because no credit limit is set; keeping previous Triton Finance account balance"
       Rails.logger.warn("LunchflowAccount::Processor - #{message} (lunchflow_account #{lunchflow_account.id})")
       DebugLogEntry.capture(
         category: "provider_sync",

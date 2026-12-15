@@ -337,7 +337,7 @@ class WiseEntry::ProcessorTest < ActiveSupport::TestCase
 
   # sourceValue excludes Wise's fee (it equals targetValue on a same-currency
   # payout), so the fee now comes from the gross debit in the transfer's
-  # activity; this gap is only the fallback for a transfer whose activity Sure
+  # activity; this gap is only the fallback for a transfer whose activity Triton Finance
   # never saw.
   test "falls back to the same-currency gap between sourceValue and targetValue without an activity" do
     transfer = build_transfer(id: 4001, target_account: 9999, source_value: 100.5, target_value: 100.0)
@@ -431,7 +431,7 @@ class WiseEntry::ProcessorTest < ActiveSupport::TestCase
   end
 
   # A fee's and a refund's wise namespace is replaced on every import too, so
-  # a key Sure no longer writes there goes.
+  # a key Triton Finance no longer writes there goes.
   test "re-importing a refunded payout drops wise metadata its fee and refund no longer carry" do
     refunded = build_transfer(id: 8403, target_account: 9999, status: "funds_refunded")
                  .merge("wise_activity" => snapshot(primary: "100 EUR", secondary: "101.50 EUR"),

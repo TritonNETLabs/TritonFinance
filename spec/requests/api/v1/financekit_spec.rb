@@ -195,7 +195,7 @@ RSpec.describe "Api::V1::Financekit", type: :request do
       security FINANCEKIT_PUBLISHER_SECURITY
       parameter name: :Authorization, in: :header, type: :string, required: true
       parameter name: :'Idempotency-Key', in: :header, required: false, schema: { type: :string, format: :uuid }
-      parameter name: :'X-Sure-Payload-SHA256', in: :header, required: false,
+      parameter name: :'X-Triton-Finance-Payload-SHA256', in: :header, required: false,
         schema: { type: :string, pattern: '^[0-9a-f]{64}$' }
       parameter name: :body, in: :body, required: true, schema: { "$ref" => "#/components/schemas/FinancekitBatch" }
       let(:publisher_id) { connection.publisher_id }
@@ -303,7 +303,7 @@ RSpec.describe "Api::V1::Financekit", type: :request do
       parameter name: :body, in: :body, required: true, schema: { "$ref" => "#/components/schemas/FinancekitConflictResolution" }
       let(:conflict) { connection.financekit_conflicts.create!(family: family, kind: "protected_tombstone", details: {}) }
       let(:id) { conflict.id }
-      let(:body) { { resolution: "keep_sure" } }
+      let(:body) { { resolution: "keep_triton_finance" } }
       response "200", "Conflict resolved" do
         schema "$ref" => "#/components/schemas/FinancekitConflict"
         run_test!

@@ -5,8 +5,8 @@ class ConfigurationHealthTest < ActiveSupport::TestCase
     ApplicationMailer.stubs(:perform_deliveries).returns(true)
     ApplicationMailer.stubs(:delivery_method).returns(:smtp)
     ApplicationMailer.stubs(:smtp_settings).returns({ address: "smtp.example.test", port: "587" })
-    ApplicationMailer.stubs(:default).returns({ from: "Sure <sender@example.test>" })
-    ApplicationMailer.stubs(:default_url_options).returns({ host: "sure.example.test" })
+    ApplicationMailer.stubs(:default).returns({ from: "Triton Finance <sender@example.test>" })
+    ApplicationMailer.stubs(:default_url_options).returns({ host: "triton-finance.example.test" })
   end
 
   test "missing SMTP address is not configured and never sends email" do
@@ -50,7 +50,7 @@ class ConfigurationHealthTest < ActiveSupport::TestCase
   end
 
   test "missing or placeholder sender and missing link domain are incomplete" do
-    [ nil, "", "Sure", "Sure <>", "not an email <", "Sure <sender@sure.local>" ].each do |sender|
+    [ nil, "", "Triton Finance", "Triton Finance <>", "not an email <", "Triton Finance <sender@tritonfinance.local>" ].each do |sender|
       ApplicationMailer.stubs(:default).returns({ from: sender })
       ApplicationMailer.stubs(:default_url_options).returns({})
 

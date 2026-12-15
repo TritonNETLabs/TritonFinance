@@ -90,7 +90,7 @@ export function cashFlowChartData(body) {
   return { basis: graph.basis, nodes, links };
 }
 
-// Sure also supports currencies (such as DOGE/USDC) outside Intl's three-letter
+// Triton Finance also supports currencies (such as DOGE/USDC) outside Intl's three-letter
 // currency identifiers. Preserve the unit in that display-only fallback.
 export function formatCashFlowCurrency(value, currency, locale) {
   try {

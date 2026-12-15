@@ -17,9 +17,9 @@ http_interactions:
       Authorization:
       - Bearer <OPENROUTER_LIVE_API_KEY>
       Http-Referer:
-      - https://sure.am
+      - https://tritonfinance.example
       X-Openrouter-Title:
-      - Sure
+      - Triton Finance
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -82,9 +82,9 @@ http_interactions:
       Authorization:
       - Bearer <OPENROUTER_LIVE_API_KEY>
       Http-Referer:
-      - https://sure.am
+      - https://tritonfinance.example
       X-Openrouter-Title:
-      - Sure
+      - Triton Finance
       Content-Type:
       - application/json
       Accept-Encoding:

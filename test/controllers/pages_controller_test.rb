@@ -809,11 +809,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :ok
-    assert_select "[data-controller='release-highlight'][data-release-highlight-tag-value=?]", Sure.version.to_release_tag
+    assert_select "[data-controller='release-highlight'][data-release-highlight-tag-value=?]", TritonFinance.version.to_release_tag
   end
 
   test "dashboard omits the release highlight once the deployed release was seen" do
-    @user.mark_release_seen!(Sure.version.to_release_tag)
+    @user.mark_release_seen!(TritonFinance.version.to_release_tag)
 
     get root_path
 
@@ -838,7 +838,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get changelog_path
     assert_response :ok
     assert_select "h2", text: "Release notes unavailable"
-    assert_select "a[href='https://github.com/we-promise/sure/releases']"
+    assert_select "a[href='https://github.com/tritonnetlabs/TritonFinance/releases']"
   end
 
   test "changelog with incomplete release notes" do

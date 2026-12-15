@@ -16,14 +16,14 @@ class LunchflowItem::ImporterBlankIdTest < ActiveSupport::TestCase
       name: "Test Account",
       currency: "GBP"
     )
-    @sure_account = @family.accounts.create!(
+    @triton_finance_account = @family.accounts.create!(
       name: "Test Account",
       balance: 1000,
       currency: "GBP",
       accountable: Depository.new(subtype: "checking")
     )
     AccountProvider.create!(
-      account: @sure_account,
+      account: @triton_finance_account,
       provider: @lunchflow_account
     )
     @lunchflow_account.reload
@@ -164,7 +164,7 @@ class LunchflowItem::ImporterBlankIdTest < ActiveSupport::TestCase
     processor.process
 
     # Check that the entry was created
-    entry = @sure_account.entries.last
+    entry = @triton_finance_account.entries.last
     assert entry.present?
     assert entry.external_id.start_with?("lunchflow_pending_")
 

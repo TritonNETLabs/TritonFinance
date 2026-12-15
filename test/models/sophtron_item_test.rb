@@ -36,7 +36,7 @@ class SophtronItemTest < ActiveSupport::TestCase
     provider = mock
     provider.expects(:list_customers).returns([])
     provider.expects(:create_customer)
-      .with(unique_id: @item.generated_customer_unique_id, name: @item.generated_customer_name, source: "Sure")
+      .with(unique_id: @item.generated_customer_unique_id, name: @item.generated_customer_name, source: "Triton Finance")
       .returns({ CustomerID: "cust-new", CustomerName: @item.generated_customer_name })
 
     assert_equal "cust-new", @item.ensure_customer!(provider: provider)

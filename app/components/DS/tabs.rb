@@ -37,7 +37,7 @@ class DS::Tabs < DesignSystemComponent
 
   VARIANTS = {
     default: {
-      # `tab-item-active` is a Sure token utility (white light / gray-700 dark).
+      # `tab-item-active` is a Triton Finance token utility (white light / gray-700 dark).
       # Swapping out the raw `bg-white theme-dark:bg-gray-700` removes the
       # last raw-palette reference in DS::Tabs.
       active_btn_classes: "tab-item-active text-primary shadow-sm",

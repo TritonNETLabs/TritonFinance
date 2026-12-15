@@ -57,8 +57,8 @@ class Settings::McpControllerTest < ActionDispatch::IntegrationTest
       device_type: "ios"
     )
     app = Doorkeeper::Application.create!(
-      name: "Sure Mobile",
-      redirect_uri: "sureapp://oauth/callback",
+      name: "Triton Finance Mobile",
+      redirect_uri: "tritonfinanceapp://oauth/callback",
       confidential: false
     )
     Doorkeeper::AccessToken.create!(
@@ -71,7 +71,7 @@ class Settings::McpControllerTest < ActionDispatch::IntegrationTest
 
     get settings_mcp_path
     assert_response :success
-    assert_select "li", text: /Sure Mobile/, count: 0
+    assert_select "li", text: /Triton Finance Mobile/, count: 0
   end
 
   # A token Doorkeeper's refresh grant issued from a mobile app token has no
@@ -87,7 +87,7 @@ class Settings::McpControllerTest < ActionDispatch::IntegrationTest
 
     get settings_mcp_path
     assert_response :success
-    assert_select "li", text: /Sure Mobile/, count: 1
+    assert_select "li", text: /Triton Finance Mobile/, count: 1
   end
 
   test "cannot revoke another user's token" do

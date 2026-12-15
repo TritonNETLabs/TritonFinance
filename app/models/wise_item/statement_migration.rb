@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Hands a balance's movements over to its statement rows. Before the
-# balance had statements, Sure booked them from /v1/transfers rows
+# balance had statements, Triton Finance booked them from /v1/transfers rows
 # (wise_transfer_<id>, wise_fee_<id>, wise_refund_<id>) and activity rows
 # (wise_activity_<id>); its statement rows carry the same movements under
 # their own ids. Each such row is matched to the statement row carrying it,
@@ -21,7 +21,7 @@
 # names the entries it takes over in "wise_supersedes") and leaves the
 # payload once the account has no entry under its ids. While a transfer that
 # books, created inside the statements' window, has no statement row, the
-# balance keeps its /v1/transfers rows: they keep booking, Sure keeps
+# balance keeps its /v1/transfers rows: they keep booking, Triton Finance keeps
 # fetching transfers for it, and none leaves. An activity inside the window
 # that matches nothing is dropped, as some statement row carries its
 # movement; one from before the window stays.
@@ -56,7 +56,7 @@ class WiseItem::StatementMigration
   Result = Data.define(:rows, :counts)
 
   # The stored statement rows of a balance with the id each booked under:
-  # one without an id booked under its plain reference, as Sure gave that id
+  # one without an id booked under its plain reference, as Triton Finance gave that id
   # to the only, else the earliest, row with a reference (an older build
   # kept one row per reference). Of several such rows only that one keeps
   # it.
@@ -353,7 +353,7 @@ class WiseItem::StatementMigration
       booking[:incoming] ? statement_amount(statement).positive? : statement_amount(statement).negative?
     end
 
-    # amount has Sure's sign: positive (money out) matches a debit row.
+    # amount has Triton Finance's sign: positive (money out) matches a debit row.
     def same_movement?(statement, currency, amount, at)
       amount.nonzero? && statement_currency(statement) == currency &&
         statement_amount(statement).negative? == amount.positive? &&

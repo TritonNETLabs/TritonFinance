@@ -198,7 +198,7 @@ class WiseAccount::ProcessorTest < ActiveSupport::TestCase
   # The valuation drawer saves a person's edit through
   # Account#update_reconciliation, which does not mark the entry
   # user_modified, so the repair replaced the opening balance they entered. It
-  # now moves only an anchor Sure set: the default made with the account,
+  # now moves only an anchor Triton Finance set: the default made with the account,
   # never changed since, or the one it wrote last.
   test "keeps an opening balance a person changed, and says so" do
     {
@@ -206,7 +206,7 @@ class WiseAccount::ProcessorTest < ActiveSupport::TestCase
         assert account.update_reconciliation(anchor, balance: 120, date: Date.new(2026, 3, 1)).success?
       },
       "marked as edited" => ->(_account, anchor) { anchor.update!(user_modified: true) },
-      "edited after Sure had moved it" => ->(account, anchor) {
+      "edited after Triton Finance had moved it" => ->(account, anchor) {
         WiseAccount::Processor.new(@wise_account.reload, import_complete: true).process
         @wise_account.update!(raw_transactions_payload: [ payout(4711, created: "2026-03-20 12:00:00") ])
         assert account.update_reconciliation(anchor.reload, balance: 0, date: Date.new(2026, 3, 26)).success?
@@ -227,7 +227,7 @@ class WiseAccount::ProcessorTest < ActiveSupport::TestCase
     end
   end
 
-  # An anchor Sure set (here when it created the account) stays Sure's to
+  # An anchor Triton Finance set (here when it created the account) stays Triton Finance's to
   # move, e.g. for a pay-in listed later that Wise created before it opened
   # the balance.
   test "moves again the opening balance it set when it created the account" do

@@ -9,7 +9,7 @@ require "date"
 class LlmPricingUpdater
   SOURCE_URL = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json".freeze
 
-  # Sure provider => [LiteLLM key prefix, LiteLLM provider]
+  # Triton Finance provider => [LiteLLM key prefix, LiteLLM provider]
   LITELLM = {
     "openai" => [ "", "openai" ],
     "google" => [ "gemini/", "gemini" ],
@@ -132,7 +132,7 @@ class LlmPricingUpdater
       return unless prompt && completion
 
       row = { "prompt" => prompt, "completion" => completion }
-      # Sure prices cache reads for Anthropic only, at 0.1x input unless set.
+      # Triton Finance prices cache reads for Anthropic only, at 0.1x input unless set.
       # Without a source rate, a reviewed cache_read would silently revert to 0.1x.
       if provider == "anthropic"
         cache_read = per_million(entry["cache_read_input_token_cost"])

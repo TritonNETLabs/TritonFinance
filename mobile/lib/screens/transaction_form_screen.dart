@@ -11,7 +11,7 @@ import '../services/log_service.dart';
 import '../services/connectivity_service.dart';
 import '../utils/amount_parser.dart';
 import '../utils/money_masker.dart';
-import '../widgets/sure_segmented_control.dart';
+import '../widgets/triton_finance_segmented_control.dart';
 import '../l10n/app_localizations.dart';
 
 class TransactionFormScreen extends StatefulWidget {
@@ -42,7 +42,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     final now = DateTime.now();
     final formattedDate = DateFormat('yyyy/MM/dd').format(now);
     _dateController.text = formattedDate;
-    _nameController.text = 'SureApp';
+    _nameController.text = 'TritonFinanceApp';
     _fetchCategories();
   }
 
@@ -350,7 +350,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 8),
-                        SureSegmentedControl<String>(
+                        TritonFinanceSegmentedControl<String>(
                           selected: _nature,
                           onChanged: (value) {
                             setState(() {
@@ -358,12 +358,12 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                             });
                           },
                           segments: [
-                            SureSegment<String>(
+                            TritonFinanceSegment<String>(
                               value: 'expense',
                               label: l.transactionFormTypeExpense,
                               icon: const Icon(Icons.arrow_downward),
                             ),
-                            SureSegment<String>(
+                            TritonFinanceSegment<String>(
                               value: 'income',
                               label: l.transactionFormTypeIncome,
                               icon: const Icon(Icons.arrow_upward),

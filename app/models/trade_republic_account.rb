@@ -28,7 +28,7 @@ class TradeRepublicAccount < ApplicationRecord
   validates :currency, presence: true
   validates :trade_republic_account_id, uniqueness: { scope: :trade_republic_item_id, allow_nil: true }
 
-  # The Sure accounts that settle the trades of the accounts given: the Cash
+  # The Triton Finance accounts that settle the trades of the accounts given: the Cash
   # account of each connection whose Portfolio or Crypto account (or one of
   # the `kinds` given) is among account_ids.
   # ActivitiesProcessor#link_settlement_counterpart! books every trade's cash
@@ -60,7 +60,7 @@ class TradeRepublicAccount < ApplicationRecord
     account || linked_account
   end
 
-  # The linked Sure account, unless it is being deleted or was disabled.
+  # The linked Triton Finance account, unless it is being deleted or was disabled.
   def usable_account
     acct = current_account
     acct unless acct.nil? || acct.pending_deletion? || acct.disabled?
@@ -89,7 +89,7 @@ class TradeRepublicAccount < ApplicationRecord
     portfolio? || crypto? || pea?
   end
 
-  # The PEA keeps its cash on the same Sure account as its positions.
+  # The PEA keeps its cash on the same Triton Finance account as its positions.
   def holds_cash?
     cash? || pea?
   end

@@ -85,7 +85,7 @@ jobs:
             version="$(sed -n 's/^version: *//p' mobile/pubspec.yaml)"
             version="${version%%+*}"
           fi
-          printf '%s\n' "$version" > .sure-version
+          printf '%s\n' "$version" > .triton-finance-version
           echo "ios_version=${version%%-*}" >> "$GITHUB_OUTPUT"
 
       - name: Check TestFlight credentials
@@ -210,7 +210,7 @@ jobs:
         if: ${{ steps.check_prereqs.outputs.enabled == 'true' }}
         env:
           IOS_VERSION: ${{ steps.version.outputs.ios_version }}
-          APP_BUNDLE_ID: ${{ vars.IOS_APP_BUNDLE_ID || 'am.sure.mobile' }}
+          APP_BUNDLE_ID: ${{ vars.IOS_APP_BUNDLE_ID || 'com.tritonnetlabs.tritonfinance.mobile' }}
           IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
           PROFILE_NAME: ${{ secrets.IOS_PROVISIONING_PROFILE_NAME }}
           IOS_DISTRIBUTION_CERT_NAME: ${{ secrets.IOS_DISTRIBUTION_CERT_NAME }}
@@ -283,7 +283,7 @@ jobs:
           EOF
 
           if [ -z "$IOS_VERSION" ]; then
-            echo "::error::.sure-version is empty or unreadable"
+            echo "::error::.triton-finance-version is empty or unreadable"
             exit 1
           fi
 

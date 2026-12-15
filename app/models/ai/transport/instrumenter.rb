@@ -1,4 +1,4 @@
-# RubyLLM's `config.instrumenter` on every context Sure builds. RubyLLM wraps each HTTP request
+# RubyLLM's `config.instrumenter` on every context Triton Finance builds. RubyLLM wraps each HTTP request
 # in `instrument("request.ruby_llm")`, so every request passes here:
 # - a request to a local endpoint holds a place at its host's gate (Ai::Gate) while it runs. The
 #   time it waited for one, and the time it ran when an interactive request interrupted it, are

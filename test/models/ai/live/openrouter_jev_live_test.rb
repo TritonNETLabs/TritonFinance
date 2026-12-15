@@ -1,7 +1,7 @@
 require "test_helper"
 
 # `judge` against OpenRouter's decisions gateway (the `:jev_openrouter` preset), through the full
-# Sure path: routed plan -> Ai::Generation -> judge transport -> RubyLLM OpenRouter provider ->
+# Triton Finance path: routed plan -> Ai::Generation -> judge transport -> RubyLLM OpenRouter provider ->
 # /api/alpha/decisions -> typed choice answer back. It uses Parallel's free decision model as a
 # stand-in for the wire format: it isn't TypeSafe's Jev, so its confidence isn't calibrated.
 #
@@ -9,7 +9,7 @@ require "test_helper"
 # RECORD_CASSETTES=1 and OPENROUTER_LIVE_API_KEY set, or run live with
 # AI_LIVE=1. With neither, it's skipped, saying so. The recording asks for the free
 # `parallel/decisions-fast:free` decisions model; that's the JEV_MODEL to set when reproducing
-# the call through Sure's own env configuration.
+# the call through Triton Finance's own env configuration.
 class AiOpenrouterJevLiveTest < ActiveSupport::TestCase
   ai_capsule!
   KEY = "OPENROUTER_LIVE_API_KEY".freeze

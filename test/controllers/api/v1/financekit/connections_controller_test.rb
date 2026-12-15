@@ -61,7 +61,7 @@ class Api::V1::Financekit::ConnectionsControllerTest < ActionDispatch::Integrati
   test "publisher credential uploads a durable batch but cannot call the general API" do
     payload = financekit_payload
     raw = JSON.generate(payload)
-    headers = @publisher_headers.merge("X-Sure-Payload-SHA256" => Digest::SHA256.hexdigest(raw),
+    headers = @publisher_headers.merge("X-Triton-Finance-Payload-SHA256" => Digest::SHA256.hexdigest(raw),
       "Idempotency-Key" => payload.fetch("batch_id"))
 
     assert_enqueued_with(job: FinancekitInboxJob) do
@@ -88,7 +88,7 @@ class Api::V1::Financekit::ConnectionsControllerTest < ActionDispatch::Integrati
   test "lost upload response can be retried for the same receipt" do
     payload = financekit_payload
     raw = JSON.generate(payload)
-    headers = @publisher_headers.merge("X-Sure-Payload-SHA256" => Digest::SHA256.hexdigest(raw),
+    headers = @publisher_headers.merge("X-Triton-Finance-Payload-SHA256" => Digest::SHA256.hexdigest(raw),
       "Idempotency-Key" => payload.fetch("batch_id"))
 
     post "/api/v1/financekit/publishers/#{@item.publisher_id}/batches", params: raw, headers: headers
@@ -151,7 +151,7 @@ class Api::V1::Financekit::ConnectionsControllerTest < ActionDispatch::Integrati
     assert_equal conflict.id, response.parsed_body.fetch("conflicts").sole.fetch("id")
 
     patch "/api/v1/financekit/connections/#{@item.id}/conflicts/#{conflict.id}",
-      params: { resolution: "keep_sure" }, headers: @headers, as: :json
+      params: { resolution: "keep_triton_finance" }, headers: @headers, as: :json
     assert_response :success
     assert_equal "resolved", conflict.reload.status
     assert_not conflict.financekit_transaction.reload.review_required?

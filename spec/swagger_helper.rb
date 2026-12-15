@@ -34,13 +34,13 @@ RSpec.configure do |config|
     'openapi.yaml' => {
       openapi: '3.0.3',
       info: {
-        title: 'Sure API',
+        title: 'Triton Finance API',
         version: 'v1',
         description: 'OpenAPI documentation generated from executable request specs.'
       },
       servers: [
         {
-          url: 'https://app.sure.am',
+          url: 'https://app.tritonfinance.example',
           description: 'Production'
         },
         {
@@ -82,7 +82,7 @@ RSpec.configure do |config|
             additionalProperties: false,
             required: %w[version commit_sha],
             properties: {
-              version: { type: :string, description: 'Running Sure version, without a v prefix.' },
+              version: { type: :string, description: 'Running Triton Finance version, without a v prefix.' },
               commit_sha: { type: :string, nullable: true, description: 'Build commit SHA, or null when unavailable.' }
             }
           },
@@ -778,7 +778,7 @@ RSpec.configure do |config|
             properties: {
               id: { type: :string, format: :uuid },
               name: { type: :string },
-              logo_url: { type: :string, format: :uri, nullable: true, description: 'Merchant logo URL, or null when absent. Uploaded logos use GET /api/v1/merchants/{id}/logo with normal API read authentication and a blob-checksum version query. Third-party URLs require no Sure credentials. Brandfetch URLs use the current instance settings.' }
+              logo_url: { type: :string, format: :uri, nullable: true, description: 'Merchant logo URL, or null when absent. Uploaded logos use GET /api/v1/merchants/{id}/logo with normal API read authentication and a blob-checksum version query. Third-party URLs require no Triton Finance credentials. Brandfetch URLs use the current instance settings.' }
             }
           },
           MerchantDetail: {
@@ -787,7 +787,7 @@ RSpec.configure do |config|
             properties: {
               id: { type: :string, format: :uuid },
               name: { type: :string },
-              logo_url: { type: :string, format: :uri, nullable: true, description: 'Merchant logo URL, or null when absent. Uploaded logos use GET /api/v1/merchants/{id}/logo with normal API read authentication and a blob-checksum version query. Third-party URLs require no Sure credentials. Brandfetch URLs use the current instance settings.' },
+              logo_url: { type: :string, format: :uri, nullable: true, description: 'Merchant logo URL, or null when absent. Uploaded logos use GET /api/v1/merchants/{id}/logo with normal API read authentication and a blob-checksum version query. Third-party URLs require no Triton Finance credentials. Brandfetch URLs use the current instance settings.' },
               type: { type: :string, enum: %w[FamilyMerchant ProviderMerchant] },
               created_at: { type: :string, format: :'date-time' },
               updated_at: { type: :string, format: :'date-time' }
@@ -1102,13 +1102,13 @@ RSpec.configure do |config|
               provider_type: {
                 type: :string,
                 nullable: true,
-                description: "The importing provider's type for the row, such as IBKR's \"Withholding Tax\", when one is recorded. For CoinSpot, Sure sets it from the kind of movement."
+                description: "The importing provider's type for the row, such as IBKR's \"Withholding Tax\", when one is recorded. For CoinSpot, Triton Finance sets it from the kind of movement."
               },
               security_id: {
                 type: :string,
                 format: :uuid,
                 nullable: true,
-                description: 'Sure security the row relates to (for example the one that paid a dividend), when the importer recorded it. GET /api/v1/securities/{id} finds it only if an account holds or has traded it.'
+                description: 'Triton Finance security the row relates to (for example the one that paid a dividend), when the importer recorded it. GET /api/v1/securities/{id} finds it only if an account holds or has traded it.'
               },
               exchange_rate: {
                 type: :number,
@@ -1281,7 +1281,7 @@ RSpec.configure do |config|
           },
           ImportVerificationReadback: {
             type: :object,
-            description: 'SureImport only. Expected NDJSON counts compared to family-scoped database readback after publish.',
+            description: 'TritonFinanceImport only. Expected NDJSON counts compared to family-scoped database readback after publish.',
             properties: {
               status: { type: :string, enum: %w[not_verified matched mismatch failed reverted] },
               checked_at: { type: :string, format: :'date-time', nullable: true },
@@ -1321,7 +1321,7 @@ RSpec.configure do |config|
           },
           ImportVerification: {
             type: :object,
-            description: 'SureImport only. Captured at upload and completed after import publish.',
+            description: 'TritonFinanceImport only. Captured at upload and completed after import publish.',
             required: %w[expected_record_counts readback],
             properties: {
               expected_record_counts: {
@@ -1355,17 +1355,17 @@ RSpec.configure do |config|
               rows_count: {
                 type: :integer,
                 minimum: 0,
-                description: 'CSV parsed non-header rows, or nonblank Sure NDJSON lines.'
+                description: 'CSV parsed non-header rows, or nonblank Triton Finance NDJSON lines.'
               },
               valid_rows_count: {
                 type: :integer,
                 minimum: 0,
-                description: 'SureImport only. Valid NDJSON records.'
+                description: 'TritonFinanceImport only. Valid NDJSON records.'
               },
               invalid_rows_count: {
                 type: :integer,
                 minimum: 0,
-                description: 'SureImport only. Invalid NDJSON records. CSV malformed content returns a 422 instead.'
+                description: 'TritonFinanceImport only. Invalid NDJSON records. CSV malformed content returns a 422 instead.'
               },
               entity_counts: {
                 type: :object,
@@ -1533,7 +1533,7 @@ RSpec.configure do |config|
             required: %w[id type status chunks_count summary chunks created_at updated_at],
             properties: {
               id: { type: :string, format: :uuid },
-              type: { type: :string, enum: %w[SureImport] },
+              type: { type: :string, enum: %w[TritonFinanceImport] },
               status: { type: :string, enum: %w[pending importing complete failed] },
               client_session_id: { type: :string, nullable: true },
               expected_chunks: { type: :integer, nullable: true, minimum: 1 },

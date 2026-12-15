@@ -6,8 +6,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../models/sso_provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_config.dart';
-import '../widgets/sure_button.dart';
-import '../widgets/sure_logo.dart';
+import '../widgets/triton_finance_button.dart';
+import '../widgets/triton_finance_logo.dart';
 import 'backend_config_screen.dart';
 import '../l10n/app_localizations.dart';
 
@@ -181,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     const SizedBox(height: 48),
                     // Logo/Title
-                    const SureLogo(size: 80),
+                    const TritonFinanceLogo(size: 80),
                     const SizedBox(height: 24),
                     Text.rich(
                       TextSpan(
@@ -364,9 +364,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     // Login Button
                     Consumer<AuthProvider>(
                       builder: (context, authProvider, _) {
-                        return SureButton(
+                        return TritonFinanceButton(
                           label: l.loginSignIn,
-                          size: SureButtonSize.lg,
+                          size: TritonFinanceButtonSize.lg,
                           fullWidth: true,
                           loading: authProvider.isLoading,
                           onPressed: _handleLogin,
@@ -461,9 +461,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     // API Key Login Button
                     Consumer<AuthProvider>(
                       builder: (context, authProvider, _) {
-                        return SureButton(
+                        return TritonFinanceButton(
                           label: l.loginApiKeyLoginButton,
-                          variant: SureButtonVariant.ghost,
+                          variant: TritonFinanceButtonVariant.ghost,
                           onPressed:
                               authProvider.isLoading ? null : _showApiKeyDialog,
                           leading:
@@ -599,10 +599,10 @@ class _SsoButton extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return Consumer<AuthProvider>(
       builder: (context, authProvider, _) {
-        return SureButton(
+        return TritonFinanceButton(
           label: provider.isGoogle ? l.loginSignInWithGoogle : provider.label,
-          variant: SureButtonVariant.outline,
-          size: SureButtonSize.lg,
+          variant: TritonFinanceButtonVariant.outline,
+          size: TritonFinanceButtonSize.lg,
           fullWidth: true,
           leading: provider.isGoogle
               ? SvgPicture.asset(

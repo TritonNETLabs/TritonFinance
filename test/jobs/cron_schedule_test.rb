@@ -1,6 +1,6 @@
 require "test_helper"
 
-# Regression coverage for https://github.com/we-promise/sure/issues/1442 - when
+# Regression coverage: when
 # the process firing a cron tick couldn't resolve the job class, sidekiq-cron
 # pushed a raw Sidekiq::Job payload and the worker crashed with
 # `undefined method 'jid='` because every scheduled class is an ActiveJob.

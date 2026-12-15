@@ -8,7 +8,7 @@ class SnaptradeAccountProcessorTest < ActiveSupport::TestCase
     @snaptrade_item = snaptrade_items(:configured_item)
     @snaptrade_account = snaptrade_accounts(:fidelity_401k)
 
-    # Create and link a Sure investment account
+    # Create and link a Triton Finance investment account
     @account = @family.accounts.create!(
       name: "Test Investment",
       balance: 50000,
@@ -1194,7 +1194,7 @@ class SnaptradeAccountProcessorTest < ActiveSupport::TestCase
     assert_equal [ BigDecimal("1400.00"), BigDecimal("1450.00"), BigDecimal("1455.44") ], readings
   end
 
-  test "a reading entered by hand in Sure's signs is kept while the sync's readings around it are turned" do
+  test "a reading entered by hand in Triton Finance's signs is kept while the sync's readings around it are turned" do
     card = @family.accounts.create!(name: "Test Card", balance: 0, currency: "USD", accountable: CreditCard.new)
     @snaptrade_account.ensure_account_provider!(card)
     card.set_current_balance(BigDecimal("-1400.00"), date: Date.current - 6)
@@ -1280,7 +1280,7 @@ class SnaptradeAccountProcessorTest < ActiveSupport::TestCase
     assert_nil @snaptrade_account.reload.liability_signs_fixed_at
   end
 
-  # jjmata's example: a refund imported after the latest reading belongs to the
+  # For example, a refund imported after the latest reading belongs to the
   # interval after it, not also to the one before.
   test "each interval counts only the flows its later reading had seen" do
     card = @family.accounts.create!(name: "Test Card", balance: 0, currency: "USD", accountable: CreditCard.new)

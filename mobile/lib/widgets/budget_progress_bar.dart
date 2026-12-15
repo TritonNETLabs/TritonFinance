@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/sure_colors.dart';
+import '../theme/triton_finance_colors.dart';
 
 /// Thin horizontal bar showing how much of a budget is spent.
 ///
@@ -31,7 +31,7 @@ class BudgetProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final fill = overBudget
         ? palette.destructive
         : nearLimit

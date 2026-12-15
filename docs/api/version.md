@@ -1,6 +1,6 @@
 # Query the running version
 
-`GET /api/v1/version` returns only the running Sure version and build commit:
+`GET /api/v1/version` returns only the running Triton Finance version and build commit:
 
 ```json
 {"version":"2026.11.2","commit_sha":"0123456789abcdef0123456789abcdef01234567"}
@@ -11,10 +11,10 @@ By default, supply an `X-Api-Key` or OAuth bearer token with `read` or
 The signed-in user menu already displays the same version and commit.
 
 ```sh
-curl --fail --header "X-Api-Key: $SURE_API_KEY" "$SURE_URL/api/v1/version"
+curl --fail --header "X-Api-Key: $TRITON_FINANCE_API_KEY" "$TRITON_FINANCE_URL/api/v1/version"
 ```
 
-The version comes from Sure's existing version metadata, not a lookup of the
+The version comes from Triton Finance's existing version metadata, not a lookup of the
 latest GitHub release. In production, the commit comes from `BUILD_COMMIT_SHA`;
 it is `null` if unavailable. Development versions may contain a prerelease suffix.
 Responses use `Cache-Control: private, no-store`, including authentication errors.

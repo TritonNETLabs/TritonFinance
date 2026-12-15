@@ -1,7 +1,7 @@
-# Create OAuth applications for Sure's first-party apps
+# Create OAuth applications for Triton Finance's first-party apps
 # These are the only OAuth apps that will exist - external developers use API keys
 
-# Sure Mobile App (shared across iOS and Android)
+# Triton Finance Mobile App (shared across iOS and Android)
 mobile_app = MobileDevice.shared_oauth_application
 
 puts "Created OAuth applications:"

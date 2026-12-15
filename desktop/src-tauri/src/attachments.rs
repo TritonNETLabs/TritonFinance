@@ -49,7 +49,7 @@ mod macos {
     define_class!(
         #[unsafe(super(NSObject))]
         #[thread_kind = MainThreadOnly]
-        #[name = "SureAttachmentNavigationDelegate"]
+        #[name = "TritonFinanceAttachmentNavigationDelegate"]
         #[ivars = Ivars]
         struct AttachmentNavigationDelegate;
 
@@ -214,7 +214,7 @@ mod macos {
             }
         });
         if let Err(error) = result {
-            eprintln!("[sure] failed to enable attachment downloads: {error}");
+            eprintln!("[triton-finance] failed to enable attachment downloads: {error}");
         }
     }
 }

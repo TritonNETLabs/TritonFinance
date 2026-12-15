@@ -887,7 +887,7 @@ class EnableBankingEntry::ProcessorTest < ActiveSupport::TestCase
     entry = processor.process
 
     assert_not_nil entry
-    assert_equal BigDecimal("14.97"), entry.amount, "Must be positive outflow in Sure convention"
+    assert_equal BigDecimal("14.97"), entry.amount, "Must be positive outflow in Triton Finance convention"
     assert_equal "Card Authorization Hold", entry.name
     assert_nil entry.transaction.merchant
     assert_equal "474836xxxxxx6879 003015315475", entry.notes
@@ -911,7 +911,7 @@ class EnableBankingEntry::ProcessorTest < ActiveSupport::TestCase
     entry = processor.process
 
     assert_not_nil entry
-    assert_equal BigDecimal("-50.00"), entry.amount, "Must remain negative inflow in Sure convention"
+    assert_equal BigDecimal("-50.00"), entry.amount, "Must remain negative inflow in Triton Finance convention"
     assert_not_equal "Card Authorization Hold", entry.name
   end
 

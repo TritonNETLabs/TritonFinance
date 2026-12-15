@@ -1,7 +1,7 @@
 # Adding a judgement
 
 A decision model answers *typed questions about a state* and returns calibrated probabilities.
-It does not generate text. Jev (TypeSafe) is the one Sure uses, and `categorize` the one feature
+It does not generate text. Jev (TypeSafe) is the one Triton Finance uses, and `categorize` the one feature
 it answers, through `Ai::Judgements::CategorizeTransaction`. It runs on the same
 plumbing as every LLM call ([AI pipeline](ai-pipeline.md)): a route entry, a transport over
 RubyLLM, the usage path and failover.

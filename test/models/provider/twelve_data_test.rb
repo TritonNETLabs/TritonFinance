@@ -96,7 +96,7 @@ class Provider::TwelveDataTest < ActiveSupport::TestCase
     assert_instance_of Provider::TwelveData::RateLimitError, result.error
   end
 
-  # we-promise/sure#1187: the exchange_rate endpoint occasionally answers with
+  # The exchange_rate endpoint occasionally answers with
   # a zero rate, which used to be stored and zeroed converted balances.
   test "treats a zero rate from the single exchange rate endpoint as a failed lookup" do
     mock_response = mock

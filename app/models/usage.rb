@@ -2,7 +2,7 @@
 class Usage
   EVENTS = %w[web_ui_served_daily ai_assistant_served_daily job_served_daily mcp_call_served_daily api_served_daily].freeze
 
-  API_CLIENTS = %w[sure_cli flutter_android flutter_ios swift_mobile other unknown].freeze
+  API_CLIENTS = %w[triton_finance_cli flutter_android flutter_ios swift_mobile other unknown].freeze
 
   def self.api_client(value)
     normalized = value.to_s.strip.downcase
@@ -48,7 +48,7 @@ class Usage
     return unless claim(event, claim_id)
 
     properties = {
-      sure_version: Sure.version.to_s,
+      triton_finance_version: TritonFinance.version.to_s,
       "$process_person_profile" => false,
       "$geoip_disable" => !web
     }

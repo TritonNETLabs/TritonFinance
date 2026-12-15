@@ -1,10 +1,10 @@
 # LLM Configuration Guide
 
-This document explains how Sure uses Large Language Models (LLMs) for AI features and how to configure them for your deployment.
+This document explains how Triton Finance uses Large Language Models (LLMs) for AI features and how to configure them for your deployment.
 
 ## Overview
 
-Sure includes an AI assistant that can help users understand their financial data by answering questions about accounts, transactions, income, expenses, net worth, and more. The assistant uses LLMs to process natural language queries and provide insights based on the user's financial data.
+Triton Finance includes an AI assistant that can help users understand their financial data by answering questions about accounts, transactions, income, expenses, net worth, and more. The assistant uses LLMs to process natural language queries and provide insights based on the user's financial data.
 
 > [!CAUTION]
 > Only `gpt-4.1` was ever supported prior to `v0.6.5-alpha*` builds!
@@ -13,14 +13,14 @@ Sure includes an AI assistant that can help users understand their financial dat
 
 ## Architecture: Two AI Pipelines
 
-Sure has **two separate AI systems** that operate independently. Understanding this is important because they have different configuration requirements.
+Triton Finance has **two separate AI systems** that operate independently. Understanding this is important because they have different configuration requirements.
 
 ### 1. Chat Assistant (conversational)
 
 The interactive chat where users ask questions about their finances. Routes through one of two backends, or is turned off:
 
-- **Builtin** (default): Uses the LLM provider selected by `LLM_PROVIDER`: the OpenAI-compatible provider (`OPENAI_ACCESS_TOKEN` / `OPENAI_URI_BASE` / `OPENAI_MODEL`, the default) or the [native Anthropic provider](#anthropic-native). Calls Sure's function tools directly (get_accounts, get_transactions, etc.).
-- **External**: Delegates the entire conversation to a remote AI agent. The agent calls back to Sure via MCP to access financial data. Set `ASSISTANT_TYPE=external` as a global override, or configure each family's assistant type in Settings.
+- **Builtin** (default): Uses the LLM provider selected by `LLM_PROVIDER`: the OpenAI-compatible provider (`OPENAI_ACCESS_TOKEN` / `OPENAI_URI_BASE` / `OPENAI_MODEL`, the default) or the [native Anthropic provider](#anthropic-native). Calls Triton Finance's function tools directly (get_accounts, get_transactions, etc.).
+- **External**: Delegates the entire conversation to a remote AI agent. The agent calls back to Triton Finance via MCP to access financial data. Set `ASSISTANT_TYPE=external` as a global override, or configure each family's assistant type in Settings.
 - **None in app** (`mcp_only`): Removes the in-app chat for the household: the right-hand chat sidebar and its toggle, the mobile Assistant tab, and the buttons that start a chat. Bring your own agent and connect it through [MCP](mcp.md), which keeps working. Set `ASSISTANT_TYPE=mcp_only` to remove the chat for every family.
 
 ### 2. Auto-Categorization and Merchant Detection (background)
@@ -52,7 +52,7 @@ AI work runs in the Sidekiq `worker`, in capsules of its own, so a slow model ca
 - `RAILS_MAX_THREADS` sizes the worker's database pool, as before, and is split between the default and `ai` capsules. It must be greater than `RAILS_AI_MAX_THREADS` (so at least `2` by default): a capsule with 0 threads stops the worker from starting ("Concurrency of 0 is not supported"). The `ai_chat` threads come on top; each holds a database connection only for each query, so the pool doesn't usually need to grow. Puma reads the same variable, so if you lower it for the web service to save memory, set the worker's separately.
 - **`RAILS_AI_MAX_THREADS=0`** (or a negative value) leaves both AI capsules out of that worker. With several workers sharing one local model host, set it on all but one, so one worker sends that host its AI work.
 - **Chat has its own threads,** as many as `RAILS_AI_MAX_THREADS`, so it never waits for a background job's thread. With **Local model, one household** turned on, it goes first at a local model too (next point).
-- **With Local model, one household turned on, a local model host takes requests in lane order.** Each worker asks a llama.cpp server how many slots it has (`/props`) and sends it at most that many AI requests at once, or the endpoint's parallel requests (one by default) for another server. A PDF import or document waits for a slot; a background job that finds none free runs again a few seconds later, and a chat or another interactive request interrupts background work, which is sent again afterwards; a request interrupted twice then runs to its end. The interrupted request's work is lost, and llama.cpp stops reading a long prompt only between batches, so a chat can wait for one batch. With two or more slots, one is kept for interactive requests. Local requests give up connecting after 10 seconds, so a host that's off doesn't hold a slot. Through an HTTP proxy, an interrupt frees the server only if the proxy also closes its connection to it, and a dead host answers only after the proxy's own timeout, so put local model hosts in `NO_PROXY`. Each worker process keeps its own count, so use one worker process with this setting. With the setting off (the default), Sure sends local requests as they come and the server queues them itself.
+- **With Local model, one household turned on, a local model host takes requests in lane order.** Each worker asks a llama.cpp server how many slots it has (`/props`) and sends it at most that many AI requests at once, or the endpoint's parallel requests (one by default) for another server. A PDF import or document waits for a slot; a background job that finds none free runs again a few seconds later, and a chat or another interactive request interrupts background work, which is sent again afterwards; a request interrupted twice then runs to its end. The interrupted request's work is lost, and llama.cpp stops reading a long prompt only between batches, so a chat can wait for one batch. With two or more slots, one is kept for interactive requests. Local requests give up connecting after 10 seconds, so a host that's off doesn't hold a slot. Through an HTTP proxy, an interrupt frees the server only if the proxy also closes its connection to it, and a dead host answers only after the proxy's own timeout, so put local model hosts in `NO_PROXY`. Each worker process keeps its own count, so use one worker process with this setting. With the setting off (the default), Triton Finance sends local requests as they come and the server queues them itself.
 - **Prompt and background work take turns.** The `ai` capsule picks between `ai_prompt` and `ai_background` at random on each fetch, as PDF import and categorization shared one queue before, so a long PDF backlog can't stop categorization. For a household running a local model on its own hardware, **Settings → Self-hosting → Local model, one household** (or `AI_LOCAL_CHAT_FIRST=true`) runs waiting PDF imports and document indexing before background work instead; background work then waits while any prompt work is queued. Neither interrupts the AI job already running. Auto-categorization, merchant-detection and merchant-enhancement jobs run one batch each, of at most `LLM_MAX_ITEMS_PER_CALL` items (default `25`), fewer if the batch doesn't fit the context window, and enqueue the rest at the back of the queue, so a large run takes turns with other families' work; PDF import and chat jobs can make several calls. With one AI thread, a PDF import waits behind the AI job already running.
 - **Visible waiting:** a chat that waits for another interactive request at its local model host says "Waiting in line ..." in its bubble. A chat still in the queue, or waiting for its model host, isn't given up on. `AI_RESPONSE_TIMEOUT` counts from when its job starts.
 - **Chat reservation:** with **Local model, one household** turned on, while you click into or type in the chat box, and chat's model is local, that host starts no new PDF or background AI request for 60 seconds, so your message reaches the model next. PDF requests wait, and background jobs come back later; a request that is already running isn't interrupted until you send the message, which also ends the hold. Back-to-back holds stop after 15 minutes and resume 60 seconds later, so background AI work gets a turn. While work is put off, a bubble above the chat box shows the countdown, or says one is still finishing. A cloud model holds nothing. With an external assistant, whose own models may be on any of your local model hosts, typing and the assistant's whole answer hold new background requests off all of them; PDF requests still start, and a request or a local Jev batch already running finishes first. With the setting off, nothing is held.
@@ -61,21 +61,21 @@ AI work runs in the Sidekiq `worker`, in capsules of its own, so a slow model ca
 - **System health:** AI backlog doesn't count towards "queue backed up" (a large merchant-detection run can queue for hours), but "Oldest job age" still includes it. Check the queue table or `/sidekiq` to see which queue is waiting.
 - **Upgrading:** AI jobs moved from `ai_high_priority` and `ai_low_priority` to the three lane queues, and chat got the `ai_chat` capsule. The `ai` capsule still drains the old two queues for one release, so jobs already queued there run once (`ai_low_priority`'s in the prompt lane, so they wait for a local model host rather than being put back); while they hold jobs, System health also reports a worker that doesn't poll them. A custom `sidekiq.yml` needs the new queues and the `ai_chat` capsule (copy the shipped one): a worker started with the old file leaves chats unanswered, and System health reports "No worker is processing the AI queues". Each worker running the AI capsules has `RAILS_AI_MAX_THREADS` more threads, for chat.
 - **Upgrading from before the AI queues:** AI jobs moved from `high_priority` (chat), `medium_priority` and `scheduled` to the AI queues. Chat jobs already queued under the old queue names still run once, in the default capsule; the background AI jobs changed class too, and their old classes still run them for one release (see below).
-- **Large batches:** Sure doesn't limit `LLM_MAX_ITEMS_PER_CALL`. A batch is cut to fit the context window (`LLM_CONTEXT_WINDOW` minus the reply limit and the prompt itself), and a batch that still overflows, or whose answer stops at the reply limit, is halved and sent again. On OpenAI's own API and on Anthropic the window counts only when `LLM_CONTEXT_WINDOW` is set, so their batches are capped by `LLM_MAX_ITEMS_PER_CALL` alone; raise `ANTHROPIC_MAX_TOKENS` (default `4096`) with the batch size so fewer answers get cut.
+- **Large batches:** Triton Finance doesn't limit `LLM_MAX_ITEMS_PER_CALL`. A batch is cut to fit the context window (`LLM_CONTEXT_WINDOW` minus the reply limit and the prompt itself), and a batch that still overflows, or whose answer stops at the reply limit, is halved and sent again. On OpenAI's own API and on Anthropic the window counts only when `LLM_CONTEXT_WINDOW` is set, so their batches are capped by `LLM_MAX_ITEMS_PER_CALL` alone; raise `ANTHROPIC_MAX_TOKENS` (default `4096`) with the batch size so fewer answers get cut.
 - **Upgrading:** every background AI feature now runs as `Ai::GenerationJob`. The old job classes (`AutoCategorizeJob`, `AutoDetectMerchantsJob`, `EnhanceProviderMerchantsJob`, and `WorkerAiHealthCheckJob` for the worker check) stay for one release, so a job already queued under one, in whichever queue and including its retries, still runs and hands its work to the new job, and a rule run waiting on it still finishes. They're removed in the next release, so upgrade through this one rather than skipping it.
 
 ## Quickstart: OpenAI Token
 
-The easiest way to get started with AI features in Sure is to use OpenAI:
+The easiest way to get started with AI features in Triton Finance is to use OpenAI:
 
 1. Get an API key from [OpenAI](https://platform.openai.com/api-keys)
 2. Set the environment variable:
    ```bash
    OPENAI_ACCESS_TOKEN=sk-proj-...your-key-here...
    ```
-3. (Re-)Start Sure (both `web` and `worker` services!) and the AI assistant will be available to use after you agree/allow via UI option
+3. (Re-)Start Triton Finance (both `web` and `worker` services!) and the AI assistant will be available to use after you agree/allow via UI option
 
-That's it! Sure will use OpenAI's with a default model (currently `gpt-4.1`) for all AI operations.
+That's it! Triton Finance will use OpenAI's with a default model (currently `gpt-4.1`) for all AI operations.
 
 ## Local vs. Cloud Inference
 
@@ -137,7 +137,7 @@ The amount of VRAM (GPU memory) you need depends on the model size:
 
 ## Cloud Providers
 
-Sure supports any OpenAI-compatible API endpoint. Here are tested providers:
+Triton Finance supports any OpenAI-compatible API endpoint. Here are tested providers:
 
 ### OpenAI (Primary Support)
 
@@ -171,7 +171,7 @@ context is intended for small local models. PDF import is described in
 
 ### Anthropic (native)
 
-Sure talks to Anthropic's Messages API directly. It serves chat (streamed), auto-categorization, merchant detection and enhancement, bill setup suggestions, and PDF imports (Claude reads the PDF itself; no vision setting needed).
+Triton Finance talks to Anthropic's Messages API directly. It serves chat (streamed), auto-categorization, merchant detection and enhancement, bill setup suggestions, and PDF imports (Claude reads the PDF itself; no vision setting needed).
 
 ```bash
 LLM_PROVIDER=anthropic
@@ -188,7 +188,7 @@ Or in the UI: **Settings** → **Self-Hosting** → **AI Provider** → **Anthro
 
 | Variable | Default | What it does |
 |----------|---------|--------------|
-| `LLM_PROVIDER` | `openai` | `anthropic` selects this provider. If the selected provider has no key, Sure uses the other one. While a custom OpenAI-compatible provider is configured (`OPENAI_URI_BASE` with an access token and model), chat still goes to it, so remove those settings when switching. |
+| `LLM_PROVIDER` | `openai` | `anthropic` selects this provider. If the selected provider has no key, Triton Finance uses the other one. While a custom OpenAI-compatible provider is configured (`OPENAI_URI_BASE` with an access token and model), chat still goes to it, so remove those settings when switching. |
 | `ANTHROPIC_API_KEY` | — | API key. `ANTHROPIC_ACCESS_TOKEN` also works and wins if both are set. |
 | `ANTHROPIC_MODEL` | `claude-sonnet-4-6` | Model for chat and all background jobs. Must start with `claude` unless a base URL is set. |
 | `ANTHROPIC_MAX_TOKENS` | `4096` | Reply limit, sent with every request (the Messages API requires one). |
@@ -201,11 +201,11 @@ How it differs from the OpenAI-compatible provider:
   - **Every provider:** below `4096`, the chat's system prompt lists accounts and categories only as counts, and the model fetches them with tools.
   - **OpenAI-compatible:** it is also the budget, with `LLM_MAX_RESPONSE_TOKENS`, for sizing auto-categorization, merchant and bill batches, and for trimming chat history on Chat Completions endpoints (`LLM_MAX_HISTORY_TOKENS`). The native OpenAI Responses API keeps history on OpenAI's side, so nothing is trimmed there.
   - **Native Anthropic:** background batches are sized to the window only when `LLM_CONTEXT_WINDOW` is set by env or in the settings; the 2048 default doesn't apply, so batches keep their `LLM_MAX_ITEMS_PER_CALL` items. Chat history is sent whole. Set `LLM_CONTEXT_WINDOW` by env (e.g. `200000`) so the prompt lists accounts and categories; its UI field is in the OpenAI panel.
-- **The reply limit is always sent.** A reply that needs more than `ANTHROPIC_MAX_TOKENS` is cut off, and on Claude 5 models the model's thinking counts toward it. For background batches Sure splits the batch and asks again; elsewhere raise the limit if long answers come back incomplete.
+- **The reply limit is always sent.** A reply that needs more than `ANTHROPIC_MAX_TOKENS` is cut off, and on Claude 5 models the model's thinking counts toward it. For background batches Triton Finance splits the batch and asks again; elsewhere raise the limit if long answers come back incomplete.
 - **Structured output.** Background features ask for JSON through Anthropic's native structured output, with the same schema OpenAI's strict mode gets; `LLM_JSON_MODE` doesn't apply.
 - **Its own timeout.** `ANTHROPIC_REQUEST_TIMEOUT` replaces `OPENAI_REQUEST_TIMEOUT`. `AI_RESPONSE_TIMEOUT` still covers the whole chat turn. `OPENAI_EXTRA_HEADERS` and `OPENAI_SUPPORTS_*` don't apply.
 
-**Bedrock, Vertex and proxies:** `ANTHROPIC_BASE_URL` can point at any endpoint that speaks the Anthropic Messages API, such as a gateway in front of AWS Bedrock or Google Vertex AI. Set `ANTHROPIC_MODEL` to that endpoint's model ID (for Bedrock, e.g. `anthropic.claude-sonnet-4-5-20250929-v1:0`); the `claude` prefix check is skipped. Sure sends the key as an Anthropic API key (`x-api-key`) and doesn't sign AWS or Google requests itself.
+**Bedrock, Vertex and proxies:** `ANTHROPIC_BASE_URL` can point at any endpoint that speaks the Anthropic Messages API, such as a gateway in front of AWS Bedrock or Google Vertex AI. Set `ANTHROPIC_MODEL` to that endpoint's model ID (for Bedrock, e.g. `anthropic.claude-sonnet-4-5-20250929-v1:0`); the `claude` prefix check is skipped. Triton Finance sends the key as an Anthropic API key (`x-api-key`) and doesn't sign AWS or Google requests itself.
 
 ### Google Gemini
 
@@ -272,8 +272,8 @@ CATEGORIZATION_PROVIDER=jev                            # or choose it on the Sel
 ```
 
 - **One choice for the instance.** Since v0.7.7 the Jev choice applies to every family on the instance (it was per family before). On upgrade, an instance with one family keeps that family's choice; on an instance with several, every family goes back to the LLM provider until an admin chooses Jev again. Per-feature model lists come with the AI settings pages in a later release.
-- **Endpoints.** TypeSafe-style endpoints ending in `/v1/systemone` work, including a self-hosted server; Jev through OpenRouter (`https://openrouter.ai/api/alpha/decisions`) works with your OpenRouter key as `JEV_API_KEY` and `JEV_MODEL=~typesafe/jev-latest` (or a version, such as `typesafe/jev-1.14`). OpenRouter's free decisions model is `parallel/decisions-fast:free`, used in the live tests for that route. Other hosted servers that speak the same `/v1/systemone` protocol work the same way, with their own key as `JEV_API_KEY`; for example Decision Models: `JEV_ENDPOINT=https://api.decisionmodels.io/v1/systemone` and `JEV_MODEL=s1-pro` (model list: https://decisionmodels.io/models). Anything else isn't supported: Sure leaves an unsupported endpoint out, logs a warning and categorizes with the LLM provider, and the settings form refuses one.
-- **Self-hosted servers.** An `http://` endpoint is treated as a server on your own network, on any host (not only localhost). Sure sends it one request at a time; set `JEV_CONCURRENCY` to send more.
+- **Endpoints.** TypeSafe-style endpoints ending in `/v1/systemone` work, including a self-hosted server; Jev through OpenRouter (`https://openrouter.ai/api/alpha/decisions`) works with your OpenRouter key as `JEV_API_KEY` and `JEV_MODEL=~typesafe/jev-latest` (or a version, such as `typesafe/jev-1.14`). OpenRouter's free decisions model is `parallel/decisions-fast:free`, used in the live tests for that route. Other hosted servers that speak the same `/v1/systemone` protocol work the same way, with their own key as `JEV_API_KEY`; for example Decision Models: `JEV_ENDPOINT=https://api.decisionmodels.io/v1/systemone` and `JEV_MODEL=s1-pro` (model list: https://decisionmodels.io/models). Anything else isn't supported: Triton Finance leaves an unsupported endpoint out, logs a warning and categorizes with the LLM provider, and the settings form refuses one.
+- **Self-hosted servers.** An `http://` endpoint is treated as a server on your own network, on any host (not only localhost). Triton Finance sends it one request at a time; set `JEV_CONCURRENCY` to send more.
 - **Confidence threshold.** Only answers from TypeSafe's Jev are held back by the threshold, since only its confidence has been checked: on its own API (`api.typesafe.ai`), or a model whose name contains `typesafe` elsewhere. Other decision models' answers, and a self-hosted server's, always apply.
 - **No failover.** When Jev is chosen and fails, the batch is never sent to the LLM provider instead. A timeout, rate limit or outage is retried later; a rejected key or spent credit ends the run, so start it again once the key or credit is fixed.
 - **At most 254 categories.** Jev picks from a list of at most 255 options, one of them "no category", so a family with more categories can't be categorized with Jev: its runs fail and say so.
@@ -353,7 +353,7 @@ Behavior:
 
 ### Configuration
 
-Configure Sure to use Ollama:
+Configure Triton Finance to use Ollama:
 
 ```bash
 # Dummy token (Ollama doesn't need authentication)
@@ -394,7 +394,7 @@ AI_DEBUG_MODE=true
 - The `OPENAI_ACCESS_TOKEN` can be any non-empty value (Ollama ignores it)
 - If you don't set a model, chats will fail with a validation error
 - Auto-categorization uses a conservative default `LLM_CONTEXT_WINDOW=2048`, so large category lists or schemas can exhaust the prompt budget before any transactions are sent
-- Ollama caps each model's context at **4096 tokens by default** and truncates longer requests silently. Sure sends the assistant's tool definitions with every request, so a small context can cut off tool results mid-turn and the assistant then answers that it has no financial data even though `get_accounts` runs fine. Set the context to at least `LLM_CONTEXT_WINDOW` plus headroom for tool definitions, tool results, and the reply. Sure talks to Ollama's OpenAI-compatible endpoint, which cannot set `num_ctx` per request — bake the limit into the model with a Modelfile (`PARAMETER num_ctx 16384`, then `ollama create` a model from it and point `OPENAI_MODEL` at that model) or set the server-wide default by starting `ollama serve` with `OLLAMA_CONTEXT_LENGTH=16384` — and raise the two together if long chats or large batches come back truncated
+- Ollama caps each model's context at **4096 tokens by default** and truncates longer requests silently. Triton Finance sends the assistant's tool definitions with every request, so a small context can cut off tool results mid-turn and the assistant then answers that it has no financial data even though `get_accounts` runs fine. Set the context to at least `LLM_CONTEXT_WINDOW` plus headroom for tool definitions, tool results, and the reply. Triton Finance talks to Ollama's OpenAI-compatible endpoint, which cannot set `num_ctx` per request — bake the limit into the model with a Modelfile (`PARAMETER num_ctx 16384`, then `ollama create` a model from it and point `OPENAI_MODEL` at that model) or set the server-wide default by starting `ollama serve` with `OLLAMA_CONTEXT_LENGTH=16384` — and raise the two together if long chats or large batches come back truncated
 - If requests start timing out after raising `LLM_CONTEXT_WINDOW`, increase `OPENAI_REQUEST_TIMEOUT` too; these are separate limits. You can also set this in **Settings → Self-Hosting → OpenAI → Request Timeout** when the environment variable is not configured.
 - Responses from custom providers are **not streamed** — the chat shows "Thinking…" until the entire reply is generated, and a turn that chains tool calls stays there through every round, since tool-call responses have no text to display. If the chat errors while your model is clearly still working, raise `AI_RESPONSE_TIMEOUT` or lower `ASSISTANT_MAX_TOOL_CALL_ITERATIONS`; `OPENAI_REQUEST_TIMEOUT` alone will not help. `AI_RESPONSE_TIMEOUT` has to cover the whole turn, so size it as `(1 + ASSISTANT_MAX_TOOL_CALL_ITERATIONS) × OPENAI_REQUEST_TIMEOUT` plus tool execution — a sum, not simply a larger number than the per-call limit
 - AI jobs run one at a time by default (`RAILS_AI_MAX_THREADS=1`), which suits a local model with one slot; see [Where AI jobs run](#where-ai-jobs-run-sidekiq-lanes) before raising it
@@ -403,17 +403,17 @@ AI_DEBUG_MODE=true
 
 **Once the request fits in context, compare model quality before increasing the context window again.** A larger context window gives a model room for more information; it does not by itself establish that the model can use tools reliably or report financial data accurately.
 
-In a [community report on December 9, 2026](https://discord.com/channels/1397639792258449498/1580054793710469183/1580281125174255728), Jay (`jaysbeekay`) described useful results asking financial questions and finding duplicates with a self-hosted model identified as `Qwen3.6:27b` and a small context window. In his experience, choosing a more capable model helped more than increasing context beyond roughly 4,096 tokens.
+In a community report from December 2026, a self-hosting user described useful results asking financial questions and finding duplicates with a self-hosted model identified as `Qwen3.6:27b` and a small context window. In their experience, choosing a more capable model helped more than increasing context beyond roughly 4,096 tokens.
 
 > [!NOTE]
-> This is one person's experience, not a controlled benchmark or a recommendation that 4,096 tokens is sufficient for every Sure conversation. The model identifier is preserved as reported, not a verified download tag. Jay did not specify the exact allocated context, quantization, hardware, serving runtime, or Sure version. The report does not establish PDF, categorization, or hosted-provider compatibility.
+> This is one person's experience, not a controlled benchmark or a recommendation that 4,096 tokens is sufficient for every Triton Finance conversation. The model identifier is preserved as reported, not a verified download tag. The report did not specify the exact allocated context, quantization, hardware, serving runtime, or app version. The report does not establish PDF, categorization, or hosted-provider compatibility.
 
 When comparing local models:
 
 1. **Check capacity first.** While the model is running, use `ollama ps` on the Ollama host to inspect `CONTEXT` and `PROCESSOR`. Allow room for instructions, tool definitions, conversation history, returned records, and the reply. Long conversations or large transaction results may still need more context. See [Ollama's context-length guide](https://docs.ollama.com/context-length); increasing context also increases memory requirements.
-2. **Compare the same small task in fresh chats.** Start with one account and a short date range. Check returned names, balances, currencies, and transaction rows against Sure's pages. A plausible answer or a successful simple tool check is not enough to establish end-to-end accuracy.
+2. **Compare the same small task in fresh chats.** Start with one account and a short date range. Check returned names, balances, currencies, and transaction rows against Triton Finance's pages. A plausible answer or a successful simple tool check is not enough to establish end-to-end accuracy.
 3. **Try a more capable tool-calling model within your hardware budget.** Keep the prompt, data scope, and context allocation comparable so you can distinguish a model improvement from a configuration change. Judge accuracy and latency together; a larger model is not automatically the best fit.
-4. **Record reproducible results.** Note the exact model tag, quantization, runtime and Sure versions, allocated context, prompt, and what was correct or incorrect. Use synthetic or redacted examples when sharing results, not personal financial records.
+4. **Record reproducible results.** Note the exact model tag, quantization, runtime and Triton Finance versions, allocated context, prompt, and what was correct or incorrect. Use synthetic or redacted examples when sharing results, not personal financial records.
 
 See [Testing and Evaluation](#testing-and-evaluation) for more structured comparisons. Categorization scores are not a substitute for testing financial chat and tool use on your own workload.
 
@@ -421,7 +421,7 @@ See [Testing and Evaluation](#testing-and-evaluation) for more structured compar
 
 ```yaml
 services:
-  sure:
+  triton_finance:
     environment:
       - OPENAI_ACCESS_TOKEN=ollama-local
       - OPENAI_URI_BASE=http://ollama:11434/v1
@@ -532,12 +532,12 @@ then every chat turn fails with an error.
 
 ## External AI Assistant
 
-Instead of using the built-in LLM (which calls OpenAI or a local model directly), you can delegate chat to an **external AI agent**. The agent receives the conversation, can call back to Sure's financial data via MCP, and streams a response.
+Instead of using the built-in LLM (which calls OpenAI or a local model directly), you can delegate chat to an **external AI agent**. The agent receives the conversation, can call back to Triton Finance's financial data via MCP, and streams a response.
 
 This is useful when:
 - You have a custom AI agent with domain knowledge, memory, or personality
 - You want to use a non-OpenAI-compatible model (the agent translates)
-- You want to keep LLM credentials and logic outside Sure entirely
+- You want to keep LLM credentials and logic outside Triton Finance entirely
 
 > [!IMPORTANT]
 > **Set `ASSISTANT_TYPE=external` to route all users to the external agent.** Without it, routing falls back to each family's `assistant_type` DB column (configurable per-family in the Settings UI), then defaults to `"builtin"`. If you want a global override that applies to every family regardless of their UI setting, set the env var. If you only want specific families to use the external agent, skip the env var and configure it per-family in Settings.
@@ -547,11 +547,11 @@ This is useful when:
 
 ### How It Works
 
-1. User sends a message in the Sure chat UI
-2. Sure sends the conversation to your agent's API endpoint (OpenAI chat completions format)
+1. User sends a message in the Triton Finance chat UI
+2. Triton Finance sends the conversation to your agent's API endpoint (OpenAI chat completions format)
 3. Your agent processes it using whatever LLM, tools, or context it needs
-4. Your agent can call Sure's `/mcp` endpoint for financial data and actions (accounts, transactions, balance sheet, budgets, file search, statement import, goals)
-5. Your agent streams the response back to Sure via Server-Sent Events (SSE)
+4. Your agent can call Triton Finance's `/mcp` endpoint for financial data and actions (accounts, transactions, balance sheet, budgets, file search, statement import, goals)
+5. Your agent streams the response back to Triton Finance via Server-Sent Events (SSE)
 
 The agent's API must be **OpenAI chat completions compatible**: accept `POST` with a `messages` array, return SSE with `delta.content` chunks.
 
@@ -579,13 +579,13 @@ When environment variables are set, the corresponding UI fields are disabled (en
 
 ### MCP Callback Endpoint
 
-Sure exposes a [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) endpoint at `/mcp` so your external agent can call back and query financial data. This is how the agent accesses accounts, transactions, balance sheets, and other user data.
+Triton Finance exposes a [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) endpoint at `/mcp` so your external agent can call back and query financial data. This is how the agent accesses accounts, transactions, balance sheets, and other user data.
 
 **Protocol:** JSON-RPC 2.0 over HTTP POST
 
 **Authentication:** Bearer token via `Authorization` header
 
-Sure supports both:
+Triton Finance supports both:
 
 - OAuth bearer tokens issued through its discovery and registration endpoints (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `POST /register`)
 - Static bearer tokens configured with `MCP_API_TOKEN` and `MCP_USER_EMAIL`
@@ -593,10 +593,10 @@ Sure supports both:
 **Static-token environment variables:**
 ```bash
 MCP_API_TOKEN=your-secret-token    # Bearer token the agent sends to authenticate
-MCP_USER_EMAIL=user@example.com    # Email of the Sure user the agent acts as
+MCP_USER_EMAIL=user@example.com    # Email of the Triton Finance user the agent acts as
 ```
 
-The agent must send requests to `https://your-sure-instance/mcp` with:
+The agent must send requests to `https://your-triton-finance-instance/mcp` with:
 ```http
 Authorization: Bearer <access-token>
 Content-Type: application/json
@@ -618,7 +618,7 @@ same registry as the builtin assistant. See the canonical tool tables in
 
 **Example: list tools**
 ```bash
-curl -X POST https://your-sure-instance/mcp \
+curl -X POST https://your-triton-finance-instance/mcp \
   -H "Authorization: Bearer $MCP_API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
@@ -626,7 +626,7 @@ curl -X POST https://your-sure-instance/mcp \
 
 **Example: call a tool**
 ```bash
-curl -X POST https://your-sure-instance/mcp \
+curl -X POST https://your-triton-finance-instance/mcp \
   -H "Authorization: Bearer $MCP_API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_accounts","arguments":{}}}'
@@ -645,16 +645,16 @@ EXTERNAL_ASSISTANT_AGENT_ID=your-agent-name
 
 **OpenClaw setup requirements:**
 - The gateway must have `chatCompletions.enabled: true` in its config
-- The agent's MCP config must point to Sure's `/mcp` endpoint with the correct `MCP_API_TOKEN`
+- The agent's MCP config must point to Triton Finance's `/mcp` endpoint with the correct `MCP_API_TOKEN`
 - The URL format is always `/v1/chat/completions` (OpenAI-compatible)
-- With OpenClaw 2026.11 and a smaller model, show the model Sure's tools directly. Tool Search, on by default, keeps MCP tools out of the prompt until the model searches for them; a model that doesn't search answers that it has no Sure tools. Turning it off alone adds every OpenClaw tool too, which can overflow a 64k context, so keep only a minimal set besides:
+- With OpenClaw 2026.11 and a smaller model, show the model Triton Finance's tools directly. Tool Search, on by default, keeps MCP tools out of the prompt until the model searches for them; a model that doesn't search answers that it has no Triton Finance tools. Turning it off alone adds every OpenClaw tool too, which can overflow a 64k context, so keep only a minimal set besides:
 
   ```json5
   tools: { profile: "minimal", alsoAllow: ["bundle-mcp"], toolSearch: false }
   ```
 
-  To check, start a new OpenClaw session (an old one repeats its earlier answers) and look for `tools/call` requests to `/mcp` in Sure's log.
-- Through Pipelock's MCP proxy, use Pipelock 3.7 or later. Earlier versions answer Sure's `405` to the optional `GET /mcp` stream with a `502`.
+  To check, start a new OpenClaw session (an old one repeats its earlier answers) and look for `tools/call` requests to `/mcp` in Triton Finance's log.
+- Through Pipelock's MCP proxy, use Pipelock 3.7 or later. Earlier versions answer Triton Finance's `405` to the optional `GET /mcp` stream with a `502`.
 
 **Kubernetes in-cluster example** (agent in a different namespace):
 ```bash
@@ -668,8 +668,8 @@ An external agent can do more than answer questions about the current balance:
 with its own repository behind it, it can maintain a document-backed history of
 a family's wealth, where every figure traces back to the statement it came from.
 
-That is a two-install shape — Sure as the system of record, the agent harness as
-the model and the compiler — rather than a feature inside Sure. Sure exposes a
+That is a two-install shape — Triton Finance as the system of record, the agent harness as
+the model and the compiler — rather than a feature inside Triton Finance. Triton Finance exposes a
 set of preview MCP tools for it (the Statement Vault, coverage gaps, and
 valuations that require a source citation).
 
@@ -679,10 +679,10 @@ it implements.
 
 ### Security with Pipelock
 
-When [Pipelock](https://github.com/pipelab-org/pipelock) is enabled (`pipelock.enabled=true` in Helm, or the `pipelock` service in Docker Compose), Sure configures two mediated routes:
+When [Pipelock](https://github.com/pipelab-org/pipelock) is enabled (`pipelock.enabled=true` in Helm, or the `pipelock` service in Docker Compose), Triton Finance configures two mediated routes:
 
-- **Outbound** (Sure -> agent): routed through Pipelock's forward proxy via `HTTPS_PROXY`
-- **Inbound** (agent -> Sure /mcp): routed through Pipelock's MCP reverse proxy (port 8889)
+- **Outbound** (Triton Finance -> agent): routed through Pipelock's forward proxy via `HTTPS_PROXY`
+- **Inbound** (agent -> Triton Finance /mcp): routed through Pipelock's MCP reverse proxy (port 8889)
 
 The MCP reverse proxy scans readable MCP traffic for prompt injection, DLP violations, and tool poisoning. The forward proxy applies tunnel-level controls to HTTPS, but the default examples don't enable TLS interception and can't scan encrypted bodies. The external agent doesn't need Pipelock installed.
 
@@ -708,14 +708,14 @@ See the [Pipelock documentation](https://github.com/pipelab-org/pipelock) for to
 
 ### Network Policies (Kubernetes)
 
-If you use Kubernetes NetworkPolicies (and you should), both Sure and the agent's namespace need rules to allow traffic in both directions.
+If you use Kubernetes NetworkPolicies (and you should), both Triton Finance and the agent's namespace need rules to allow traffic in both directions.
 
 > [!WARNING]
 > **Port number gotcha:** Kubernetes network policies evaluate **after** kube-proxy DNAT. This means egress rules must use the pod's `targetPort`, not the service port. If your agent's Service maps port 18789 to targetPort 18790, the network policy must allow port **18790**.
 
-**Sure namespace egress** (Sure calling the agent):
+**Triton Finance namespace egress** (Triton Finance calling the agent):
 ```yaml
-# Allow Sure -> agent namespace
+# Allow Triton Finance -> agent namespace
 - to:
     - namespaceSelector:
         matchLabels:
@@ -725,9 +725,9 @@ If you use Kubernetes NetworkPolicies (and you should), both Sure and the agent'
       port: 18790  # targetPort, not service port!
 ```
 
-**Sure namespace ingress** (agent calling Sure's pipelock MCP reverse proxy):
+**Triton Finance namespace ingress** (agent calling Triton Finance's pipelock MCP reverse proxy):
 ```yaml
-# Allow agent -> Sure pipelock MCP reverse proxy
+# Allow agent -> Triton Finance pipelock MCP reverse proxy
 - from:
     - namespaceSelector:
         matchLabels:
@@ -737,7 +737,7 @@ If you use Kubernetes NetworkPolicies (and you should), both Sure and the agent'
       port: 8889
 ```
 
-**Agent namespace** needs the reverse: egress to Sure on port 8889, ingress from Sure on its listening port.
+**Agent namespace** needs the reverse: egress to Triton Finance on port 8889, ingress from Triton Finance on its listening port.
 
 ### Access Control
 
@@ -758,11 +758,11 @@ Or configure the assistant via the Settings UI after startup (MCP env vars are s
 
 ## Assistant Architecture
 
-Sure's AI assistant system uses a modular architecture that allows different assistant implementations to be plugged in based on configuration. This section explains the architecture for contributors who want to understand or extend the system.
+Triton Finance's AI assistant system uses a modular architecture that allows different assistant implementations to be plugged in based on configuration. This section explains the architecture for contributors who want to understand or extend the system.
 
 ### Overview
 
-The assistant system evolved from a monolithic class to a module-based architecture with a registry pattern. This allows Sure to support multiple assistant types (builtin, external) and makes it easy to add new implementations.
+The assistant system evolved from a monolithic class to a module-based architecture with a registry pattern. This allows Triton Finance to support multiple assistant types (builtin, external) and makes it easy to add new implementations.
 
 **Key benefits:**
 - **Extensible:** Add new assistant types without modifying existing code
@@ -839,7 +839,7 @@ Implementation for delegating chat to a remote AI agent. Located in `app/models/
 
 **Features:**
 - Sends conversation to external agent via OpenAI-compatible API
-- Agent calls back to Sure's `/mcp` endpoint for financial data
+- Agent calls back to Triton Finance's `/mcp` endpoint for financial data
 - Supports access control via email allowlist
 - Streams responses from the agent
 
@@ -984,8 +984,8 @@ family.update(assistant_type: "my_custom")
 #### Pipelock Integration
 
 For external assistants, Pipelock can scan traffic:
-- **Outbound:** Sure -> agent (via `HTTPS_PROXY`)
-- **Inbound:** Agent -> Sure /mcp (via MCP reverse proxy on port 8889)
+- **Outbound:** Triton Finance -> agent (via `HTTPS_PROXY`)
+- **Inbound:** Agent -> Triton Finance /mcp (via MCP reverse proxy on port 8889)
 
 See the [External AI Assistant](#external-ai-assistant) and [Pipelock](pipelock.md) documentation for configuration.
 
@@ -1009,11 +1009,11 @@ Register it in the `REGISTRY` and add to `Family::ASSISTANT_TYPES` to activate.
 
 ## AI Cache Management
 
-Sure caches AI-generated results (like auto-categorization and merchant detection) to avoid redundant API calls and costs. However, there are situations where you may want to clear this cache.
+Triton Finance caches AI-generated results (like auto-categorization and merchant detection) to avoid redundant API calls and costs. However, there are situations where you may want to clear this cache.
 
 ### What is the AI Cache?
 
-When AI rules process transactions, Sure stores:
+When AI rules process transactions, Triton Finance stores:
 - **Enrichment records**: Which attributes were set by AI (category, merchant, etc.)
 - **Attribute locks**: Prevents rules from re-processing already-handled transactions
 
@@ -1072,7 +1072,7 @@ Before resetting the cache, consider:
 
 ## Observability with Langfuse
 
-Sure includes built-in support for [Langfuse](https://langfuse.com/), an open-source LLM observability platform.
+Triton Finance includes built-in support for [Langfuse](https://langfuse.com/), an open-source LLM observability platform.
 
 ### What is Langfuse?
 
@@ -1090,16 +1090,16 @@ Langfuse helps you:
 
 2. Get your API keys from the Langfuse dashboard
 
-3. Configure Sure:
+3. Configure Triton Finance:
    ```bash
    LANGFUSE_PUBLIC_KEY=pk-lf-...
    LANGFUSE_SECRET_KEY=sk-lf-...
    LANGFUSE_HOST=https://cloud.langfuse.com  # or your self-hosted URL
    ```
 
-4. Restart Sure
+4. Restart Triton Finance
 
-Sure sends completed observations through Langfuse's v4 OpenTelemetry ingestion path. Existing keys and host settings still apply. See the [Langfuse migration and validation notes](langfuse.md#langfuse-v4) before upgrading an existing project.
+Triton Finance sends completed observations through Langfuse's v4 OpenTelemetry ingestion path. Existing keys and host settings still apply. See the [Langfuse migration and validation notes](langfuse.md#langfuse-v4) before upgrading an existing project.
 
 All LLM operations will now be logged to Langfuse, including:
 - Chat messages and responses
@@ -1108,7 +1108,7 @@ All LLM operations will now be logged to Langfuse, including:
 - Token usage and costs
 - Response times
 
-### Langfuse Features in Sure
+### Langfuse Features in Triton Finance
 
 - **Automatic tracing:** Every LLM call is automatically traced
 - **Session tracking:** Chat sessions are tracked with a unique session ID
@@ -1145,13 +1145,13 @@ All LLM operations will now be logged to Langfuse, including:
 
 ### Tracing modes: content or metadata
 
-AI calls made through Sure's AI transports are traced in one of two modes, never both. Health
+AI calls made through Triton Finance's AI transports are traced in one of two modes, never both. Health
 probes aren't traced in either: they carry no family data and run each time an admin opens the
 health page. The mode follows the variables you already set:
 
 | You set | Mode | What leaves the server |
 |---|---|---|
-| `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` | `content` | Prompts, outputs, token usage, the model and endpoint, Sure's error class, and the job's correlation id as the Langfuse session |
+| `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` | `content` | Prompts, outputs, token usage, the model and endpoint, Triton Finance's error class, and the job's correlation id as the Langfuse session |
 | Only `OTLP_ENDPOINT` (and `OTLP_HEADERS` for authentication) | `metadata` | Model, settings, finish reason, token counts and latency, as OpenTelemetry spans to any OTLP backend (Langfuse, Tempo, Jaeger, OpenObserve). No prompts, tool results or answers |
 | Both | `content`, with a warning in the log | As `content` |
 | Neither | off | Nothing |
@@ -1163,7 +1163,7 @@ OTLP_HEADERS=Authorization=Basic%20${OTLP_BASIC_AUTH}
 ```
 
 `OTLP_HEADERS` uses the OpenTelemetry form, `key=value` pairs separated by commas, with values
-URL-encoded. In `metadata` mode traces lose the endpoint name, Sure's error class and errors
+URL-encoded. In `metadata` mode traces lose the endpoint name, Triton Finance's error class and errors
 raised before a request is sent.
 
 ### Usage: one row per request, shown per call
@@ -1176,7 +1176,7 @@ transports, have no `call_id` and are calls of one request.
 
 ### Outbound proxy
 
-Sure resolves the proxy once for its AI clients: `HTTPS_PROXY`, then `HTTP_PROXY`, whatever the
+Triton Finance resolves the proxy once for its AI clients: `HTTPS_PROXY`, then `HTTP_PROXY`, whatever the
 scheme of the server it calls, honouring `NO_PROXY` (CIDR blocks such as `10.0.0.0/8` included).
 Loopback addresses (`127.0.0.0/8`, `::1`, `localhost`) never go through the proxy. `NO_PROXY`
 matches a host exactly as written: `127.0.0.1` doesn't cover `localhost`.
@@ -1191,7 +1191,7 @@ use the transports go direct, unless `HTTP_PROXY` is set (the only variable that
 
 Test your AI configuration:
 
-1. Go to the Chat interface in Sure
+1. Go to the Chat interface in Triton Finance
 2. Try these test prompts:
    - "Show me my total spending this month"
    - "What are my top 5 spending categories?"
@@ -1204,7 +1204,7 @@ Test your AI configuration:
 
 ### Automated Evaluation
 
-Sure doesn't currently include automated evals, but you can build them using Langfuse:
+Triton Finance doesn't currently include automated evals, but you can build them using Langfuse:
 
 1. **Collect baseline responses:** Run test prompts and save responses
 2. **Create evaluation dataset:** Use Langfuse datasets feature
@@ -1283,8 +1283,8 @@ Rates are USD per million tokens at the Standard tier. The source coverage is:
 | GPT-5.6 Sol | $5 / $30 | Current Standard rates verified December 4, 2026; prior $4 / $20 promotion was available at least through November 21. Exact transition date not established. |
 | GPT-5.6 Terra | $2 / $12 | July 30, 2026: price reduction |
 | GPT-5.6 Luna | $0.20 / $1.20 | July 30, 2026: price reduction |
-| Claude Opus 4.7 | $5 / $25 | April 16, 2026: published launch rate; corrects Sure's erroneous $15 / $75 |
-| Claude Opus 4.6 | $5 / $25 | February 5, 2026: published base launch rate; corrects Sure's erroneous $15 / $75 |
+| Claude Opus 4.7 | $5 / $25 | April 16, 2026: published launch rate; corrects Triton Finance's erroneous $15 / $75 |
+| Claude Opus 4.6 | $5 / $25 | February 5, 2026: published base launch rate; corrects Triton Finance's erroneous $15 / $75 |
 
 Dates above come from the [OpenAI changelog](https://developers.openai.com/api/docs/changelog),
 the [Gemini API documentation](https://ai.google.dev/gemini-api/docs/pricing),
@@ -1327,7 +1327,7 @@ listed Astra, Sol, Terra or Luna rate. A listed version row covers its dated sna
 later versions, so other unlisted OpenAI models (for example `gpt-5.9`) show
 no estimate instead of an older model's rate.
 
-Sure estimates individual requests using these tiers. Aggregate categorization
+Triton Finance estimates individual requests using these tiers. Aggregate categorization
 previews assume short requests. For [OpenRouter's official API endpoints](https://openrouter.ai/docs/cookbook/administration/usage-accounting), saved
 usage prefers a valid nonnegative provider-reported `usage.cost` in USD, including
 zero, over the token-price estimate. Other endpoints, or responses with absent or
@@ -1389,7 +1389,7 @@ CHAT_PROVIDER=openai
 CHAT_MODEL=gpt-4.1
 ```
 
-**Note:** Sure currently uses a single provider for all operations, but this could be customized.
+**Note:** Triton Finance currently uses a single provider for all operations, but this could be customized.
 
 ## Troubleshooting
 
@@ -1451,7 +1451,7 @@ sends your accounts, transactions, and holdings in every tool call.
 Fixed prompt tokens (2108) exceed context budget (1280)
 ```
 
-**Cause:** Sure computes the usable prompt budget as:
+**Cause:** Triton Finance computes the usable prompt budget as:
 
 ```text
 context_window - max_response_tokens - system_prompt_reserve
@@ -1462,7 +1462,7 @@ The defaults are conservative:
 - `LLM_MAX_RESPONSE_TOKENS=512`
 - `LLM_SYSTEM_PROMPT_RESERVE=256`
 
-That leaves `1280` input tokens. On local or custom models, the fixed prompt can already exceed that budget once you include Sure's instructions, category taxonomy, and schema payloads.
+That leaves `1280` input tokens. On local or custom models, the fixed prompt can already exceed that budget once you include Triton Finance's instructions, category taxonomy, and schema payloads.
 
 **Fix:**
 ```bash
@@ -1529,7 +1529,7 @@ Restart `web` and `worker` after changing the environment variables, and make su
 **Fix:**
 1. Check `OPENAI_ACCESS_TOKEN` is set
 2. For custom providers, verify `OPENAI_URI_BASE` and `OPENAI_MODEL`
-3. Restart Sure after changing environment variables
+3. Restart Triton Finance after changing environment variables
 4. Check logs for specific error messages
 
 ### "Failed to generate response" with External Assistant
@@ -1538,16 +1538,16 @@ Restart `web` and `worker` after changing the environment variables, and make su
 
 **Check in order:**
 
-1. **Is external routing active?** Sure uses external mode when `ASSISTANT_TYPE=external` is set as an env var, OR when the family's `assistant_type` is set to "external" in Settings. Check what the pod sees:
+1. **Is external routing active?** Triton Finance uses external mode when `ASSISTANT_TYPE=external` is set as an env var, OR when the family's `assistant_type` is set to "external" in Settings. Check what the pod sees:
    ```bash
-   kubectl exec deploy/sure-web -c rails -- env | grep ASSISTANT_TYPE
-   kubectl exec deploy/sure-worker -c sidekiq -- env | grep ASSISTANT_TYPE
+   kubectl exec deploy/triton-finance-web -c rails -- env | grep ASSISTANT_TYPE
+   kubectl exec deploy/triton-finance-worker -c sidekiq -- env | grep ASSISTANT_TYPE
    ```
    If the env var is unset, check the family setting in the database or Settings UI.
 
-2. **Can Sure reach the agent?** Test from inside the worker pod (use `sh -c` so the env var expands inside the pod, not locally):
+2. **Can Triton Finance reach the agent?** Test from inside the worker pod (use `sh -c` so the env var expands inside the pod, not locally):
    ```bash
-   kubectl exec deploy/sure-worker -c sidekiq -- \
+   kubectl exec deploy/triton-finance-worker -c sidekiq -- \
      sh -c 'curl -s -o /dev/null -w "%{http_code}" \
      -H "Authorization: Bearer $EXTERNAL_ASSISTANT_TOKEN" \
      -H "Content-Type: application/json" \
@@ -1555,17 +1555,17 @@ Restart `web` and `worker` after changing the environment variables, and make su
      $EXTERNAL_ASSISTANT_URL'
    ```
    - **Exit code 7 (connection refused):** Network policy is blocking. Check egress rules, and remember to use the `targetPort`, not the service port.
-   - **HTTP 401/403:** Token mismatch between Sure's `EXTERNAL_ASSISTANT_TOKEN` and the agent's expected token.
+   - **HTTP 401/403:** Token mismatch between Triton Finance's `EXTERNAL_ASSISTANT_TOKEN` and the agent's expected token.
    - **HTTP 404:** Wrong URL path. Must be `/v1/chat/completions`.
 
 3. **Check worker logs** for the actual error:
    ```bash
-   kubectl logs deploy/sure-worker -c sidekiq --tail=50 | grep -i "external\|assistant\|error"
+   kubectl logs deploy/triton-finance-worker -c sidekiq --tail=50 | grep -i "external\|assistant\|error"
    ```
 
 4. **If using Pipelock:** Check the Pipelock deployment logs. A crashed Pipelock proxy can block outbound requests:
    ```bash
-   kubectl logs deploy/sure-pipelock --tail=20
+   kubectl logs deploy/triton-finance-pipelock --tail=20
    ```
 
 ### High Costs
@@ -1635,7 +1635,7 @@ family's prompt does not change them.
 
 Custom OpenAI-compatible endpoints need a little more care. The categorizer and
 merchant parsers look for a `{"categorizations": [...]}` or `{"merchants": [...]}`
-wrapper key, but Sure also asks for that key in a per-request message your
+wrapper key, but Triton Finance also asks for that key in a per-request message your
 override does not replace, so rewording or dropping the example JSON is safe on
 its own. Parsing breaks when an override *contradicts* the output format:
 asking for reasoning before the answer, a different wrapper key, YAML, or tags
@@ -1697,7 +1697,7 @@ These are defined in `app/models/assistant/function/`. Preview tools
 
 ### PDF import
 
-Sure reads an uploaded PDF in one of four ways, then checks what the model returned:
+Triton Finance reads an uploaded PDF in one of four ways, then checks what the model returned:
 
 | Way | When | Sent to the provider |
 |---|---|---|
@@ -1744,13 +1744,13 @@ its own prompt, or Mistral and Cohere's OCR services) are supported in the code,
 setting for them yet: they become configurable with the AI settings tables. Until then "Read as:
 OCR" is greyed out, and a scan is read as images on a vision model. Cohere's OCR (`parse-v5.0`,
 one page image per request) has been tested live; Mistral's hasn't. A llama.cpp OCR model needs
-`--special` so its table tags reach Sure.
+`--special` so its table tags reach Triton Finance.
 
 ### Vector Store (Document Search)
 
 **Since the AI plumbing's documents release:**
 
-- When the backend asks Sure to embed, embeddings go through the same HTTP stack as every other
+- When the backend asks Triton Finance to embed, embeddings go through the same HTTP stack as every other
   AI call (proxy, retries, usage rows on the usage page under `embed` and `search_documents`).
   That's pgvector, whose column size comes from `EMBEDDING_DIMENSIONS`, as before. OpenAI's own
   vector store embeds the files and the query on its side, so don't expect a `search_documents`
@@ -1763,7 +1763,7 @@ one page image per request) has been tested live; Mistral's hasn't. A llama.cpp 
   0.47 on Gemini's `gemini-embedding-001` and 0.77 on `granite-embedding-small-english-r2`, so
   0.3 rarely filters there. **From a later release the threshold is a setting per embedding
   model**, for both stores, with 0.3 as the default.
-- **Embedding dimensions must still match the chunks table.** Sure doesn't ask the model for a
+- **Embedding dimensions must still match the chunks table.** Triton Finance doesn't ask the model for a
   size (some models refuse it). A model that returns a different size fails clearly
   (`expected 1024 dimensions, got 3072` in the debug log) and nothing is stored. Resolving a
   model whose size doesn't match the database comes in a later release; until then, see
@@ -1782,14 +1782,14 @@ one page image per request) has been tested live; Mistral's hasn't. A llama.cpp 
   traced to a row and stay in your OpenAI account**: check the cleanup warnings, then list them in
   OpenAI's dashboard (Storage → Files, purpose `assistants`). Delete only files you can confirm
   nothing uses any more: an unfamiliar name doesn't make a file an orphan, as it may belong to a
-  current Sure document or another app. When you can't tell, leave it.
+  current Triton Finance document or another app. When you can't tell, leave it.
 - New statements uploaded directly to the vault are indexed for search only if the uploader's AI
   switch is on (checked again when the indexing job runs). Indexing triggered by an explicit PDF
   import doesn't depend on that switch, and jobs queued before this check was added have no
   uploader to recheck.
 
 
-Sure's AI assistant can search documents that have been uploaded to a family's vault. Under the hood, documents are indexed in a **vector store** so the assistant can retrieve relevant passages when answering questions (Retrieval-Augmented Generation).
+Triton Finance's AI assistant can search documents that have been uploaded to a family's vault. Under the hood, documents are indexed in a **vector store** so the assistant can retrieve relevant passages when answering questions (Retrieval-Augmented Generation).
 
 #### How It Works
 
@@ -1845,7 +1845,7 @@ the environment still goes to a separate `EMBEDDING_URI_BASE` when `EMBEDDING_AC
 empty, as it did before this release. An inherited OpenAI URL without a version, such as
 `https://gateway.example`, gets `/v1` as it does for chat.
 
-Sure enables the `vector` extension when it first provisions the chunks table,
+Triton Finance enables the `vector` extension when it first provisions the chunks table,
 provided the database user has permission. If the AI status page reports that
 the extension is available but not enabled and automatic provisioning cannot
 enable it, connect as the PostgreSQL superuser and run:
@@ -1871,8 +1871,8 @@ docker compose exec ollama ollama pull mxbai-embed-large
 > Do not change `EMBEDDING_MODEL` for an existing pgvector index without
 > rebuilding it. Vectors created by different models are not comparable, even
 > when they have the same dimensions. Back up the database and the source
-> documents, then remove the existing documents from Sure. If the new model has
-> different dimensions, drop the now-empty chunks table so Sure can recreate it
+> documents, then remove the existing documents from Triton Finance. If the new model has
+> different dimensions, drop the now-empty chunks table so Triton Finance can recreate it
 > with the new vector size:
 >
 > ```bash
@@ -1880,7 +1880,7 @@ docker compose exec ollama ollama pull mxbai-embed-large
 >   'ActiveRecord::Base.connection_pool.with_connection { |connection| connection.drop_table(VectorStore::Pgvector::TABLE_NAME, if_exists: true) }'
 > ```
 >
-> Change the embedding settings and restart Sure. Confirm that **System health
+> Change the embedding settings and restart Triton Finance. Confirm that **System health
 > → AI status** reports the new model and dimensions, then upload the source
 > documents again. This recreates every embedding with only the new model.
 
@@ -1901,7 +1901,7 @@ Docker Compose example:
 
 ```yaml
 services:
-  sure:
+  triton_finance:
     environment:
       - VECTOR_STORE_PROVIDER=qdrant
       - QDRANT_URL=http://qdrant:6333
@@ -2010,7 +2010,7 @@ database image includes pgvector, then enable the extension as a database owner
 or superuser:
 
 ```bash
-sudo -u postgres psql -d sure_production -c "CREATE EXTENSION IF NOT EXISTS vector;"
+sudo -u postgres psql -d triton_finance_production -c "CREATE EXTENSION IF NOT EXISTS vector;"
 ```
 
 If `vector_store_chunks` is missing, confirm the migration state and re-run the
@@ -2034,8 +2034,8 @@ EMBEDDING_DIMENSIONS=3072
 Changing only `EMBEDDING_DIMENSIONS` does not reshape an existing pgvector
 column. If `vector_store_chunks` was already created with a different size,
 back up the database and source documents, remove the indexed documents from
-Sure, then alter or recreate the `embedding` column/table before uploading the
-documents again. Dropping the empty chunks table lets Sure recreate it with the
+Triton Finance, then alter or recreate the `embedding` column/table before uploading the
+documents again. Dropping the empty chunks table lets Triton Finance recreate it with the
 new vector size:
 
 ```bash
@@ -2043,7 +2043,7 @@ docker compose -f compose.example.ai.yml exec web bin/rails runner \
   'ActiveRecord::Base.connection_pool.with_connection { |connection| connection.drop_table(VectorStore::Pgvector::TABLE_NAME, if_exists: true) }'
 ```
 
-Restart Sure after changing environment values so the new settings are present
+Restart Triton Finance after changing environment values so the new settings are present
 in both web and worker processes. If the embedding live check times out, raise
 the health-check probe timeout in the service environment:
 
@@ -2113,13 +2113,13 @@ EXTERNAL_ASSISTANT_MODEL=openclaw/main
 
 Configuration behavior:
 
-- `EXTERNAL_ASSISTANT_URL` is the full chat-completions endpoint. Sure sends requests to this URL verbatim; it does not append `/v1/chat/completions`.
-- The Settings form requires an agent selection. After the URL and token are saved, Sure requests the sibling `/v1/models` endpoint and shows the returned entries as agent choices. If you change the endpoint or token and the previously selected agent is not offered there, Sure saves the new connection and asks you to pick an agent again.
+- `EXTERNAL_ASSISTANT_URL` is the full chat-completions endpoint. Triton Finance sends requests to this URL verbatim; it does not append `/v1/chat/completions`.
+- The Settings form requires an agent selection. After the URL and token are saved, Triton Finance requests the sibling `/v1/models` endpoint and shows the returned entries as agent choices. If you change the endpoint or token and the previously selected agent is not offered there, Triton Finance saves the new connection and asks you to pick an agent again.
 - The selected value is sent as the OpenAI-compatible `model` routing value, such as `openclaw/main`. This selects an external agent. It does not select or change the LLM configured behind that agent.
 - The gateway must return standard streaming chat-completion events (`choices[0].delta.content`) followed by `data: [DONE]`.
-- An authentication, endpoint, or agent-selection failure comes from the external gateway. Check the gateway's response and logs when Sure reports an HTTP error.
+- An authentication, endpoint, or agent-selection failure comes from the external gateway. Check the gateway's response and logs when Triton Finance reports an HTTP error.
 
-Upgrading: deployments that set only the URL and token keep working. When no agent is selected, Sure uses `openclaw/main`, which matches the previous implicit `main` agent. `EXTERNAL_ASSISTANT_AGENT_ID` is still read for existing deployments and maps to `openclaw/<id>` until an agent is selected. Once a model is selected in Settings or with `EXTERNAL_ASSISTANT_MODEL`, the agent routing header always follows that model. New configurations should use `EXTERNAL_ASSISTANT_MODEL`.
+Upgrading: deployments that set only the URL and token keep working. When no agent is selected, Triton Finance uses `openclaw/main`, which matches the previous implicit `main` agent. `EXTERNAL_ASSISTANT_AGENT_ID` is still read for existing deployments and maps to `openclaw/<id>` until an agent is selected. Once a model is selected in Settings or with `EXTERNAL_ASSISTANT_MODEL`, the agent routing header always follows that model. New configurations should use `EXTERNAL_ASSISTANT_MODEL`.
 
 ## Resources
 
@@ -2127,13 +2127,13 @@ Upgrading: deployments that set only the URL and token keep working. When no age
 - [Ollama Documentation](https://github.com/ollama/ollama)
 - [OpenRouter Documentation](https://openrouter.ai/docs)
 - [Langfuse Documentation](https://langfuse.com/docs)
-- [Sure GitHub Repository](https://github.com/we-promise/sure)
+- [Triton Finance GitHub Repository](https://github.com/tritonnetlabs/TritonFinance)
 
 ## Support
 
 For issues with AI features:
 1. Check this documentation first
-2. Search [existing GitHub issues](https://github.com/we-promise/sure/issues)
+2. Search [existing GitHub issues](https://github.com/tritonnetlabs/TritonFinance/issues)
 3. Open a new issue with:
    - Your configuration (redact API keys!)
    - Error messages

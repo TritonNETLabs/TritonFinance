@@ -90,7 +90,7 @@ class PromotePlaidSecretsToDeclaredSettingsMigrationTest < ActiveSupport::TestCa
 
   test "unexpected legacy formats stop conversion instead of encrypting an envelope or hash" do
     store_legacy("plaid_secret", "synthetic-us-secret")
-    store_legacy("plaid_eu_secret", { "sure_provider_secret" => 1, "ciphertext" => "synthetic-envelope" })
+    store_legacy("plaid_eu_secret", { "triton_finance_provider_secret" => 1, "ciphertext" => "synthetic-envelope" })
 
     error = assert_raises(PromotePlaidSecretsToDeclaredSettings::ConversionError) { run_migration }
 

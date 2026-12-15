@@ -194,7 +194,7 @@ class Loan::SimulatorTest < ActiveSupport::TestCase
   # rate change accrued at the OLD rate, but the annuity formula assumes every
   # remaining period, this one included, accrues at the new one; sized that
   # way, the payment over-covers the first period and the final settlement
-  # becomes a discount of thousands. Codex's example on we-promise/sure#3473:
+  # becomes a discount of thousands. For example:
   # 500,000 over 24 months, 6% to 18% at month six, level 24,394.64, final
   # 19,156.02.
   test "a resized payment stays level through the final settlement" do

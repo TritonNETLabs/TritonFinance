@@ -81,7 +81,7 @@ fr:
             unavailable: 'Les paramètres d''IA actuels de votre foyer ne permettent pas d''exécuter l''assistant intégré : il ne répondra pas tant qu''un administrateur ne les aura pas modifiés.'
           external:
             title: Connectez votre agent quand vous serez prêt.
-            body: L'IA reste activée pour votre compte. Lorsque votre foyer est configuré pour le chat externe, les conversations utilisent votre assistant externe au lieu de l'assistant intégré de %{product_name}, dans la même interface de chat. %{product_name} continue de gérer les importations, la catégorisation et les autres processus en tant que source de référence de vos données. Votre agent peut interagir avec lui via MCP ou sure-cli ; pour le connecter, allez dans Paramètres → MCP. Ce choix ne configure pas le service de chat et ne crée, ne modifie ni ne supprime aucune connexion.
+            body: L'IA reste activée pour votre compte. Lorsque votre foyer est configuré pour le chat externe, les conversations utilisent votre assistant externe au lieu de l'assistant intégré de %{product_name}, dans la même interface de chat. %{product_name} continue de gérer les importations, la catégorisation et les autres processus en tant que source de référence de vos données. Votre agent peut interagir avec lui via MCP ou triton-finance-cli ; pour le connecter, allez dans Paramètres → MCP. Ce choix ne configure pas le service de chat et ne crée, ne modifie ni ne supprime aucune connexion.
       submit: Suivant
     trial:
       continue_trial: Continuer l'essai
@@ -95,10 +95,10 @@ fr:
         vos données.
       in_45_days: Dans 45 jours (%{date})
       in_45_days_description: Nous supprimons vos données — contribuez pour continuer
-        à utiliser Sure ici !
-      title: Essayez Sure pendant 45 jours
+        à utiliser Triton Finance ici !
+      title: Essayez Triton Finance pendant 45 jours
       today: Aujourd'hui
-      today_description: Vous aurez un accès gratuit à Sure pendant 45 jours sur notre
+      today_description: Vous aurez un accès gratuit à Triton Finance pendant 45 jours sur notre
         AWS.
-      try_button: Essayer Sure pendant 45 jours
+      try_button: Essayer Triton Finance pendant 45 jours
       upgrade: Mettre à niveau

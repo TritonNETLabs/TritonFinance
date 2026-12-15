@@ -1,17 +1,17 @@
-# Sure Flutter - Technical Documentation
+# Triton Finance Flutter - Technical Documentation
 
 ## Project Overview
 
-Sure Flutter is a mobile client for the [Sure Finances Management System](https://github.com/we-promise/sure), developed with Flutter framework and supporting both Android and iOS platforms. This application provides core mobile functionality for the Sure Finances management system, allowing users to view and manage their financial accounts anytime, anywhere.
+Triton Finance Flutter is a mobile client for the [Triton Finance Management System](https://github.com/tritonnetlabs/TritonFinance), developed with Flutter framework and supporting both Android and iOS platforms. This application provides core mobile functionality for the Triton Finance management system, allowing users to view and manage their financial accounts anytime, anywhere.
 
 ### Backend Relationship
 
-This application is a client app for the Sure Finances Management System and requires connection to the Sure backend server (Rails API) to function properly. Backend project: https://github.com/we-promise/sure
+This application is a client app for the Triton Finance Management System and requires connection to the Triton Finance backend server (Rails API) to function properly. Backend project: https://github.com/tritonnetlabs/TritonFinance
 
 ## Core Features
 
 ### 1. Backend Configuration
-- **Server Address Configuration**: Configure Sure backend server URL on first launch
+- **Server Address Configuration**: Configure Triton Finance backend server URL on first launch
 - **Connection Testing**: Provides connection test functionality to verify server availability
 - **Address Persistence**: Server address is saved locally and automatically loaded on next startup
 
@@ -400,7 +400,7 @@ flutter test
 3. **Clear Local Data**:
    ```bash
    # Android
-   adb shell pm clear com.example.sure_mobile
+   adb shell pm clear com.example.triton_finance_mobile
 
    # iOS Simulator
    # Long press app icon -> Delete app -> Reinstall

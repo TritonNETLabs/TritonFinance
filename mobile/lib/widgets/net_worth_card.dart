@@ -3,11 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers/privacy_provider.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../utils/money_masker.dart';
 import 'money_text.dart';
-import 'sure_icon.dart';
+import 'triton_finance_icon.dart';
 
 enum AccountFilter { all, assets, liabilities }
 
@@ -34,7 +34,7 @@ class NetWorthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final hideAmounts = context.watch<PrivacyProvider>().hidden;
     final maskedNetWorth = netWorthFormatted == null
         ? '--'
@@ -46,12 +46,12 @@ class NetWorthCard extends StatelessWidget {
       key: const ValueKey('netWorthCardChrome'),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        // Align the hero card with the Sure card chrome (mirrors SureCard /
+        // Align the hero card with the Triton Finance card chrome (mirrors TritonFinanceCard /
         // AccountCard): tokenized container fill, hairline border, the subtle
         // DS shadow, and the canonical radius — instead of Material's
         // surfaceContainerHighest/outline.
         color: palette.container,
-        borderRadius: BorderRadius.circular(SureTokens.radiusLg),
+        borderRadius: BorderRadius.circular(TritonFinanceTokens.radiusLg),
         border: Border.all(color: palette.borderSecondary),
         boxShadow: palette.shadowXs,
       ),
@@ -84,7 +84,7 @@ class NetWorthCard extends StatelessWidget {
                           l.netWorthOutdated,
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                 color: palette.textSubdued,
-                                fontWeight: SureTokens.weightMedium,
+                                fontWeight: TritonFinanceTokens.weightMedium,
                               ),
                         ),
                       ),
@@ -94,9 +94,9 @@ class NetWorthCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   maskedNetWorth,
-                  style: SureMoney.tabular(
+                  style: TritonFinanceMoney.tabular(
                     Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: SureTokens.weightMedium,
+                          fontWeight: TritonFinanceTokens.weightMedium,
                           color: isStale
                               ? palette.textSubdued
                               : palette.textPrimary,
@@ -201,7 +201,7 @@ class NetWorthCard extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
-        final palette = SureColors.of(context).palette;
+        final palette = TritonFinanceColors.of(context).palette;
         return Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
           child: Column(
@@ -222,18 +222,18 @@ class NetWorthCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SureIcon(
+                  TritonFinanceIcon(
                     isAssets
-                        ? SureIcons.trendingUp
-                        : SureIcons.trendingDown,
+                        ? TritonFinanceIcons.trendingUp
+                        : TritonFinanceIcons.trendingDown,
                     color: color,
-                    size: SureIconSize.md,
+                    size: TritonFinanceIconSize.md,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     title,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: SureTokens.weightMedium,
+                          fontWeight: TritonFinanceTokens.weightMedium,
                           color: color,
                         ),
                   ),
@@ -258,14 +258,14 @@ class NetWorthCard extends StatelessWidget {
                         Text(
                           entry.key,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: SureTokens.weightMedium,
+                                fontWeight: TritonFinanceTokens.weightMedium,
                                 color: palette.textSecondary,
                               ),
                         ),
                         Text(
                           formatAmount(entry.key, entry.value),
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: SureTokens.weightMedium,
+                                fontWeight: TritonFinanceTokens.weightMedium,
                                 color: palette.textPrimary,
                               ),
                         ),
@@ -301,7 +301,7 @@ class _FilterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
     final sortedEntries = totals.entries.toList()
       ..sort((a, b) => b.value.abs().compareTo(a.value.abs()));
@@ -328,7 +328,7 @@ class _FilterButton extends StatelessWidget {
                     child: Text(
                       '--',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: SureTokens.weightMedium,
+                            fontWeight: TritonFinanceTokens.weightMedium,
                             color: palette.textPrimary,
                           ),
                     ),
@@ -337,9 +337,9 @@ class _FilterButton extends StatelessWidget {
                     ? Center(
                         child: Text(
                           formatAmount(sortedEntries.first.key, sortedEntries.first.value),
-                          style: SureMoney.tabular(
+                          style: TritonFinanceMoney.tabular(
                             Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: SureTokens.weightMedium,
+                                  fontWeight: TritonFinanceTokens.weightMedium,
                                   color: palette.textPrimary,
                                 ),
                           ),
@@ -359,9 +359,9 @@ class _FilterButton extends StatelessWidget {
                               return Center(
                                 child: Text(
                                   formatAmount(entry.key, entry.value),
-                                  style: SureMoney.tabular(
+                                  style: TritonFinanceMoney.tabular(
                                     Theme.of(context).textTheme.titleMedium?.copyWith(
-                                          fontWeight: SureTokens.weightMedium,
+                                          fontWeight: TritonFinanceTokens.weightMedium,
                                           color: palette.textPrimary,
                                         ),
                                   ),

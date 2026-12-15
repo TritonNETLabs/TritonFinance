@@ -13,7 +13,7 @@ function worker(windows = []) {
   const shown = [];
   const opened = [];
   const self = {
-    location: { origin: "https://sure.example" },
+    location: { origin: "https://triton-finance.example" },
     addEventListener: (name, handler) => handlers.set(name, handler),
     registration: {
       showNotification: async (title, options) => shown.push({ title, options }),
@@ -40,10 +40,10 @@ test("a push visibly displays its generic server-localized message", async () =>
   const state = worker();
   const path = "/insights#insight_123e4567-e89b-12d3-a456-426614174000";
   await dispatch(state, "push", {
-    data: { json: () => ({ title: "Sure", body: "A new financial alert is available.", data: { path } }) },
+    data: { json: () => ({ title: "Triton Finance", body: "A new financial alert is available.", data: { path } }) },
   });
   assert.equal(state.shown.length, 1);
-  assert.equal(state.shown[0].title, "Sure");
+  assert.equal(state.shown[0].title, "Triton Finance");
   assert.equal(state.shown[0].options.body, "A new financial alert is available.");
   assert.equal(state.shown[0].options.data.path, path);
 });
@@ -51,9 +51,9 @@ test("a push visibly displays its generic server-localized message", async () =>
 test("notification titles respect the server product name", async () => {
   const state = worker();
   await dispatch(state, "push", {
-    data: { json: () => ({ title: "Sure Community", body: "A new financial alert is available." }) },
+    data: { json: () => ({ title: "Triton Finance Community", body: "A new financial alert is available." }) },
   });
-  assert.equal(state.shown[0].title, "Sure Community");
+  assert.equal(state.shown[0].title, "Triton Finance Community");
 });
 
 test("an empty or malformed push still displays a visible notification", async () => {
@@ -61,7 +61,7 @@ test("an empty or malformed push still displays a visible notification", async (
     const state = worker();
     await dispatch(state, "push", { data });
     assert.equal(state.shown.length, 1);
-    assert.equal(state.shown[0].title, "Sure");
+    assert.equal(state.shown[0].title, "Triton Finance");
   }
 });
 
@@ -74,8 +74,8 @@ test("notification clicks only open the same-origin insights page", async () => 
     });
     assert.equal(closed, true);
     assert.equal(state.opened.length, 1);
-    const destination = new URL(state.opened[0], "https://sure.example");
-    assert.equal(destination.origin, "https://sure.example");
+    const destination = new URL(state.opened[0], "https://triton-finance.example");
+    assert.equal(destination.origin, "https://triton-finance.example");
     assert.equal(destination.pathname, "/insights");
   }
 });
@@ -86,23 +86,23 @@ test("notification clicks retain the valid insight anchor", async () => {
   await dispatch(state, "notificationclick", {
     notification: { data: { path }, close: () => {} },
   });
-  assert.equal(new URL(state.opened[0], "https://sure.example").hash,
+  assert.equal(new URL(state.opened[0], "https://triton-finance.example").hash,
     "#insight_123e4567-e89b-12d3-a456-426614174000");
 });
 
 test("notification clicks navigate and focus the existing insights window", async () => {
   const calls = [];
   const path = "/insights#insight_123e4567-e89b-12d3-a456-426614174000";
-  const state = worker([{ url: "https://sure.example/insights", navigate: async (url) => calls.push(url), focus: async () => calls.push("focus") }]);
+  const state = worker([{ url: "https://triton-finance.example/insights", navigate: async (url) => calls.push(url), focus: async () => calls.push("focus") }]);
   await dispatch(state, "notificationclick", { notification: { data: { path }, close() {} } });
-  assert.deepEqual(calls, [`https://sure.example${path}`, "focus"]);
+  assert.deepEqual(calls, [`https://triton-finance.example${path}`, "focus"]);
   assert.equal(state.opened.length, 0);
 });
 
 test("failed existing-window navigation falls back to a new insight window", async () => {
   let focused = false;
-  const state = worker([{ url: "https://sure.example/insights", navigate: async () => { throw new Error("Window closed"); }, focus: async () => { focused = true; } }]);
+  const state = worker([{ url: "https://triton-finance.example/insights", navigate: async () => { throw new Error("Window closed"); }, focus: async () => { focused = true; } }]);
   await dispatch(state, "notificationclick", { notification: { data: { path: "/insights" }, close() {} } });
   assert.equal(focused, false);
-  assert.deepEqual(state.opened, ["https://sure.example/insights"]);
+  assert.deepEqual(state.opened, ["https://triton-finance.example/insights"]);
 });

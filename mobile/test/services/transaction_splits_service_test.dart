@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sure_mobile/models/transaction_split.dart';
-import 'package:sure_mobile/services/transaction_splits_service.dart';
+import 'package:triton_finance_mobile/models/transaction_split.dart';
+import 'package:triton_finance_mobile/services/transaction_splits_service.dart';
 
 const splitJson = '''
 {

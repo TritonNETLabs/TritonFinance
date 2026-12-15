@@ -3,7 +3,7 @@ require "test_helper"
 class TruelayerEntry::ProcessorTest < ActiveSupport::TestCase
   setup do
     @family = families(:empty)
-    @item = TruelayerItem.create!(family: @family, name: "Acme Bank", client_id: "sure-test", client_secret: "secret", refresh_token: "rt")
+    @item = TruelayerItem.create!(family: @family, name: "Acme Bank", client_id: "triton-finance-test", client_secret: "secret", refresh_token: "rt")
   end
 
   test "imports a current account debit as an outflow" do

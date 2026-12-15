@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
 
           # Chart-only releases select an existing image, never the dev defaults.
-          APP_VERSION=$(sed -n 's/^appVersion: "\{0,1\}\([^" ]*\)"\{0,1\}/\1/p' charts/sure/Chart.yaml)
+          APP_VERSION=$(sed -n 's/^appVersion: "\{0,1\}\([^" ]*\)"\{0,1\}/\1/p' charts/triton-finance/Chart.yaml)
           APP_VERSION="${APP_VERSION_INPUT:-$APP_VERSION}"
           APP_VERSION="${APP_VERSION#v}"
           if [[ ! "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+(\.[0-9]+)?)?$ || "$APP_VERSION" == 0.0.0-* ]]; then

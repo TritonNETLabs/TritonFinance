@@ -8,7 +8,7 @@
 #   (app/views/doorkeeper/authorizations/new.html.erb) and the redirect pages
 #   in app/views/doorkeeper/authorizations/form_post.html.erb /
 #   app/views/sessions/mobile_sso_start.html.erb submit to a caller-registered
-#   redirect_uri or custom URL scheme (e.g. "sureapp://") that isn't known
+#   redirect_uri or custom URL scheme (e.g. "tritonfinanceapp://") that isn't known
 #   ahead of time, so a static allowlist can't cover it without breaking
 #   every third-party OAuth client and the mobile app's SSO flow.
 # - report-uri: no violation-collection endpoint exists yet; add one before

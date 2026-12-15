@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/services/log_service.dart';
+import 'package:triton_finance_mobile/services/log_service.dart';
 
 void main() {
   setUp(() {
@@ -12,14 +12,14 @@ void main() {
       'X-Api-Key=mobile-secret '
       'email=user@example.com '
       'accountId=123e4567-e89b-12d3-a456-426614174000 '
-      'backendUrl=https://sure.example.test/api',
+      'backendUrl=https://triton-finance.example.test/api',
     );
 
     expect(sanitized, isNot(contains('secret-token')));
     expect(sanitized, isNot(contains('mobile-secret')));
     expect(sanitized, isNot(contains('user@example.com')));
     expect(sanitized, isNot(contains('123e4567-e89b-12d3-a456-426614174000')));
-    expect(sanitized, isNot(contains('sure.example.test')));
+    expect(sanitized, isNot(contains('triton-finance.example.test')));
     expect(sanitized, contains('[redacted]'));
   });
 
@@ -101,7 +101,7 @@ void main() {
       'Login SocketException: Failed host lookup: '
           "'private.internal' password=secret otp_code=123456 "
           'Authorization: Bearer token-123 email=user@example.com '
-          'https://sure.example.test/login',
+          'https://triton-finance.example.test/login',
     );
 
     final exported = LogService.instance.exportLogs();
@@ -110,7 +110,7 @@ void main() {
     expect(exported, isNot(contains('123456')));
     expect(exported, isNot(contains('token-123')));
     expect(exported, isNot(contains('user@example.com')));
-    expect(exported, isNot(contains('sure.example.test')));
+    expect(exported, isNot(contains('triton-finance.example.test')));
   });
 
   test('log storage and export use sanitized messages', () {
@@ -134,12 +134,12 @@ void main() {
   test('all log levels store sanitized messages', () {
     LogService.instance.debug('Test', 'accessToken=debug-secret');
     LogService.instance.warning('Test', 'merchantName=Warning Store');
-    LogService.instance.error('Test', 'backendUrl=https://sure.example.test');
+    LogService.instance.error('Test', 'backendUrl=https://triton-finance.example.test');
 
     final exported = LogService.instance.exportLogs();
     expect(exported, isNot(contains('debug-secret')));
     expect(exported, isNot(contains('Warning Store')));
-    expect(exported, isNot(contains('sure.example.test')));
+    expect(exported, isNot(contains('triton-finance.example.test')));
   });
 
   test('export redacts long interleaved diagnostic messages', () {

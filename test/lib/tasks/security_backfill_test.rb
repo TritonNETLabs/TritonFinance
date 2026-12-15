@@ -306,7 +306,7 @@ class SecurityBackfillTest < ActiveSupport::TestCase
     assert_equal 0, Setting.encryption_backfill_completed_version
   end
 
-  # Regression test for a gap jjmata flagged: the task computed per-model
+  # Regression test for a gap: the task computed per-model
   # success correctly (enough to gate the completion flag above) but printed
   # a hardcoded ok: true and always exited zero regardless, so an operator or
   # deployment script checking only the exit code - not hand-parsing the JSON
@@ -448,7 +448,7 @@ class SecurityBackfillTest < ActiveSupport::TestCase
     end
   end
 
-  # Regression test for a gap jjmata flagged: the previous test above only
+  # Regression test for a gap: the previous test above only
   # checked that a `results` key exists for each of a hand-picked subset of
   # models, not that the *fields* backfilled for a model exactly match what
   # it actually `encrypts` - so a new encrypted field added to a model

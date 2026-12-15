@@ -3,7 +3,7 @@ require "test_helper"
 class TruelayerItemTest < ActiveSupport::TestCase
   setup do
     @item = TruelayerItem.create!(
-      family: families(:empty), name: "Acme Bank", client_id: "sure-test", client_secret: "secret",
+      family: families(:empty), name: "Acme Bank", client_id: "triton-finance-test", client_secret: "secret",
       access_token: "old-access", refresh_token: "old-refresh", access_token_expires_at: 1.minute.from_now
     )
   end
@@ -124,7 +124,7 @@ class TruelayerItemTest < ActiveSupport::TestCase
   end
 
   test "unconnected items are not syncable" do
-    unconnected = TruelayerItem.create!(family: families(:empty), name: "New", client_id: "sure-test", client_secret: "secret")
+    unconnected = TruelayerItem.create!(family: families(:empty), name: "New", client_id: "triton-finance-test", client_secret: "secret")
 
     assert_includes TruelayerItem.syncable, @item
     assert_not_includes TruelayerItem.syncable, unconnected

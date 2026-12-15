@@ -321,7 +321,7 @@ class Family::DataImporter
     def session_entry_source
       return unless @import_session
 
-      "sure_import_session:#{@import_session.id}"
+      "triton_finance_import_session:#{@import_session.id}"
     end
 
     def session_entry_external_id(record_type, source_id)
@@ -487,7 +487,7 @@ class Family::DataImporter
         )
         # `Account#subtype=` writes through to the accountable, so assigning a
         # nil top-level subtype would wipe the nested one. The nested value
-        # wins, matching SureImport::Preflight#validate_accountables.
+        # wins, matching TritonFinanceImport::Preflight#validate_accountables.
         imported_subtype = accountable_data["subtype"].presence || data["subtype"].presence
         account.subtype = imported_subtype if imported_subtype
         # A file from before the setting existed leaves the account's own.

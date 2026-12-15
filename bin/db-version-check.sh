@@ -19,10 +19,10 @@ set -u
 DATA_DIR="${1:?usage: db-version-check.sh <volume-dir> <expected-major>}"
 EXPECTED_MAJOR="${2:?usage: db-version-check.sh <volume-dir> <expected-major>}"
 
-# Left by `sure-backup upgrade-postgres` until its restore succeeds.
-if [ -f "${DATA_DIR}/.sure-upgrade-incomplete" ]; then
-  echo "ERROR: a 'sure-backup upgrade-postgres' run did not finish. Your data is safe." >&2
-  echo "Run it again for the steps to put the data back: sh sure-backup upgrade-postgres" >&2
+# Left by `triton-finance-backup upgrade-postgres` until its restore succeeds.
+if [ -f "${DATA_DIR}/.triton-finance-upgrade-incomplete" ]; then
+  echo "ERROR: a 'triton-finance-backup upgrade-postgres' run did not finish. Your data is safe." >&2
+  echo "Run it again for the steps to put the data back: sh triton-finance-backup upgrade-postgres" >&2
   exit 1
 fi
 
@@ -68,7 +68,7 @@ then rebuild the container and run bin/setup.
 
 For a self-hosted install, upgrade the data instead (a backup is taken
 first), from the folder with your compose file:
-  sh sure-backup upgrade-postgres
+  sh triton-finance-backup upgrade-postgres
 
 Details: docs/hosting/docker.md, "PostgreSQL major version upgrades".
 ======================================================================

@@ -123,7 +123,7 @@ class PlaidItem::ImporterTest < ActiveSupport::TestCase
     assert_equal "acc_mock_1", stale.reload.plaid_id
   end
 
-  test "prefers a copy linked to a Sure account over a newer unlinked copy" do
+  test "prefers a copy linked to a Triton Finance account over a newer unlinked copy" do
     linked = plaid_accounts(:one)
     linked.update!(raw_payload: { "account_id" => linked.plaid_id, "persistent_account_id" => "persistent_acc_1" })
     linked.update_columns(created_at: 2.days.ago)

@@ -9,7 +9,7 @@ class SidebarNarrowTest < ApplicationSystemTestCase
   test "at the narrowest sidebar every group's total stays on one line and lines up" do
     page.driver.browser.manage.window.resize_to(1400, 1000)
     visit root_path
-    page.execute_script(%(localStorage.setItem("sure.sidebarWidth.left", "240")))
+    page.execute_script(%(localStorage.setItem("triton-finance.sidebarWidth.left", "240")))
     visit root_path
     assert_left_sidebar_width 240
 
@@ -33,7 +33,7 @@ class SidebarNarrowTest < ApplicationSystemTestCase
     assert names.all? { |name| name["ellipsis"] && name["title"] == name["name"] }, "group names must truncate with their full name as the title: #{names.inspect}"
     assert names.any? { |name| name["cut"] }, "expected a long group name (e.g. Investments) to be cut at this width: #{names.inspect}"
   ensure
-    page.execute_script(%(localStorage.removeItem("sure.sidebarWidth.left")))
+    page.execute_script(%(localStorage.removeItem("triton-finance.sidebarWidth.left")))
   end
 
   # The full name is in the title, which only a hover shows. A cut name
@@ -132,7 +132,7 @@ class SidebarNarrowTest < ApplicationSystemTestCase
 
     page.document.synchronize { raise Capybara::ExpectationNotMet, "no slide on keyboard focus" unless marquee(cut["name"])["running"] }
   ensure
-    page.execute_script(%(localStorage.removeItem("sure.sidebarWidth.left"))) rescue nil
+    page.execute_script(%(localStorage.removeItem("triton-finance.sidebarWidth.left"))) rescue nil
   end
 
   test "with reduced motion on a touch screen a long group name shows in full and its total moves below it" do
@@ -209,7 +209,7 @@ class SidebarNarrowTest < ApplicationSystemTestCase
       page.driver.browser.manage.window.resize_to(1400, 1000)
       page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 1) if touch
       visit root_path
-      page.execute_script(%(localStorage.setItem("sure.sidebarWidth.left", "240")))
+      page.execute_script(%(localStorage.setItem("triton-finance.sidebarWidth.left", "240")))
       visit root_path
       assert_left_sidebar_width 240
       assert page.evaluate_script(%(matchMedia("(pointer: coarse)").matches)), "the touch emulation did not make the pointer coarse" if touch
@@ -220,7 +220,7 @@ class SidebarNarrowTest < ApplicationSystemTestCase
         page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false) rescue nil
         page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: []) rescue nil
       end
-      page.execute_script(%(localStorage.removeItem("sure.sidebarWidth.left"))) rescue nil
+      page.execute_script(%(localStorage.removeItem("triton-finance.sidebarWidth.left"))) rescue nil
     end
 
     def group_summary(name)

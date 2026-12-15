@@ -1,8 +1,8 @@
 require "digest/md5"
 
-# Imports one TrueLayer transaction as a Sure entry.
+# Imports one TrueLayer transaction as a Triton Finance entry.
 #
-# Sign convention: Sure stores outflows as positive amounts. TrueLayer reports
+# Sign convention: Triton Finance stores outflows as positive amounts. TrueLayer reports
 # account debits as negative, but card charges as positive (money owed), so
 # account amounts are negated and card amounts are kept.
 class TruelayerEntry::Processor

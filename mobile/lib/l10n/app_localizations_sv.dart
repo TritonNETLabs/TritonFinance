@@ -9,7 +9,7 @@ class AppLocalizationsSv extends AppLocalizations {
   AppLocalizationsSv([String locale = 'sv']) : super(locale);
 
   @override
-  String get appTitle => 'Sure Finances';
+  String get appTitle => 'Triton Finance';
 
   @override
   String get commonCancel => 'Avbryt';
@@ -468,16 +468,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get backendConfigTitle => 'Konfiguration';
 
   @override
-  String get backendConfigSubtitle => 'Uppdatera adressen till din Sure-server';
+  String get backendConfigSubtitle => 'Uppdatera adressen till din Triton Finance-server';
 
   @override
   String get backendConfigExampleUrlsLabel => 'Exempeladresser';
 
   @override
-  String get backendConfigUrlLabel => 'Adress till Sure-servern';
+  String get backendConfigUrlLabel => 'Adress till Triton Finance-servern';
 
   @override
-  String get backendConfigUrlHint => 'https://app.sure.am';
+  String get backendConfigUrlHint => 'https://app.tritonfinance.example';
 
   @override
   String get backendConfigProxyHeadersLabel => 'Anpassade proxyheaders';
@@ -786,7 +786,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get loginOrDivider => 'eller';
 
   @override
-  String get loginServerUrlHeading => 'Adress till Sure-servern:';
+  String get loginServerUrlHeading => 'Adress till Triton Finance-servern:';
 
   @override
   String get loginApiKeyLoginButton => 'Logga in med API-nyckel';
@@ -890,7 +890,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get transactionFormDateHelper => 'Valfritt (standard: i dag)';
 
   @override
-  String get transactionFormNameHelper => 'Valfritt (standard: SureApp)';
+  String get transactionFormNameHelper => 'Valfritt (standard: TritonFinanceApp)';
 
   @override
   String get transactionFormCategoryLoading => 'Läser in kategorier…';
@@ -993,7 +993,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String backendConfigServerError(int code) {
-    return 'Servern svarade med status $code. Kontrollera att det är en Sure-server.';
+    return 'Servern svarade med status $code. Kontrollera att det är en Triton Finance-server.';
   }
 
   @override
@@ -1131,11 +1131,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get budgetsNoBudgetMessage =>
-      'Budgetar skapas i Sure på webben. Öppna Budgetar där för att skapa en för den här månaden.';
+      'Budgetar skapas i Triton Finance på webben. Öppna Budgetar där för att skapa en för den här månaden.';
 
   @override
   String get budgetsNotSetUpMessage =>
-      'Inga utgiftsgränser är satta för den här månaden än. Ställ in dem i Sure på webben.';
+      'Inga utgiftsgränser är satta för den här månaden än. Ställ in dem i Triton Finance på webben.';
 
   @override
   String get budgetsNoCategories =>
@@ -1250,7 +1250,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cashFlowOffline =>
-      'Du är offline. Kassaflödet beräknas av din Sure-server och kräver en anslutning.';
+      'Du är offline. Kassaflödet beräknas av din Triton Finance-server och kräver en anslutning.';
 
   @override
   String get cashFlowOutdated => 'Inaktuell';

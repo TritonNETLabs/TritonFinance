@@ -587,13 +587,13 @@ class SimplefinItemsControllerTest < ActionDispatch::IntegrationTest
         { "id" => "t", "transacted_at" => 90.days.ago.to_i, "posted" => 90.days.ago.to_i, "amount" => "-5" }
       ]
     )
-    sure_account = Account.create!(
+    triton_finance_account = Account.create!(
       family: @family,
       name: "Citi Double Cash Card-3831",
       balance: 0, currency: "USD",
       accountable: CreditCard.create!(subtype: "credit_card")
     )
-    AccountProvider.create!(account: sure_account, provider: old_sfa)
+    AccountProvider.create!(account: triton_finance_account, provider: old_sfa)
 
     new_sfa = @simplefin_item.simplefin_accounts.create!(
       name: "Citi-2879", account_id: "sf_2879",
@@ -610,7 +610,7 @@ class SimplefinItemsControllerTest < ActionDispatch::IntegrationTest
         {
           "dormant_sfa_id" => old_sfa.id,
           "active_sfa_id" => new_sfa.id,
-          "sure_account_id" => sure_account.id,
+          "triton_finance_account_id" => triton_finance_account.id,
           "institution_name" => "Citibank",
           "dormant_account_name" => "Citi-3831",
           "active_account_name" => "Citi-2879",
@@ -636,7 +636,7 @@ class SimplefinItemsControllerTest < ActionDispatch::IntegrationTest
         { "id" => "t", "transacted_at" => 90.days.ago.to_i, "posted" => 90.days.ago.to_i, "amount" => "-5" }
       ]
     )
-    sure_account = Account.create!(
+    triton_finance_account = Account.create!(
       family: @family,
       name: "Citi Double Cash Card-3831 (applied)",
       balance: 0, currency: "USD",
@@ -650,15 +650,15 @@ class SimplefinItemsControllerTest < ActionDispatch::IntegrationTest
         { "id" => "n", "transacted_at" => 2.days.ago.to_i, "posted" => 2.days.ago.to_i, "amount" => "-100" }
       ]
     )
-    # Simulate the post-relink state: new_sfa is now linked to the Sure account,
+    # Simulate the post-relink state: new_sfa is now linked to the Triton Finance account,
     # old_sfa is unlinked. sync_stats still carries the stale suggestion.
-    AccountProvider.create!(account: sure_account, provider: new_sfa)
+    AccountProvider.create!(account: triton_finance_account, provider: new_sfa)
     sync = @simplefin_item.syncs.create!(status: :completed, sync_stats: {
       "replacement_suggestions" => [
         {
           "dormant_sfa_id" => old_sfa.id,
           "active_sfa_id" => new_sfa.id,
-          "sure_account_id" => sure_account.id,
+          "triton_finance_account_id" => triton_finance_account.id,
           "institution_name" => "Citibank",
           "dormant_account_name" => "Citi-3831",
           "active_account_name" => "Citi-2879",
@@ -683,12 +683,12 @@ class SimplefinItemsControllerTest < ActionDispatch::IntegrationTest
         { "id" => "t", "transacted_at" => 90.days.ago.to_i, "posted" => 90.days.ago.to_i, "amount" => "-5" }
       ]
     )
-    sure_account = Account.create!(
+    triton_finance_account = Account.create!(
       family: @family, name: "Citi Double Cash Card-3831 (dismiss)",
       balance: 0, currency: "USD",
       accountable: CreditCard.create!(subtype: "credit_card")
     )
-    AccountProvider.create!(account: sure_account, provider: old_sfa)
+    AccountProvider.create!(account: triton_finance_account, provider: old_sfa)
     new_sfa = @simplefin_item.simplefin_accounts.create!(
       name: "Citi-2879", account_id: "sf_2879_dismiss",
       currency: "USD", account_type: "credit", current_balance: -1200,
@@ -702,7 +702,7 @@ class SimplefinItemsControllerTest < ActionDispatch::IntegrationTest
         {
           "dormant_sfa_id" => old_sfa.id,
           "active_sfa_id" => new_sfa.id,
-          "sure_account_id" => sure_account.id,
+          "triton_finance_account_id" => triton_finance_account.id,
           "institution_name" => "Citibank",
           "confidence" => "high"
         }
@@ -738,20 +738,20 @@ class SimplefinItemsControllerTest < ActionDispatch::IntegrationTest
       name: "New", account_id: "n1", currency: "USD",
       account_type: "credit", current_balance: -500
     )
-    sure_account = Account.create!(
+    triton_finance_account = Account.create!(
       family: @family, name: "Citi", balance: 0, currency: "USD",
       accountable: CreditCard.create!(subtype: "credit_card")
     )
-    AccountProvider.create!(account: sure_account, provider: old_sfa)
+    AccountProvider.create!(account: triton_finance_account, provider: old_sfa)
 
     # The relink button posts to link_existing_account just like the modal does
     post link_existing_account_simplefin_items_path, params: {
-      account_id: sure_account.id,
+      account_id: triton_finance_account.id,
       simplefin_account_id: new_sfa.id
     }
 
-    sure_account.reload
-    sf_aps = sure_account.account_providers.where(provider_type: "SimplefinAccount")
+    triton_finance_account.reload
+    sf_aps = triton_finance_account.account_providers.where(provider_type: "SimplefinAccount")
     assert_equal 1, sf_aps.count
     assert_equal new_sfa.id, sf_aps.first.provider_id
   end

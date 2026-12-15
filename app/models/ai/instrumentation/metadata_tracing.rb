@@ -3,7 +3,7 @@ require "opentelemetry-exporter-otlp"
 
 # The `metadata` tracing mode: RubyLLM's own OpenTelemetry spans (model, settings,
 # finish reason, tokens, latency, error class) go to any OTLP backend at OTLP_ENDPOINT, with no
-# prompt, tool result or answer. It loses the route, the prompt key, Sure's error class and
+# prompt, tool result or answer. It loses the route, the prompt key, Triton Finance's error class and
 # errors raised before RubyLLM is called.
 #
 # RubyLLM's `enable(content:)` defaults to no content on spans; `content: false` is passed
@@ -31,7 +31,7 @@ module Ai::Instrumentation::MetadataTracing
                                                       tracestate: OpenTelemetry::Trace.current_span(parent_context).context.tracestate)
     end
 
-    def description = "SureProbeSampler"
+    def description = "TritonFinanceProbeSampler"
 
     private
       def probe? = Ai::CallContext.current&.feature == "probe"

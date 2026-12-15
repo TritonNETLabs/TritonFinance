@@ -3,7 +3,7 @@
 # A retained-data snapshot for the two project-operated installations. It does
 # not contact Stripe, run cleanup, enqueue jobs, or reconstruct deleted history.
 class HostedUsage
-  HOSTS = %w[app.sure.am demo.sure.am].freeze
+  HOSTS = %w[app.tritonfinance.example demo.tritonfinance.example].freeze
   ROW_LIMIT = 100
 
   Trial = Data.define(

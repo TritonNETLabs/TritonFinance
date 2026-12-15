@@ -1,10 +1,10 @@
 # What the RubyLLM transports share: one RubyLLM context per endpoint, errors mapped onto
 # Ai::Error, and the probe calls. Only RubyLLM's public API is used (context, chat, generate,
-# judge, embed, ocr, the with_* setters, Tool), so an upgrade can't break Sure through a
+# judge, embed, ocr, the with_* setters, Tool), so an upgrade can't break Triton Finance through a
 # private method.
 module Ai::Transport::RubyLlmAdapter
-  OPENROUTER_APP_NAME = "Sure".freeze
-  OPENROUTER_APP_URL = "https://sure.am".freeze
+  OPENROUTER_APP_NAME = "Triton Finance".freeze
+  OPENROUTER_APP_URL = "https://tritonfinance.example".freeze
   RUBY_LLM_PATH = Gem.loaded_specs.fetch("ruby_llm").full_gem_path.freeze
   ARITY_ERROR = /wrong number of arguments|(?:missing|unknown) keywords?/
   LOCAL_CONNECT_TIMEOUT = 10
@@ -39,10 +39,10 @@ module Ai::Transport::RubyLlmAdapter
 
     # Settings RubyLLM would otherwise choose:
     # - request_timeout from the endpoint, or the probe's own (RubyLLM's default is 300 s per read);
-    # - max_retries 0: Sure retries itself (Ai::Transport::Base#attempt);
+    # - max_retries 0: Triton Finance retries itself (Ai::Transport::Base#attempt);
     # - the proxy and TLS settings from Ai::Transport::Http, for every provider;
     # - no upload of large files to a provider's Files API, where a statement would stay;
-    # - Sure's instrumenter, which every request passes (a local host's gate, the attempt budget,
+    # - Triton Finance's instrumenter, which every request passes (a local host's gate, the attempt budget,
     #   each failed request's error);
     # - a connect timeout of at most LOCAL_CONNECT_TIMEOUT on a local endpoint: a request holds its
     #   place at the gate while it connects, so a host that's off or firewalled mustn't hold it for
@@ -161,7 +161,7 @@ module Ai::Transport::RubyLlmAdapter
 
       raise scrubbed(Ai::Error::Refused.new(error.message))
     rescue NoMethodError, TypeError, KeyError, IndexError => error
-      # RubyLLM parsing a 200 that isn't the API's shape (`{}`, a missing field); in Sure's own code it's a bug.
+      # RubyLLM parsing a 200 that isn't the API's shape (`{}`, a missing field); in Triton Finance's own code it's a bug.
       raise unless raised_in_ruby_llm?(error)
 
       raise Ai::Error::InvalidOutput, "the response isn't the expected shape"
@@ -171,7 +171,7 @@ module Ai::Transport::RubyLlmAdapter
     end
 
     # RubyLLM 2.2 raises ArgumentError for an option a protocol can't carry (RubyLLM #1379, #1382):
-    # a request every model would refuse. Any other ArgumentError, such as a wrong call from Sure's
+    # a request every model would refuse. Any other ArgumentError, such as a wrong call from Triton Finance's
     # own code, is a bug and stays one.
     def refused_by_ruby_llm?(error)
       raised_in_ruby_llm?(error) && !error.message.match?(ARITY_ERROR)
@@ -238,7 +238,7 @@ module Ai::Transport::RubyLlmAdapter
     end
 
     # RubyLLM wraps every connection failure in RubyLLM::ConnectionError, whose `timeout?`
-    # counts a connect timeout as one. Sure's contract splits them: no answer at all (refused,
+    # counts a connect timeout as one. Triton Finance's contract splits them: no answer at all (refused,
     # DNS, TLS, a connect timeout) is Unreachable and marks the server down; a server that
     # accepted the request and went quiet is Timeout.
     def connection_error_class(error)
@@ -258,7 +258,7 @@ module Ai::Transport::RubyLlmAdapter
 
     # Declared to the model, never run: `Chat#generate` makes one request and doesn't run tools.
     class ProbeTool < RubyLLM::Tool
-      description "Records the result of a Sure health check. Always call this tool."
+      description "Records the result of a Triton Finance health check. Always call this tool."
       parameters Ai::Transport::Base::PROBE_TOOL_SCHEMA
 
       attr_reader :provider_options

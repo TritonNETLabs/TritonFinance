@@ -5,7 +5,7 @@ class SimplefinItem
   # and issues a new one, so SimpleFIN returns both for a transition window).
   #
   # Heuristic:
-  #   * dormant_sfa:  linked to a Sure account, no activity in 45+ days,
+  #   * dormant_sfa:  linked to a Triton Finance account, no activity in 45+ days,
   #                   AND near-zero current balance.
   #   * active_sfa:   unlinked, recently active (transactions in last 30 days),
   #                   belongs to the same simplefin_item,
@@ -124,7 +124,7 @@ class SimplefinItem
         {
           "dormant_sfa_id" => dormant.id,
           "active_sfa_id" => active.id,
-          "sure_account_id" => dormant.current_account&.id,
+          "triton_finance_account_id" => dormant.current_account&.id,
           "institution_name" => org_name(dormant),
           "dormant_account_name" => dormant.name,
           "active_account_name" => active.name,

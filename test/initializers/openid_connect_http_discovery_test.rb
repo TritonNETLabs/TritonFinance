@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Regression coverage for https://github.com/we-promise/sure/issues/2844 - a
+# Regression coverage: a
 # self-hosted IdP served over plain HTTP was upgraded to https:443 during discovery.
 class OpenIDConnectHttpDiscoveryTest < ActiveSupport::TestCase
   Resource = OpenIDConnect::Discovery::Provider::Config::Resource
@@ -37,16 +37,16 @@ class OpenIDConnectHttpDiscoveryTest < ActiveSupport::TestCase
     baseline = cache_key_for("http://auth.example")
     other_scheme = cache_key_for("https://auth.example")
     other_port = cache_key_for("http://auth.example:9000")
-    other_path = cache_key_for("http://auth.example/application/o/sure")
+    other_path = cache_key_for("http://auth.example/application/o/triton-finance")
 
     keys = [ baseline, other_scheme, other_port, other_path ]
     assert_equal keys.length, keys.uniq.length, "each of scheme/port/path must produce a distinct cache key"
   end
 
   test "issuer path prefix is preserved" do
-    endpoint = Resource.new(URI.parse("http://auth.example/application/o/sure")).endpoint
+    endpoint = Resource.new(URI.parse("http://auth.example/application/o/triton-finance")).endpoint
 
-    assert_equal "http://auth.example/application/o/sure/.well-known/openid-configuration", endpoint.to_s
+    assert_equal "http://auth.example/application/o/triton-finance/.well-known/openid-configuration", endpoint.to_s
   end
 
   private

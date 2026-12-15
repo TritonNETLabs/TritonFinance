@@ -4,8 +4,7 @@ require "test_helper"
 
 class RedbarkAccount::ProcessorTest < ActiveSupport::TestCase
   # Sign-convention ground truth for the two providers Redbark ships in
-  # production (see we-promise/sure#3747 and upstream comment 5920931841,
-  # where the reporter confirms the literal `"plaid"` string):
+  # production (the provider value is the literal `"plaid"` string):
   #
   #   fiskil (AU / CDR)   -> amount owed arrives NEGATIVE -> store as +amount
   #   plaid  (US / CA)    -> amount owed arrives POSITIVE -> store as-is
@@ -559,7 +558,7 @@ class RedbarkAccount::ProcessorTest < ActiveSupport::TestCase
     assert_equal 0, result[:failed]
   end
 
-  test "transactions processor applies the matched Sure category" do
+  test "transactions processor applies the matched Triton Finance category" do
     @family.categories.bootstrap!
     account, ra = link(Depository, provider: "fiskil", balance: "100")
 

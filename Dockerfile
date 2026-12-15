@@ -11,7 +11,7 @@ WORKDIR /rails
 # poppler-utils provides pdftoppm, required for the PDF vision processing path
 #
 # The PostgreSQL client comes from the PostgreSQL apt repository rather than
-# Debian, which only carries one major version. bin/sure-backup needs pg_dump
+# Debian, which only carries one major version. bin/triton-finance-backup needs pg_dump
 # to be at least as new as the database server, and a newer client can still
 # back up older servers. Keep PG_CLIENT_MAJOR at or above the newest server
 # version in compose.example.yml.

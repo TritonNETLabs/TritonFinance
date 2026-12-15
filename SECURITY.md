@@ -2,15 +2,12 @@
 
 ## Supported Versions
 
-We maintain `vX.Y.Z-release-branch` [active areas](https://github.com/we-promise/sure/branches/all?query=release-branch&lastTab=overview) for high impact fixes that need to go out as "hotfix" releases ASAP.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 0.7.1   | :white_check_mark: |
-| 0.7.0   | :white_check_mark: |
-| 0.6.x   | :x:                |
+Security fixes land on `main` and ship in the next release. Only the latest
+release is supported.
 
 ## Reporting a Vulnerability
 
-Join our Discord and DM @Juanjo there so he can address the vulnerability before
-disclosing it.
+Please do not open a public issue for a vulnerability. Report it privately
+through GitHub's
+[private vulnerability reporting](https://github.com/tritonnetlabs/TritonFinance/security/advisories/new)
+for this repository, so it can be fixed before it is disclosed.

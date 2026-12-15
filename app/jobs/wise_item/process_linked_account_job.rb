@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Processes a Wise balance that was linked to a Sure account while its
+# Processes a Wise balance that was linked to a Triton Finance account while its
 # connection was already syncing. That sync picked the accounts it processes
 # before the link existed, and WiseItem#sync_later only reuses a sync in
 # flight, so without this the new account stayed empty until the next sync.

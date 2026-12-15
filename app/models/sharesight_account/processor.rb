@@ -73,7 +73,7 @@ class SharesightAccount::Processor
     end
 
     # A foreign trade is still paid from the portfolio's cash, so convert it with
-    # the trade's own rate, or Sure's rate for that day if it doesn't have one.
+    # the trade's own rate, or Triton Finance's rate for that day if it doesn't have one.
     def in_portfolio_currency(entry)
       return entry.amount if entry.currency == sharesight_account.currency
 

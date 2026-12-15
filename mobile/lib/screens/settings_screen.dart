@@ -287,9 +287,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  static const _contactUrl =
+      'https://github.com/tritonnetlabs/TritonFinance/discussions';
+
   Future<void> _launchContactUrl(BuildContext context) async {
     final l = AppLocalizations.of(context);
-    final uri = Uri.parse('https://discord.com/invite/36ZGBsxYEK');
+    final uri = Uri.parse(_contactUrl);
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -632,7 +635,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: const Icon(Icons.chat_bubble_outline),
             title: Text(l.settingsContactUs),
             subtitle: Text(
-              'https://discord.com/invite/36ZGBsxYEK',
+              _contactUrl,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.primary,
                 decoration: TextDecoration.underline,

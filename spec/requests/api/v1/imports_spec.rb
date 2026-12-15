@@ -132,7 +132,7 @@ RSpec.describe 'API V1 Imports', type: :request do
     end
 
     post 'Create import' do
-      description 'Create a new import from raw CSV content, inline Sure NDJSON content, or an uploaded Sure NDJSON file. CSV content is limited to 10MB.'
+      description 'Create a new import from raw CSV content, inline Triton Finance NDJSON content, or an uploaded Triton Finance NDJSON file. CSV content is limited to 10MB.'
       tags 'Imports'
       security [ { apiKeyAuth: [] } ]
       consumes 'application/json', 'multipart/form-data'
@@ -143,7 +143,7 @@ RSpec.describe 'API V1 Imports', type: :request do
         properties: {
           raw_file_content: {
             type: :string,
-            description: 'Raw CSV or Sure NDJSON content as a string. CSV content is limited to 10MB. Required for SureImport unless a multipart file is uploaded.'
+            description: 'Raw CSV or Triton Finance NDJSON content as a string. CSV content is limited to 10MB. Required for TritonFinanceImport unless a multipart file is uploaded.'
           },
           type: {
             type: :string,
@@ -313,7 +313,7 @@ RSpec.describe 'API V1 Imports', type: :request do
                 accountable_type: 'Depository'
               }
             }.to_json,
-            type: 'SureImport',
+            type: 'TritonFinanceImport',
             publish: 'true'
           }
         end
@@ -327,7 +327,7 @@ RSpec.describe 'API V1 Imports', type: :request do
     parameter name: :id, in: :path, type: :string, required: true, description: 'Import ID'
 
     get 'Retrieve an import' do
-      description 'Retrieve detailed information about a specific import, including configuration, row statistics, and SureImport readback verification when available. An import made from an account statement the user cannot view returns 404.'
+      description 'Retrieve detailed information about a specific import, including configuration, row statistics, and TritonFinanceImport readback verification when available. An import made from an account statement the user cannot view returns 404.'
       tags 'Imports'
       security [ { apiKeyAuth: [] } ]
       produces 'application/json'
@@ -408,7 +408,7 @@ RSpec.describe 'API V1 Imports', type: :request do
 
   path '/api/v1/imports/preflight' do
     post 'Validate import content without creating an import' do
-      description 'Validate CSV or Sure NDJSON import content and return counts, headers, warnings, and validation errors without persisting an import or enqueueing jobs. CSV content is limited to 10MB.'
+      description 'Validate CSV or Triton Finance NDJSON import content and return counts, headers, warnings, and validation errors without persisting an import or enqueueing jobs. CSV content is limited to 10MB.'
       tags 'Imports'
       security [ { apiKeyAuth: [] } ]
       consumes 'application/json', 'multipart/form-data'
@@ -419,12 +419,12 @@ RSpec.describe 'API V1 Imports', type: :request do
         properties: {
           raw_file_content: {
             type: :string,
-            description: 'Raw CSV or Sure NDJSON content as a string. CSV content is limited to 10MB.'
+            description: 'Raw CSV or Triton Finance NDJSON content as a string. CSV content is limited to 10MB.'
           },
           file: {
             type: :string,
             format: :binary,
-            description: 'CSV or Sure NDJSON upload when using multipart/form-data. CSV files are limited to 10MB.'
+            description: 'CSV or Triton Finance NDJSON upload when using multipart/form-data. CSV files are limited to 10MB.'
           },
           type: {
             type: :string,
@@ -509,7 +509,7 @@ RSpec.describe 'API V1 Imports', type: :request do
 
       response '422', 'missing or invalid content' do
         schema '$ref' => '#/components/schemas/ErrorResponse'
-        let(:body) { { type: 'SureImport' } }
+        let(:body) { { type: 'TritonFinanceImport' } }
 
         run_test!
       end

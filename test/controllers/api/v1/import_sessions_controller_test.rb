@@ -15,11 +15,11 @@ class Api::V1::ImportSessionsControllerTest < ActionDispatch::IntegrationTest
     Redis.new.del("api_rate_limit:#{@read_only_api_key.id}")
   end
 
-  test "creates an idempotent Sure import session" do
+  test "creates an idempotent Triton Finance import session" do
     assert_difference("ImportSession.count", 1) do
       post api_v1_import_sessions_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              client_session_id: "client-session-1",
              expected_chunks: 2
            },
@@ -32,7 +32,7 @@ class Api::V1::ImportSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("ImportSession.count") do
       post api_v1_import_sessions_url,
            params: {
-             type: "SureImport",
+             type: "TritonFinanceImport",
              client_session_id: "client-session-1",
              expected_chunks: 2
            },
@@ -57,7 +57,7 @@ class Api::V1::ImportSessionsControllerTest < ActionDispatch::IntegrationTest
   test "rejects malformed expected chunk counts" do
     assert_no_difference("ImportSession.count") do
       post api_v1_import_sessions_url,
-           params: { type: "SureImport", expected_chunks: "2abc" },
+           params: { type: "TritonFinanceImport", expected_chunks: "2abc" },
            headers: api_headers(@api_key)
     end
 
@@ -66,7 +66,7 @@ class Api::V1::ImportSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "requires authentication for session creation" do
-    post api_v1_import_sessions_url, params: { type: "SureImport" }
+    post api_v1_import_sessions_url, params: { type: "TritonFinanceImport" }
 
     assert_response :unauthorized
     assert_equal "unauthorized", JSON.parse(response.body)["error"]
@@ -161,20 +161,20 @@ class Api::V1::ImportSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     data = JSON.parse(response.body)["data"]
     assert_equal session.id, data["id"]
-    assert_equal "SureImport", data["type"]
+    assert_equal "TritonFinanceImport", data["type"]
   end
 
   test "shows chunks in sequence order" do
     session = build_import_session
     session.imports.create!(
       family: @family,
-      type: "SureImport",
+      type: "TritonFinanceImport",
       sequence: 2,
       checksum: Digest::SHA256.hexdigest("two")
     )
     session.imports.create!(
       family: @family,
-      type: "SureImport",
+      type: "TritonFinanceImport",
       sequence: 1,
       checksum: Digest::SHA256.hexdigest("one")
     )
@@ -188,7 +188,7 @@ class Api::V1::ImportSessionsControllerTest < ActionDispatch::IntegrationTest
   test "requires write scope for session mutation" do
     assert_no_difference("ImportSession.count") do
       post api_v1_import_sessions_url,
-           params: { type: "SureImport" },
+           params: { type: "TritonFinanceImport" },
            headers: api_headers(@read_only_api_key)
     end
 

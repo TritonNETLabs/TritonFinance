@@ -272,7 +272,7 @@ class UI::Account::ChartTest < ViewComponent::TestCase
     assert_text I18n.t("UI.account.chart.loan.projection_basis")
   end
 
-  # jjmata on we-promise/sure#3474: the trend, its comparison label and the
+  # The trend, its comparison label and the
   # chart mount all read the series. It is built once per render, not once per
   # reader.
   test "the card builds its balance series once per render" do

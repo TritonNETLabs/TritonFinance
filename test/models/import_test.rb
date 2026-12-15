@@ -417,8 +417,7 @@ class ImportTest < ActiveSupport::TestCase
   end
 
   test "CSV-only date formats are not offered as a global family preference" do
-    # 2-digit years are ambiguous (see we-promise/sure#1530 and the rejected
-    # PR #531), so this format must stay out of Family::DATE_FORMATS and only
+    # 2-digit years are ambiguous, so this format must stay out of Family::DATE_FORMATS and only
     # be offered on the CSV mapping screen, where the user can preview it
     # against their own data.
     assert_empty Import::CSV_ONLY_DATE_FORMATS & Family::DATE_FORMATS

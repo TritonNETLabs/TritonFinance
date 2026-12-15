@@ -374,7 +374,7 @@ class Transfer::CreatorTest < ActiveSupport::TestCase
     assert_equal [ tag.id ], transfer.inflow_transaction.tag_ids
   end
 
-  # we-promise/sure#4226: a transfer pledge resolved only from provider
+  # A transfer pledge resolved only from provider
   # imports, so a deposit booked in the app never matched it.
   test "a transfer into an account with an open transfer pledge resolves it" do
     pledge = goal_pledges(:open_transfer)

@@ -70,7 +70,6 @@ class AutoSyncSchedulerTest < ActiveSupport::TestCase
     assert_equal Time.utc(2026, 7, 1, 5, 30), schedule.next_time(Time.utc(2026, 7, 1)).to_t.utc
   end
 
-  # https://github.com/we-promise/sure/issues/1442
   test "registers the sync_all_accounts cron job as an ActiveJob" do
     Sidekiq::Cron::Job.expects(:create)
       .with(has_entries(name: AutoSyncScheduler::JOB_NAME, class: "SyncAllJob", active_job: true))

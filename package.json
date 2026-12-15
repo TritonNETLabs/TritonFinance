@@ -2,7 +2,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "^1.9.3"
 	},
-	"name": "sure",
+	"name": "triton-finance",
 	"version": "1.0.0",
 	"description": "The personal finance app for everyone",
 	"scripts": {
@@ -13,7 +13,7 @@
 		"format:check": "biome format",
 		"format": "biome format --write",
 		"tokens:build": "node bin/tokens.mjs",
-		"tokens:check": "node bin/tokens.mjs && git diff --quiet -- app/assets/tailwind/sure-design-system/_generated.css"
+		"tokens:check": "node bin/tokens.mjs && git diff --quiet -- app/assets/tailwind/triton-finance-design-system/_generated.css"
 	},
 	"author": "",
 	"license": "ISC"

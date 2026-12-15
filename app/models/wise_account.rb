@@ -5,7 +5,7 @@ class WiseAccount < ApplicationRecord
 
   # Kept from the stored snapshot when a new one lacks them: the recipient
   # ids that decide transfer direction (a failed lookup must not flip it)
-  # and Sure's own markers on the balance.
+  # and Triton Finance's own markers on the balance.
   PRESERVED_KEYS = %w[
     recipient_id borderless_account_id recipientId closed_at absent_count statements_coverage name_history prune_cap_bypass
     opening_anchor
@@ -42,9 +42,9 @@ class WiseAccount < ApplicationRecord
     raw_payload&.dig("type") == "SAVINGS"
   end
 
-  # Every name Wise gave the balance that Sure saw: the current one, the
+  # Every name Wise gave the balance that Triton Finance saw: the current one, the
   # ones it had before a rename (raw_payload "name_history", one of
-  # PRESERVED_KEYS) and the one Sure stored when it first saw it. Activity
+  # PRESERVED_KEYS) and the one Triton Finance stored when it first saw it. Activity
   # titles name a jar as it was called at the time.
   def known_names
     payload = raw_payload.is_a?(Hash) ? raw_payload : {}
@@ -62,7 +62,7 @@ class WiseAccount < ApplicationRecord
     raw_payload.is_a?(Hash) && raw_payload["closed_at"].present?
   end
 
-  # When Sure found the balance closed, as a UTC time, or nil.
+  # When Triton Finance found the balance closed, as a UTC time, or nil.
   def closed_at
     parse_utc(raw_payload["closed_at"]) if closed?
   end
@@ -102,9 +102,9 @@ class WiseAccount < ApplicationRecord
     self.class.transaction { update!(raw_payload: locked_raw_payload.except("prune_cap_bypass")) }
   end
 
-  # The opening anchor Sure last set on the balance's account (raw_payload
+  # The opening anchor Triton Finance last set on the balance's account (raw_payload
   # "opening_anchor", one of PRESERVED_KEYS), as { entry_id:, date:,
-  # amount: }, or nil before Sure set one.
+  # amount: }, or nil before Triton Finance set one.
   def written_opening_anchor
     written = raw_payload["opening_anchor"] if raw_payload.is_a?(Hash)
     return nil unless written.is_a?(Hash)
@@ -114,7 +114,7 @@ class WiseAccount < ApplicationRecord
     nil
   end
 
-  # Records an opening anchor entry as Sure just set it, so a later change
+  # Records an opening anchor entry as Triton Finance just set it, so a later change
   # by a person can be told apart (WiseAccount::Processor). Merged into the
   # snapshot as stored now, under a row lock, so the marks a sync writes
   # meanwhile stay.
@@ -123,7 +123,7 @@ class WiseAccount < ApplicationRecord
     merge_raw_payload!({ "opening_anchor" => written })
   end
 
-  # The day a balance whose whole history Sure imports starts at 0: the day
+  # The day a balance whose whole history Triton Finance imports starts at 0: the day
   # before Wise opened it, in the family's zone. nil unless the item imports
   # the full history and Wise said when it opened the balance.
   def opening_date
@@ -197,7 +197,7 @@ class WiseAccount < ApplicationRecord
       currency_code = data.dig(:amount, :currency).presence || data[:currency].presence || currency
       savings = data[:type] == "SAVINGS"
       # A STANDARD balance's amount leaves out what card holds keep back
-      # (reservedAmount), while Sure books a card payment only once Wise
+      # (reservedAmount), while Triton Finance books a card payment only once Wise
       # completes it, so the holds are counted back in. A jar's is totalWorth.
       balance_value = savings ? data.dig(:totalWorth, :value).to_d : data.dig(:amount, :value).to_d + data.dig(:reservedAmount, :value).to_d
       api_name = data[:name].presence

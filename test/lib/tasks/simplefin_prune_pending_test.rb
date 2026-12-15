@@ -2,11 +2,11 @@
 
 require "test_helper"
 
-RakeTaskTestHelper.load_task("sure:simplefin:prune_pending", "simplefin_prune_pending")
+RakeTaskTestHelper.load_task("triton_finance:simplefin:prune_pending", "simplefin_prune_pending")
 
 class SimplefinPrunePendingTest < ActiveSupport::TestCase
   setup do
-    RakeTaskTestHelper.prepare("sure:simplefin:prune_pending")
+    RakeTaskTestHelper.prepare("triton_finance:simplefin:prune_pending")
 
     @family = families(:dylan_family)
     @account = accounts(:depository)
@@ -34,7 +34,7 @@ class SimplefinPrunePendingTest < ActiveSupport::TestCase
     ]
     @simplefin_account.update!(raw_transactions_payload: payload)
 
-    capture_io { Rake::Task["sure:simplefin:prune_pending"].invoke }
+    capture_io { Rake::Task["triton_finance:simplefin:prune_pending"].invoke }
 
     assert_equal payload, @simplefin_account.reload.raw_transactions_payload,
       "dry_run must default to true and never write to raw_transactions_payload"
@@ -53,7 +53,7 @@ class SimplefinPrunePendingTest < ActiveSupport::TestCase
     ]
     @simplefin_account.update!(raw_transactions_payload: payload)
 
-    capture_io { Rake::Task["sure:simplefin:prune_pending"].invoke(nil, nil, "false") }
+    capture_io { Rake::Task["triton_finance:simplefin:prune_pending"].invoke(nil, nil, "false") }
 
     remaining_ids = @simplefin_account.reload.raw_transactions_payload.map { |tx| tx["id"] }
     assert_equal %w[tx_posted tx_malformed_posted], remaining_ids
@@ -72,7 +72,7 @@ class SimplefinPrunePendingTest < ActiveSupport::TestCase
     @simplefin_account.update!(raw_transactions_payload: payload)
 
     assert_no_difference [ "Entry.count", "Transaction.count" ] do
-      capture_io { Rake::Task["sure:simplefin:prune_pending"].invoke(nil, nil, "false") }
+      capture_io { Rake::Task["triton_finance:simplefin:prune_pending"].invoke(nil, nil, "false") }
     end
 
     assert entry.reload.persisted?

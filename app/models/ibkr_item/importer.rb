@@ -149,7 +149,7 @@ class IbkrItem::Importer
       false
     end
 
-    # Kept per linked Sure account, so linking another one walks back again.
+    # Kept per linked Triton Finance account, so linking another one walks back again.
     # nil when there is nothing left to fetch or the account is not synced.
     def history_state(ibkr_account)
       account = ibkr_account.current_account

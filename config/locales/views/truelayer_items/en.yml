@@ -93,7 +93,7 @@ en:
     providers:
       truelayer_panel:
         client_id_label: Client ID
-        client_id_placeholder: e.g. sure-abc123 (sandbox-... for the Mock Bank)
+        client_id_placeholder: e.g. triton-finance-abc123 (sandbox-... for the Mock Bank)
         client_secret_label: Client secret
         client_secret_placeholder_new: Paste your client secret
         client_secret_placeholder_update: Leave blank to keep the current secret
@@ -106,8 +106,8 @@ en:
         save_credentials: Save credentials
         step_1_html: "Create an app at %{link} and copy its client ID and secret."
         step_2_html: "Add %{callback_url} to the app's Allowed redirect URIs."
-        step_3: Save the credentials below, then connect a bank. Sure imports full history in the few minutes after you approve access.
-        step_4: UK banks ask you to reconnect every 90 days; Sure shows a Reconnect button before access expires.
+        step_3: Save the credentials below, then connect a bank. Triton Finance imports full history in the few minutes after you approve access.
+        step_4: UK banks ask you to reconnect every 90 days; Triton Finance shows a Reconnect button before access expires.
         sync: Sync
         syncing: Syncing...
         update_credentials: Update credentials

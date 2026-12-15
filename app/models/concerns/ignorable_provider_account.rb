@@ -1,7 +1,7 @@
 # A provider account the user skipped during setup, for instance one that belongs
 # to someone else but is visible through the same credentials. The row stays so
 # the choice survives re-syncs, but importers neither fetch nor store anything
-# for it. Linking it to a Sure account clears the flag (see AccountProvider).
+# for it. Linking it to a Triton Finance account clears the flag (see AccountProvider).
 #
 # Including models need an `ignored` boolean column and an `account_provider`
 # association, define `ignored_snapshot_reset` with the fetched data to drop, and

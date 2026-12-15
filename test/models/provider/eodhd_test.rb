@@ -178,7 +178,7 @@ class Provider::EodhdTest < ActiveSupport::TestCase
     end
   end
 
-  test "search maps further European EODHD exchange codes to MICs Sure can name" do
+  test "search maps further European EODHD exchange codes to MICs Triton Finance can name" do
     body = EODHD_EUROPEAN_VENUES.values.map do |code|
       { "Code" => "ABC#{code}", "Name" => "Fund #{code}", "Exchange" => code, "Country" => "Germany", "Currency" => "EUR" }
     end.to_json

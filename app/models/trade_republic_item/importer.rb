@@ -273,7 +273,7 @@ class TradeRepublicItem::Importer
       TradeRepublicAccount::DataHelpers::PEA_TRANSFER_EVENT_TYPES.include?((event["eventType"] || event[:eventType]).to_s)
     end
 
-    # Crypto gets its own account because Sure has a Crypto account type.
+    # Crypto gets its own account because Triton Finance has a Crypto account type.
     # It reads its positions and trades from the portfolio payloads, so only
     # its balance is stored here. Created once the portfolio holds or traded
     # crypto; it stays unlinked until the user sets it up.

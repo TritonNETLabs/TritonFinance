@@ -69,7 +69,7 @@ class Provider::SnaptradePersonalKeyTest < ActiveSupport::TestCase
   # A known vector, built by hand from the documented canonical form: keys
   # sorted at every level, no whitespace, and the body URL's "&" left as is.
   test "connection portal login signs and sends the canonical JSON body" do
-    redirect = "https://sure.test/snaptrade_items/callback?item_id=1&return_to=setup_accounts"
+    redirect = "https://triton-finance.test/snaptrade_items/callback?item_id=1&return_to=setup_accounts"
     canonical_body = %({"connectionType":"read","customRedirect":"#{redirect}"})
     signed = %({"content":#{canonical_body},"path":"/api/v1/snapTrade/login","query":"clientId=#{CLIENT_ID}&timestamp=#{TIMESTAMP}"})
     signature = Base64.strict_encode64(OpenSSL::HMAC.digest("SHA256", CONSUMER_KEY, signed))

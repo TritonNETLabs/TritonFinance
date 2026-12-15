@@ -119,7 +119,7 @@ class Api::V1::UsersControllerTest < ActionDispatch::IntegrationTest
     import_session = @user.family.import_sessions.create!(expected_chunks: 1)
     import_session.imports.create!(
       family: @user.family,
-      type: "SureImport",
+      type: "TritonFinanceImport",
       sequence: 1,
       checksum: "a" * 64
     )

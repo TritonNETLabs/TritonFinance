@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sure_mobile/l10n/app_localizations.dart';
-import 'package:sure_mobile/providers/privacy_provider.dart';
-import 'package:sure_mobile/services/preferences_service.dart';
-import 'package:sure_mobile/widgets/net_worth_card.dart';
+import 'package:triton_finance_mobile/l10n/app_localizations.dart';
+import 'package:triton_finance_mobile/providers/privacy_provider.dart';
+import 'package:triton_finance_mobile/services/preferences_service.dart';
+import 'package:triton_finance_mobile/widgets/net_worth_card.dart';
 
 void main() {
   setUp(() {

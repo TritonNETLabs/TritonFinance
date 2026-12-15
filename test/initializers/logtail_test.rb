@@ -25,7 +25,7 @@ class LogtailTest < ActiveSupport::TestCase
       request_headers = {
         "HTTP_AUTHORIZATION" => "Bearer synthetic-bearer-secret",
         "HTTP_PROXY_AUTHORIZATION" => "Basic synthetic-proxy-secret",
-        "HTTP_COOKIE" => "_sure_session=synthetic-session-secret; session_token=synthetic-token-secret",
+        "HTTP_COOKIE" => "_triton_finance_session=synthetic-session-secret; session_token=synthetic-token-secret",
         "HTTP_X_API_KEY" => "synthetic-api-secret"
       }
       response_cookie = "session_token=synthetic-response-secret; HttpOnly; Secure"

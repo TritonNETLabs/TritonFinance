@@ -1,6 +1,6 @@
 # Every instance-wide AI value a process uses: endpoints, their models, and one ordered list of
 # routes per feature. Every AI feature reads it through Ai::Router; nothing else reads AI ENV or
-# AI `Setting` fields (cop Sure/NoAiEnv).
+# AI `Setting` fields (cop TritonFinance/NoAiEnv).
 #
 # Ai::LegacyEnvConfig builds it in each process from the AI ENV and `Setting` fields, so the web
 # and the workers can disagree when their ENV differs.

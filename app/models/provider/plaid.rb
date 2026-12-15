@@ -46,7 +46,7 @@ class Provider::Plaid
   def get_link_token(user_id:, webhooks_url:, redirect_url:, accountable_type: nil, access_token: nil, account_selection_enabled: false)
     request_params = {
       user: { client_user_id: user_id },
-      client_name: "Sure Finances",
+      client_name: "Triton Finance",
       country_codes: country_codes,
       language: "en",
       webhook: webhooks_url,
@@ -216,7 +216,7 @@ class Provider::Plaid
       [ transactions, securities ]
     end
 
-    # The primary Plaid product to request for a given Sure account type.
+    # The primary Plaid product to request for a given Triton Finance account type.
     # Investments map to the `investments` product, loans to `liabilities`,
     # everything else (including credit cards) to `transactions`.
     def get_primary_product(accountable_type)

@@ -43,7 +43,7 @@ json.kind transaction.kind
 # Investment activity on a brokerage cash row (Dividend, Interest, Fee, ...),
 # plus a few fields importers keep in extra. Only these specific values are
 # exposed, never the provider payload itself: the provider's own type for the
-# row (e.g. "Withholding Tax"), the Sure security the row relates to, and the
+# row (e.g. "Withholding Tax"), the Triton Finance security the row relates to, and the
 # rate from the row's currency to the account's currency stored on it.
 # amount_currency is the currency of the amount, which that rate converts
 # from, the same as `currency` here.

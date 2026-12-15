@@ -221,7 +221,7 @@ pending state, so it is deliberately absent from `Transaction::PENDING_PROVIDERS
 
 ## Wise payloads and clean-up
 
-Each Wise balance stores the rows it books in `raw_transactions_payload`, and Sure
+Each Wise balance stores the rows it books in `raw_transactions_payload`, and Triton Finance
 re-routes them on every sync. Keep these rules when changing the importer, the row
 processors or the payload keys:
 
@@ -234,7 +234,7 @@ processors or the payload keys:
   `import[:complete]` is true only when every source arrived in full, and coverage
   moves on only when the rows reached every payload. A statement 403 is a refusal, not
   a failure.
-- Rows carry Sure-owned keys: a transfer's `wise_activity` and `wise_refund_activity`,
+- Rows carry Triton Finance-owned keys: a transfer's `wise_activity` and `wise_refund_activity`,
   which a re-fetched copy keeps unless it brings its own (`STICKY_ROW_KEYS`), and
   `wise_missing_count` while Wise no longer finds the transfer by id.
 - [`WiseItem::BalanceReplay`](../../app/models/wise_item/balance_replay.rb) writes

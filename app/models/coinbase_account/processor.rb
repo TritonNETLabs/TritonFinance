@@ -3,7 +3,7 @@
 class CoinbaseAccount::Processor
   include CurrencyNormalizable
 
-  # Maps Coinbase transaction types outside buy/sell to Sure's Trade
+  # Maps Coinbase transaction types outside buy/sell to Triton Finance's Trade
   # activity labels (see Trade::ACTIVITY_LABELS), so an account funded
   # mostly by staking rewards shows how its balance actually built up
   # over time instead of a single balance snapshot.

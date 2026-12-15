@@ -108,7 +108,7 @@ class ReleaseNotesWorkflowTest < ActiveSupport::TestCase
       Dir.mktmpdir do |dir|
         harness = <<~JS
           const assert = require('node:assert/strict');
-          const context = { repo: { owner: 'example', repo: 'sure' } };
+          const context = { repo: { owner: 'example', repo: 'triton-finance' } };
           let generated = 0;
           const github = { rest: { repos: {
             getReleaseByTag: async (args) => {

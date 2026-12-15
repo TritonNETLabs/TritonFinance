@@ -238,7 +238,7 @@ class Portfolio::RealizedGainsTest < ActiveSupport::TestCase
 
   # A snapshot with no stored basis prices its sale from the buys before it:
   # six securities, each bought at 100 and one share sold at 150, is 50 a
-  # sale, so 300. The per-sale replay is not batched (we-promise/sure#5872).
+  # sale, so 300. The per-sale replay is not batched.
   test "disposals with no stored cost basis are priced from the buys behind them" do
     6.times do |i|
       security = create_security

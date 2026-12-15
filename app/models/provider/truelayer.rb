@@ -14,7 +14,7 @@ class Provider::Truelayer
   include HTTParty
   extend SslConfigurable
 
-  headers "User-Agent" => "Sure Finance TrueLayer Client"
+  headers "User-Agent" => "Triton Finance TrueLayer Client"
   default_options.merge!({ timeout: 120 }.merge(httparty_ssl_options))
 
   SCOPES = "accounts balance transactions cards offline_access".freeze
@@ -68,7 +68,7 @@ class Provider::Truelayer
   end
 
   # Re-consent link for an existing connection (UK only). Keeps the same
-  # TrueLayer account ids, so linked Sure accounts keep their history. Raises
+  # TrueLayer account ids, so linked Triton Finance accounts keep their history. Raises
   # TruelayerError when TrueLayer refuses (e.g. the refresh token has lapsed);
   # callers then fall back to #authorization_url.
   def reauthorization_url(refresh_token:, redirect_uri:, state:)

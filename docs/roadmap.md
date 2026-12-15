@@ -1,13 +1,12 @@
 
 <!-- roadmap:v1
 
-# Sure roadmap
+# Triton Finance roadmap
 
-This file is the curation and triage source for the public roadmap page in the
-Sure website repository. Keep phases and items in the order they should appear
-publicly. Changes to this file are reviewed through pull requests.
+This file is the curation and triage source for the public Triton Finance
+roadmap. Keep phases and items in the order they should appear publicly. Changes to this file are reviewed through pull requests.
 
-The website reads this deliberately small format:
+Anything that publishes the roadmap reads this deliberately small format:
 
 - Each phase starts with `## Phase: Name`, followed by one `Description:` line.
 - Each item starts with `### Item: Name`, followed by `Status:` and
@@ -27,7 +26,7 @@ Description: Make the everyday experience dependable, fast, and easier to mainta
 
 ### Item: Web UX/UI polish
 Status: Planned
-Description: Refine the web experience around the details that make Sure feel clear and cohesive.
+Description: Refine the web experience around the details that make Triton Finance feel clear and cohesive.
 
 ### Item: AI controls and transparency
 Status: Planned
@@ -35,7 +34,7 @@ Description: Give people understandable controls and visibility into how AI work
 
 ### Item: Documentation and onboarding
 Status: Planned
-Description: Help new people get value from Sure quickly, whether they use the hosted app or self-host it.
+Description: Help new people get value from Triton Finance quickly, whether they use the hosted app or self-host it.
 
 ### Item: Mobile app planning and delivery
 Status: Planned
@@ -67,7 +66,7 @@ Description: Help people understand the possible outcomes of financial choices b
 
 ### Item: Localization and country support
 Status: Planned
-Description: Make Sure useful and natural for people across more countries, currencies, and financial systems.
+Description: Make Triton Finance useful and natural for people across more countries, currencies, and financial systems.
 
 ### Item: Themes and customization
 Status: Planned
@@ -79,7 +78,7 @@ Description: Open the platform carefully.
 
 ### Item: External-agent integration and execution
 Status: Exploring
-Description: Create safe, permissioned ways for outside agents to work with Sure.
+Description: Create safe, permissioned ways for outside agents to work with Triton Finance.
 
 ### Item: Agent-assisted cleanup and memory
 Status: Exploring
@@ -87,12 +86,12 @@ Description: Use agents to reduce financial-data maintenance while keeping peopl
 
 ### Item: Polished mobile ecosystem
 Status: Planned
-Description: Grow mobile into a complete, reliable part of the Sure experience.
+Description: Grow mobile into a complete, reliable part of the Triton Finance experience.
 
 ### Item: Improved macOS and desktop experience
 Status: Planned
-Description: Make Sure feel at home across desktop platforms and workflows.
+Description: Make Triton Finance feel at home across desktop platforms and workflows.
 
 ### Item: Business finance support
 Status: Exploring
-Description: Carefully extend Sure to the needs of people managing business finances.
+Description: Carefully extend Triton Finance to the needs of people managing business finances.

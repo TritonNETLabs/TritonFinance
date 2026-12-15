@@ -65,7 +65,7 @@ class Account::LogoFetcher
   end
 
   # Attaches the icon with `source` key, or the largest one fit for an
-  # automatic pick when no source is given. `auto` marks the icon as picked by Sure,
+  # automatic pick when no source is given. `auto` marks the icon as picked by Triton Finance,
   # so later automatic fetches may replace it. Returns true when an icon was
   # attached.
   def fetch(source: nil, auto: false)

@@ -12,14 +12,14 @@ nl:
       not_authorized: "De intro is alleen beschikbaar voor gastgebruikers."
       welcome: "Welkom!"
       coming_soon: "Intro-ervaring binnenkort beschikbaar"
-      description: "We bouwen aan een uitgebreidere onboarding om meer te weten te komen over uw doelen, mijlpalen en dagelijkse behoeften. Ga voorlopig naar de chatzijbalk om een gesprek met Sure te beginnen en laat ons weten waar u staat in uw financiële reis."
+      description: "We bouwen aan een uitgebreidere onboarding om meer te weten te komen over uw doelen, mijlpalen en dagelijkse behoeften. Ga voorlopig naar de chatzijbalk om een gesprek met Triton Finance te beginnen en laat ons weten waar u staat in uw financiële reis."
       start_chatting: "Begin met chatten"
     redis_configuration_error:
-      page_title: "Redis-configuratie vereist - Sure"
+      page_title: "Redis-configuratie vereist - Triton Finance"
       heading: "Redis-configuratie vereist"
-      subheading: "Voor uw zelf gehoste Sure-installatie moet Redis correct zijn geconfigureerd."
+      subheading: "Voor uw zelf gehoste Triton Finance-installatie moet Redis correct zijn geconfigureerd."
       why_required_title: "Waarom is Redis vereist?"
-      why_required_body: "Sure gebruikt Redis voor Sidekiq-achtergrondtaken, zoals het synchroniseren van accountgegevens, het verwerken van imports en andere achtergrondprocessen die uw financiële gegevens actueel houden."
+      why_required_body: "Triton Finance gebruikt Redis voor Sidekiq-achtergrondtaken, zoals het synchroniseren van accountgegevens, het verwerken van imports en andere achtergrondprocessen die uw financiële gegevens actueel houden."
       view_setup_guide: "Installatiehandleiding bekijken"
       setup_guide_hint: "Volg onze volledige Docker-installatiehandleiding om Redis te configureren"
       refresh_hint: "Vernieuw deze pagina om door te gaan zodra u Redis heeft geconfigureerd."
@@ -28,7 +28,7 @@ nl:
       title: "Wat is er nieuw"
     release_notes_unavailable:
       name: "Release notes niet beschikbaar"
-      body_html: "<p>De nieuwste release notes kunnen op dit moment niet worden opgehaald. Probeer het later opnieuw of ga direct naar onze <a href='https://github.com/we-promise/sure/releases' target='_blank' rel='noopener noreferrer'>GitHub-releasepagina</a>.</p>"
+      body_html: "<p>De nieuwste release notes kunnen op dit moment niet worden opgehaald. Probeer het later opnieuw of ga direct naar onze <a href='https://github.com/tritonnetlabs/TritonFinance/releases' target='_blank' rel='noopener noreferrer'>GitHub-releasepagina</a>.</p>"
     privacy:
       title: "Privacybeleid"
       heading: "Privacybeleid"

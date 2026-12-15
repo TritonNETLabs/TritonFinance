@@ -57,7 +57,7 @@ nb:
         account_label: Konto
         name_label: Navn
         note_label: Notat
-        no_security_provider_warning: Leverandøren av verdipapirkurser er ikke konfigurert. Handelsimporten din vil fungere, men Sure vil ikke hente inn historiske kurser. Gå til innstillingene for å konfigurere dette.
+        no_security_provider_warning: Leverandøren av verdipapirkurser er ikke konfigurert. Handelsimporten din vil fungere, men Triton Finance vil ikke hente inn historiske kurser. Gå til innstillingene for å konfigurere dette.
         apply_configuration: Bruk konfigurasjonen
       transaction_import:
         date_format_label: Datoformat
@@ -162,7 +162,7 @@ nb:
         balance_column: "Saldo i dag"
         import_label: "Importer %{name}"
         destination_label: "Hvor %{name} skal importeres"
-        name_label: "Navn i Sure for %{name}"
+        name_label: "Navn i Triton Finance for %{name}"
         monarch_name: "I Monarch: %{name}"
         type_label: "Type for %{name}"
         status_label: "%{name} er åpen"
@@ -178,7 +178,7 @@ nb:
       mappings:
         create_account: Opprett konto
         csv_mapping_label: "%{mapping} i CSV"
-        sure_mapping_label: "%{mapping} i %{product_name}"
+        triton_finance_mapping_label: "%{mapping} i %{product_name}"
         no_accounts: Du har ingen kontoer ennå. Vennligst opprett en konto som
           vi kan bruke for (utilordnede) rader i CSV-filen din eller gå tilbake til Rens-trinnet
           og oppgi et kontonavn vi kan bruke.
@@ -202,7 +202,7 @@ nb:
           være ukategorisert.
         tag_mapping_title: Tilordne taggene dine
         invalid_data: Du har ugyldige data. Rediger til alle feil er rettet.
-      sure_import:
+      triton_finance_import:
         title: Bekreft importen
         description: Se gjennom dataene som blir importert fra eksportfilen din.
         summary: Importoppsummering
@@ -261,7 +261,7 @@ nb:
         qif_account_required: "Velg en konto for QIF-importen"
         monarch_uploaded: "Monarch-eksportene er lastet opp."
         monarch_balances_required: "Velg saldoeksporten fra Monarch."
-      sure_import:
+      triton_finance_import:
         title: Importer fra eksport
         description: Last opp all.ndjson-filen fra dataeksporten din for å gjenopprette kontoer, transaksjoner, kategorier og mer.
         drop_title: Slipp NDJSON-filen for å laste den opp
@@ -347,7 +347,7 @@ nb:
           merchant_import: Forhandler
           pdf_import: PDF
           document_import: Dokument
-          sure_import: Sure
+          triton_finance_import: Triton Finance
       empty: Ingen importer ennå.
     new:
       description: Du kan manuelt importere ulike typer data via CSV eller bruke en av
@@ -367,8 +367,8 @@ nb:
       import_actual: Importer fra Actual Budget
       import_rules: Importer regler
       import_qif: Importer fra Quicken (QIF)
-      import_sure: Importer fra Sure
-      import_sure_description: Fullstendig eksportfil (.ndjson)
+      import_triton_finance: Importer fra Triton Finance
+      import_triton_finance_description: Fullstendig eksportfil (.ndjson)
       import_file: Importer dokument
       import_file_description: AI-drevet analyse av PDF-er og opplasting av søkbare filer
       requires_account: Importer kontoer først for å låse opp dette valget.
@@ -392,7 +392,7 @@ nb:
       monarch_overlap_description:
         one: "%{count} eksisterende transaksjon faller innenfor Monarch-historikken til en konto du importerer til, og samsvarer ikke med noen Monarch-transaksjon. Den beholdes og regnes med i saldoen."
         other: "%{count} eksisterende transaksjoner faller innenfor Monarch-historikken til kontoer du importerer til, og samsvarer ikke med noen Monarch-transaksjon. De beholdes og regnes med i saldoen."
-      monarch_duplicates_title: "Transaksjoner som allerede finnes i Sure, hoppes over"
+      monarch_duplicates_title: "Transaksjoner som allerede finnes i Triton Finance, hoppes over"
       monarch_duplicates_description:
         one: "%{count} Monarch-transaksjon finnes allerede på kontoen den skal til, fra en tidligere import eller med samme dato og beløp, så den hoppes over."
         other: "%{count} Monarch-transaksjoner finnes allerede på kontoene de skal til, fra en tidligere import eller med samme dato og beløp, så de hoppes over."
@@ -404,8 +404,8 @@ nb:
         other: "Den inngående saldoen for %{count} eksisterende kontoer flyttes til starten av Monarch-historikken deres. Tilbakefører du importen, settes de tilbake."
       missing_merchant_warning_title: "Noen forhandlere mangler i denne eksporten"
       missing_merchant_warning_description:
-        one: "%{count} forhandlerreferanse i denne filen peker til en forhandler som ikke er med. Dette kan skje med en eksport tatt før forhandlere tildelt av leverandøren ble tatt med i Sure-eksporter. Du kan likevel publisere importen. Oppføringen det gjelder, importeres bare uten forhandler, og du kan legge den til etterpå."
-        other: "%{count} forhandlerreferanser i denne filen peker til forhandlere som ikke er med. Dette kan skje med en eksport tatt før forhandlere tildelt av leverandøren ble tatt med i Sure-eksporter. Du kan likevel publisere importen. Oppføringene det gjelder, importeres bare uten forhandler, og du kan legge dem til etterpå."
+        one: "%{count} forhandlerreferanse i denne filen peker til en forhandler som ikke er med. Dette kan skje med en eksport tatt før forhandlere tildelt av leverandøren ble tatt med i Triton Finance-eksporter. Du kan likevel publisere importen. Oppføringen det gjelder, importeres bare uten forhandler, og du kan legge den til etterpå."
+        other: "%{count} forhandlerreferanser i denne filen peker til forhandlere som ikke er med. Dette kan skje med en eksport tatt før forhandlere tildelt av leverandøren ble tatt med i Triton Finance-eksporter. Du kan likevel publisere importen. Oppføringene det gjelder, importeres bare uten forhandler, og du kan legge dem til etterpå."
       skipped_recurring_description:
         one: "%{count} fast transaksjon mangler navn og forhandler, så den hoppes over. Automatisk oppdagede faste transaksjoner bygges opp igjen etter importen."
         other: "%{count} faste transaksjoner mangler navn og forhandler, så de hoppes over. Automatisk oppdagede faste transaksjoner bygges opp igjen etter importen."
@@ -542,7 +542,7 @@ nb:
       merchant_import: Forhandlerimport
       pdf_import: PDF-import
       document_import: Dokumentimport
-      sure_import: Sure-import
+      triton_finance_import: Triton Finance-import
       monarch_import: "Monarch-import"
     steps:
       upload: Last opp
@@ -636,4 +636,4 @@ nb:
         other: Alle transaksjonene på denne kontoutskriften fantes allerede på kontoen din. Alle %{count} ble koblet og merket som avstemt – ingenting måtte importeres.
       select_account_to_continue: Velg en konto ovenfor for å fortsette.
       unknown_document_type: Ukjent
-    configuration_locked: "Dataene fra denne importen er allerede i Sure, så filene og valgene kan ikke endres. Prøv igjen for å fullføre den, eller slett den for å starte på nytt."
+    configuration_locked: "Dataene fra denne importen er allerede i Triton Finance, så filene og valgene kan ikke endres. Prøv igjen for å fullføre den, eller slett den for å starte på nytt."

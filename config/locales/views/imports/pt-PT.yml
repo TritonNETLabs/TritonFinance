@@ -102,7 +102,7 @@ pt-PT:
         account_label: Conta
         name_label: Designação
         note_label: Nota
-        no_security_provider_warning: O serviço de preços de valores mobiliários não está configurado.  As suas importações de negociações funcionarão, mas a Sure não preencherá o histórico de preços.  Vá às suas definições para configurar isto.
+        no_security_provider_warning: O serviço de preços de valores mobiliários não está configurado.  As suas importações de negociações funcionarão, mas a Triton Finance não preencherá o histórico de preços.  Vá às suas definições para configurar isto.
         date_format_label: Formato de data
         apply_configuration: Aplicar configuração
       category_import:
@@ -164,7 +164,7 @@ pt-PT:
         description: Selecione as colunas que correspondem a cada campo do seu CSV.
         title: Configure a sua importação
     confirms:
-      sure_import:
+      triton_finance_import:
         title: Confirme a sua importação
         description: Reveja os dados que serão importados do seu ficheiro de exportação.
         summary: Resumo da importação
@@ -174,7 +174,7 @@ pt-PT:
       mappings:
         create_account: Criar conta
         csv_mapping_label: "%{mapping} no CSV"
-        sure_mapping_label: "%{mapping} no %{product_name}"
+        triton_finance_mapping_label: "%{mapping} no %{product_name}"
         no_accounts: Ainda não tem contas. Crie uma conta que
           possamos utilizar para as linhas (não atribuídas) do seu CSV ou volte ao passo de Limpeza
           e forneça uma designação de conta que possamos utilizar.
@@ -233,7 +233,7 @@ pt-PT:
         instructions_4: As colunas marcadas com um asterisco (*) são dados obrigatórios.
         instructions_5: Sem vírgulas, sem símbolos de moeda e sem parênteses nos números.
         title: Importar os seus dados
-      sure_import:
+      triton_finance_import:
         title: Importar de exportação
         description: Carregue o ficheiro all.ndjson da sua exportação de dados para restaurar as suas contas, transações, categorias e mais.
         drop_title: Solte o NDJSON para carregar
@@ -361,7 +361,7 @@ pt-PT:
       merchant_import: "Importação de comerciantes"
       pdf_import: "Importação de PDF"
       document_import: "Importação de documentos"
-      sure_import: "Importação da Sure"
+      triton_finance_import: "Importação da Triton Finance"
     steps:
       upload: Carregar
       configure: Configurar
@@ -396,7 +396,7 @@ pt-PT:
           merchant_import: "Comerciante"
           pdf_import: "PDF"
           document_import: "Documento"
-          sure_import: "Sure"
+          triton_finance_import: "Triton Finance"
         status:
           in_progress: Em curso
           uploading: A processar linhas
@@ -426,8 +426,8 @@ pt-PT:
       import_rules: Importar regras
       import_transactions: Importar transações
       import_qif: Importar do Quicken (QIF)
-      import_sure: Importar da Sure
-      import_sure_description: Ficheiro .ndjson de exportação completa
+      import_triton_finance: Importar da Triton Finance
+      import_triton_finance_description: Ficheiro .ndjson de exportação completa
       import_file: Importar documento
       import_file_description: Análise com IA para PDFs e carregamento de ficheiros pesquisáveis
       requires_account: Importe as contas primeiro para desbloquear esta opção.

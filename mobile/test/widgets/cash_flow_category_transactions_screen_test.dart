@@ -6,16 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
-import 'package:sure_mobile/l10n/app_localizations.dart';
-import 'package:sure_mobile/models/cash_flow.dart';
-import 'package:sure_mobile/models/category.dart';
-import 'package:sure_mobile/models/transaction.dart';
-import 'package:sure_mobile/providers/privacy_provider.dart';
-import 'package:sure_mobile/screens/cash_flow_category_transactions_screen.dart';
-import 'package:sure_mobile/screens/cash_flow_screen.dart'
+import 'package:triton_finance_mobile/l10n/app_localizations.dart';
+import 'package:triton_finance_mobile/models/cash_flow.dart';
+import 'package:triton_finance_mobile/models/category.dart';
+import 'package:triton_finance_mobile/models/transaction.dart';
+import 'package:triton_finance_mobile/providers/privacy_provider.dart';
+import 'package:triton_finance_mobile/screens/cash_flow_category_transactions_screen.dart';
+import 'package:triton_finance_mobile/screens/cash_flow_screen.dart'
     show AccessTokenLoader;
-import 'package:sure_mobile/services/transactions_service.dart';
-import 'package:sure_mobile/theme/sure_theme.dart';
+import 'package:triton_finance_mobile/services/transactions_service.dart';
+import 'package:triton_finance_mobile/theme/triton_finance_theme.dart';
 
 import '../support/fake_categories_service.dart';
 
@@ -76,7 +76,7 @@ void main() {
     return ChangeNotifierProvider<PrivacyProvider>.value(
       value: PrivacyProvider(initialHidden: false),
       child: MaterialApp(
-        theme: SureTheme.light,
+        theme: TritonFinanceTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: CashFlowCategoryTransactionsScreen(

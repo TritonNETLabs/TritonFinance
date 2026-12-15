@@ -1,0 +1,35 @@
+apiVersion: v2
+name: triton-finance
+description: Official Helm chart for deploying the Triton Finance Rails app (web + Sidekiq) on Kubernetes with optional HA PostgreSQL (CloudNativePG) and Redis.
+type: application
+# Development defaults only; release packaging stamps the resolved build version.
+version: 0.0.0-dev
+appVersion: "latest"
+
+kubeVersion: ">=1.25.0-0"
+
+home: https://github.com/tritonnetlabs/TritonFinance
+sources:
+  - https://github.com/tritonnetlabs/TritonFinance
+keywords:
+  - rails
+  - sidekiq
+  - personal-finance
+  - cloudnativepg
+  - redis
+maintainers:
+  - name: Triton Finance maintainers
+    url: https://github.com/tritonnetlabs/TritonFinance
+
+# Optional subcharts for turnkey self-hosting
+# Users must `helm repo add` the below repositories before installing this chart.
+dependencies:
+  - name: cloudnative-pg
+    version: "~0.27"
+    repository: "https://cloudnative-pg.github.io/charts"
+    condition: cnpg.enabled
+  - name: redis-operator
+    alias: redisOperator
+    version: "~0.23.0"
+    repository: "https://ot-container-kit.github.io/helm-charts"
+    condition: redisOperator.enabled

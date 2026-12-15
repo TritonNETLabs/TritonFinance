@@ -93,16 +93,16 @@ pub fn grant_server_capability(app: &tauri::AppHandle, origin: &str) {
         .permission("core:event:allow-listen")
         .permission("notification:default");
     if let Err(e) = app.add_capability(capability) {
-        eprintln!("[sure] failed to grant capability for {canonical}: {e}");
+        eprintln!("[triton-finance] failed to grant capability for {canonical}: {e}");
     }
 }
 
 /// Begin SSO in the system browser (so passkeys/WebAuthn work). Generates a
-/// PKCE pair, stashes the verifier + server for the sure://sso/callback handoff,
+/// PKCE pair, stashes the verifier + server for the tritonfinance://sso/callback handoff,
 /// and opens {server}/auth/desktop/{provider}?code_challenge=... in the browser.
 ///
-/// Callable directly (local pages) or via the "sure://start-sso" event (the
-/// remote Sure page can emit events but cannot invoke custom commands).
+/// Callable directly (local pages) or via the "tritonfinance://start-sso" event (the
+/// remote Triton Finance page can emit events but cannot invoke custom commands).
 pub fn begin_sso(app: &tauri::AppHandle, server: String, provider: String) -> Result<(), String> {
     let canonical = normalize_server_url(&server).map_err(|e| e.to_string())?;
     // Only start SSO for a server the user has actually added. This event can be

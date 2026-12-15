@@ -3,7 +3,7 @@ use sha2::{Digest, Sha256};
 
 /// A PKCE (S256) pair. The verifier stays in the desktop app across the browser
 /// round-trip; only the challenge is sent to the server (and on to the IdP), and
-/// only the verifier can redeem the one-time code returned via sure://sso/callback.
+/// only the verifier can redeem the one-time code returned via tritonfinance://sso/callback.
 pub struct Pkce {
     pub verifier: String,
     pub challenge: String,

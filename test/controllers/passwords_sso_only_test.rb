@@ -23,13 +23,13 @@ class PasswordsSsoOnlyTest < ActionDispatch::IntegrationTest
 
     get edit_password_path
     assert_redirected_to root_path
-    assert_equal "Changing your password in Sure is disabled. Please manage your password through your identity provider.", flash[:alert]
+    assert_equal "Changing your password in Triton Finance is disabled. Please manage your password through your identity provider.", flash[:alert]
 
     assert_no_changes -> { @user.reload.password_digest } do
       patch password_path, params: { user: { password_challenge: user_password_test, password: "NewPassword1!", password_confirmation: "NewPassword1!" } }
     end
     assert_redirected_to root_path
-    assert_equal "Changing your password in Sure is disabled. Please manage your password through your identity provider.", flash[:alert]
+    assert_equal "Changing your password in Triton Finance is disabled. Please manage your password through your identity provider.", flash[:alert]
   end
 
   test "regular users stay blocked when the local admin override is enabled" do
@@ -47,7 +47,7 @@ class PasswordsSsoOnlyTest < ActionDispatch::IntegrationTest
   end
 
   test "super admins can change their password under the local admin override" do
-    super_admin = users(:sure_support_staff)
+    super_admin = users(:triton_finance_support_staff)
     sign_in super_admin
     AuthConfig.stubs(:local_login_enabled?).returns(false)
     AuthConfig.stubs(:local_admin_override_enabled?).returns(true)

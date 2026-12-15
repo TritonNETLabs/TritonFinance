@@ -22,7 +22,7 @@ import 'services/connectivity_service.dart';
 import 'services/log_service.dart';
 import 'services/preferences_service.dart';
 import 'services/telemetry_service.dart';
-import 'theme/sure_theme.dart';
+import 'theme/triton_finance_theme.dart';
 import 'l10n/app_localizations.dart';
 import 'package:upgrader/upgrader.dart';
 
@@ -31,7 +31,7 @@ void main() async {
   await ApiConfig.initialize();
 
   // Add initial log entry
-  LogService.instance.info('App', 'Sure app starting...');
+  LogService.instance.info('App', 'Triton Finance app starting...');
 
   // Read the privacy preference before the first frame so money values are
   // never briefly rendered unmasked for a user who enabled "Hide amounts".
@@ -47,14 +47,14 @@ void main() async {
   }
 
   await TelemetryService.instance.initialize(
-    appRunner: () => runApp(SureApp(moneyHidden: moneyHidden)),
+    appRunner: () => runApp(TritonFinanceApp(moneyHidden: moneyHidden)),
   );
 }
 
-class SureApp extends StatelessWidget {
+class TritonFinanceApp extends StatelessWidget {
   // Fail-closed default (masked) for the no-argument path; main() always passes
   // the persisted value explicitly.
-  const SureApp({super.key, this.moneyHidden = true});
+  const TritonFinanceApp({super.key, this.moneyHidden = true});
 
   /// The persisted "hide amounts" state, read before `runApp` (see `main`).
   final bool moneyHidden;
@@ -116,8 +116,8 @@ class SureApp extends StatelessWidget {
           supportedLocales: AppLocalizations.supportedLocales,
           debugShowCheckedModeBanner: false,
           navigatorObservers: TelemetryService.instance.navigatorObservers,
-          theme: SureTheme.light,
-          darkTheme: SureTheme.dark,
+          theme: TritonFinanceTheme.light,
+          darkTheme: TritonFinanceTheme.dark,
           themeMode: themeProvider.themeMode,
           routes: {
             '/config': (context) => const BackendConfigScreen(),
@@ -148,7 +148,7 @@ class _AppWrapperState extends State<AppWrapper> with WidgetsBindingObserver {
   final _upgrader = Upgrader(
     durationUntilAlertAgain: const Duration(days: 7),
     countryCode: 'us',
-    messages: _SureUpgraderMessages(),
+    messages: _TritonFinanceUpgraderMessages(),
   );
 
   @override
@@ -251,7 +251,7 @@ class _AppWrapperState extends State<AppWrapper> with WidgetsBindingObserver {
   }
 
   bool _isSsoCallback(Uri uri) =>
-      uri.scheme == 'sureapp' && uri.host == 'oauth';
+      uri.scheme == 'tritonfinanceapp' && uri.host == 'oauth';
 
   Future<void> _checkBackendConfig() async {
     final hasUrl = await TelemetryService.instance.traceAsync(
@@ -339,7 +339,7 @@ class _AppWrapperState extends State<AppWrapper> with WidgetsBindingObserver {
   }
 }
 
-class _SureUpgraderMessages extends UpgraderMessages {
+class _TritonFinanceUpgraderMessages extends UpgraderMessages {
   @override
   String get title => 'Update available';
 

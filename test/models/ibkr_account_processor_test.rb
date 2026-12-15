@@ -250,7 +250,7 @@ class IbkrAccountProcessorTest < ActiveSupport::TestCase
     assert_nil @account.entries.find_by(external_id: "ibkr_trade_fee_1001"), "the commission is not counted again beside it"
   end
 
-  # Each keeps IBKR's sign: negative there is money out, positive in Sure.
+  # Each keeps IBKR's sign: negative there is money out, positive in Triton Finance.
   test "processor imports withholding tax, interest, fees and payments in lieu" do
     set_cash_transactions(
       cash_row("5001", "Withholding Tax", "-0.38", conid: "265598"),

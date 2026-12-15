@@ -46,7 +46,7 @@ pdf_with_rows:
         notes: ""
   rows_count: 2
 
-sure:
+triton_finance:
   family: dylan_family
-  type: SureImport
+  type: TritonFinanceImport
   status: pending

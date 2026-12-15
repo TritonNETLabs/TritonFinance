@@ -126,7 +126,7 @@ class <%= class_name %>Account::Transactions::Processor
       # TODO: Adjust sign convention based on your provider
       # Most banking APIs use positive amounts for debits (money out)
       # and negative amounts for credits (money in)
-      # Sure convention: positive = money out, negative = money in
+      # Triton Finance convention: positive = money out, negative = money in
       #
       # If your provider uses the opposite convention, negate the amount:
       # amount = -amount

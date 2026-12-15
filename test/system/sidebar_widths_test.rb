@@ -12,7 +12,7 @@ class SidebarWidthsTest < ApplicationSystemTestCase
     users(:family_admin).family.update!(assistant_type: "mcp_only")
     page.driver.browser.manage.window.resize_to(1280, 900)
     visit root_path
-    page.execute_script(%(localStorage.setItem("sure.sidebarWidth.left", "480"); localStorage.setItem("sure.sidebarWidth.right", "560")))
+    page.execute_script(%(localStorage.setItem("triton-finance.sidebarWidth.left", "480"); localStorage.setItem("triton-finance.sidebarWidth.right", "560")))
 
     visit root_path
 
@@ -20,14 +20,14 @@ class SidebarWidthsTest < ApplicationSystemTestCase
     assert_equal kept_widths.first, before_paint_widths.first
     assert_equal "480px", before_paint_widths.first, "the stored width fits once no room is kept for the right sidebar"
   ensure
-    page.execute_script(%(localStorage.removeItem("sure.sidebarWidth.left"); localStorage.removeItem("sure.sidebarWidth.right")))
+    page.execute_script(%(localStorage.removeItem("triton-finance.sidebarWidth.left"); localStorage.removeItem("triton-finance.sidebarWidth.right")))
   end
 
   test "the widths applied before the first paint are the ones the resize controller keeps" do
     page.driver.browser.manage.window.resize_to(1280, 900)
     visit root_path
     # Wider together than the viewport allows with both sidebars open.
-    page.execute_script(%(localStorage.setItem("sure.sidebarWidth.left", "480"); localStorage.setItem("sure.sidebarWidth.right", "560")))
+    page.execute_script(%(localStorage.setItem("triton-finance.sidebarWidth.left", "480"); localStorage.setItem("triton-finance.sidebarWidth.right", "560")))
 
     visit root_path
 
@@ -38,7 +38,7 @@ class SidebarWidthsTest < ApplicationSystemTestCase
     assert_equal kept, before_paint
     assert_operator before_paint.sum(&:to_i), :<, 560 + 480, "the pair was not clamped together"
   ensure
-    page.execute_script(%(localStorage.removeItem("sure.sidebarWidth.left"); localStorage.removeItem("sure.sidebarWidth.right")))
+    page.execute_script(%(localStorage.removeItem("triton-finance.sidebarWidth.left"); localStorage.removeItem("triton-finance.sidebarWidth.right")))
   end
 
   # A visit that leaves the head script unchanged doesn't run it again; a
@@ -47,7 +47,7 @@ class SidebarWidthsTest < ApplicationSystemTestCase
   test "a visit after a window resize on a page without the sidebars starts at widths that fit the window" do
     page.driver.browser.manage.window.resize_to(1600, 1000)
     visit root_path
-    page.execute_script(%(localStorage.setItem("sure.sidebarWidth.left", "480"); localStorage.setItem("sure.sidebarWidth.right", "560")))
+    page.execute_script(%(localStorage.setItem("triton-finance.sidebarWidth.left", "480"); localStorage.setItem("triton-finance.sidebarWidth.right", "560")))
     visit settings_profile_path
     assert_no_selector "[data-controller~='sidebar-resize']", visible: :all
     page.driver.browser.manage.window.resize_to(1280, 900)
@@ -64,7 +64,7 @@ class SidebarWidthsTest < ApplicationSystemTestCase
     assert_not_equal %w[480px 560px], kept, "the narrower window clamps the pair"
     assert_equal kept, page.evaluate_script("window.widthsAtRender"), "the page rendered at the old window's widths"
   ensure
-    page.execute_script(%(localStorage.removeItem("sure.sidebarWidth.left"); localStorage.removeItem("sure.sidebarWidth.right")))
+    page.execute_script(%(localStorage.removeItem("triton-finance.sidebarWidth.left"); localStorage.removeItem("triton-finance.sidebarWidth.right")))
   end
 
   test "a visit after a resize keeps the sidebar at its new width instead of sliding back to it" do
@@ -102,7 +102,7 @@ class SidebarWidthsTest < ApplicationSystemTestCase
     assert samples.any? { |sample| sample["afterRender"] }, "no frame of the destination page was sampled"
     assert_equal [ resized ], samples.map { |sample| sample["width"] }.uniq, "the sidebar changed width across the visit"
   ensure
-    page.execute_script(%(localStorage.removeItem("sure.sidebarWidth.left"); localStorage.removeItem("sure.sidebarWidth.right")))
+    page.execute_script(%(localStorage.removeItem("triton-finance.sidebarWidth.left"); localStorage.removeItem("triton-finance.sidebarWidth.right")))
   end
 
   private
@@ -113,7 +113,7 @@ class SidebarWidthsTest < ApplicationSystemTestCase
     def before_paint_widths
       page.evaluate_script(<<~JS)
         (() => {
-          const script = Array.from(document.head.querySelectorAll("script")).find((s) => s.textContent.includes("sure.sidebarWidth."))
+          const script = Array.from(document.head.querySelectorAll("script")).find((s) => s.textContent.includes("triton-finance.sidebarWidth."))
           const set = {}
           new Function("document", script.textContent)({ documentElement: { style: { setProperty: (name, value) => { set[name] = value } } } })
           return ["left", "right"].map((side) => set["--" + side + "-sidebar-width"])

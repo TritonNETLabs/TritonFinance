@@ -293,7 +293,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "cash account card, deposit and withdrawal activity carries no activity label under any locale" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     I18n.with_locale(:nl) do
       cash_account.update!(raw_timeline_payload: [
         deposit_event.merge(id: "evt_cash_dep_nl"),
@@ -304,7 +304,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     end
 
     %w[evt_cash_dep_nl evt_cash_wd_nl evt_cash_card_nl].each do |id|
-      assert_nil cash_sure.entries.find_by!(external_id: "trade_republic_event_#{id}").transaction.investment_activity_label, id
+      assert_nil cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_#{id}").transaction.investment_activity_label, id
     end
   end
 
@@ -537,7 +537,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "a pre-determined tax base debit books on the linked cash account only" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     event = {
       id: "evt_tax_base_linked", timestamp: "2024-01-05T05:00:00.000+0000", eventType: "PRE_DETERMINED_TAX_BASE",
       title: "STOXX Global Dividend 100 EUR (Dist)", subtitle: "Pre-Determined Tax Base", status: "EXECUTED",
@@ -549,7 +549,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_equal BigDecimal("12.34"), Entry.find_by!(account: cash_sure, external_id: "trade_republic_event_evt_tax_base_linked").amount
+    assert_equal BigDecimal("12.34"), Entry.find_by!(account: cash_triton_finance, external_id: "trade_republic_event_evt_tax_base_linked").amount
     assert_not Entry.exists?(account: @account, external_id: "trade_republic_event_evt_tax_base_linked")
   end
 
@@ -843,7 +843,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "saveback imports as a portfolio trade and never as a cash transaction when split" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
 
     saveback = saveback_event
     @tr_account.update!(raw_timeline_payload: [ saveback ])
@@ -863,11 +863,11 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     assert_in_delta BigDecimal("3.74"), trade.entryable.qty * trade.entryable.price, BigDecimal("0.01")
     assert_equal "SAVEBACK_AGGREGATE", trade.entryable.extra.dig("trade_republic", "event_type")
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_saveback")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_saveback")
   end
 
   test "a stock bonus imports as a portfolio trade without a cash leg" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
 
     bonus = stock_bonus_event
     @tr_account.update!(raw_timeline_payload: [ bonus ])
@@ -885,12 +885,12 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     assert_in_delta BigDecimal("10.04"), trade.entryable.qty * trade.entryable.price, BigDecimal("0.01")
     assert_equal "ACQUISITION_TRADE_PERK", trade.entryable.extra.dig("trade_republic", "event_type")
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_stock_bonus")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_stock_bonus")
     assert_not @account.entries.exists?(external_id: "trade_republic_settlement_evt_stock_bonus")
   end
 
   test "a securities transfer in imports as a portfolio trade without a cash leg" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
 
     transfer = securities_transfer_event(id: "evt_tr_in", event_type: "SSP_SECURITIES_TRANSFER_INCOMING", quantity: "10")
     @tr_account.update!(raw_timeline_payload: [ transfer ])
@@ -910,11 +910,11 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     assert_in_delta BigDecimal("451.20"), trade.entryable.qty * trade.entryable.price, BigDecimal("0.01")
     assert_equal "SSP_SECURITIES_TRANSFER_INCOMING", trade.entryable.extra.dig("trade_republic", "event_type")
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_tr_in")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_tr_in")
   end
 
   test "a securities transfer out imports as a negative portfolio trade without a cash leg" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
 
     transfer = securities_transfer_event(id: "evt_tr_out", event_type: "SSP_SECURITIES_TRANSFER_OUTGOING", quantity: "-10")
     @tr_account.update!(raw_timeline_payload: [ transfer ])
@@ -933,7 +933,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     assert_in_delta BigDecimal("451.20"), trade.entryable.qty.abs * trade.entryable.price, BigDecimal("0.01")
     assert_equal "SSP_SECURITIES_TRANSFER_OUTGOING", trade.entryable.extra.dig("trade_republic", "event_type")
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_tr_out")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_tr_out")
   end
 
   test "an older securities transfer is logged once with its reason and not imported" do
@@ -998,8 +998,8 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "an older securities transfer removes what an earlier sync booked for it, unless the user protected it" do
-    cash_account, cash_sure = create_linked_cash_account!
-    adapter = Account::ProviderImportAdapter.new(cash_sure)
+    cash_account, cash_triton_finance = create_linked_cash_account!
+    adapter = Account::ProviderImportAdapter.new(cash_triton_finance)
     booked = %w[evt_old_booked evt_old_protected].map do |event_id|
       adapter.import_transaction(
         external_id: "trade_republic_event_#{event_id}", amount: BigDecimal("450.00"), currency: "EUR",
@@ -1015,12 +1015,12 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_old_booked")
-    assert Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_old_protected")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_old_booked")
+    assert Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_old_protected")
   end
 
   test "a non-importable event keeps the cash leg and counterpart of a trade the user protected" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     buy = order_execution_detail(event_id: "evt_protected_trade", quantity: "2.0", isin: "IE00B5BMR087", amount: "1024.92")
     @tr_account.update!(raw_timeline_payload: [ buy ])
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
@@ -1032,12 +1032,12 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
     assert @account.entries.exists?(external_id: "trade_republic_event_evt_protected_trade")
-    assert cash_sure.entries.exists?(external_id: "trade_republic_event_evt_protected_trade")
+    assert cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_protected_trade")
     assert @account.entries.exists?(external_id: "trade_republic_settlement_evt_protected_trade")
   end
 
   test "a non-importable event keeps the cash leg until the portfolio pass has removed the trade" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     buy = order_execution_detail(event_id: "evt_pending_trade", quantity: "2.0", isin: "IE00B5BMR087", amount: "1024.92")
     @tr_account.update!(raw_timeline_payload: [ buy ])
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
@@ -1047,14 +1047,14 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     # The portfolio pass did not run (or failed): the trade is still there.
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert cash_sure.entries.exists?(external_id: "trade_republic_event_evt_pending_trade")
+    assert cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_pending_trade")
     assert @account.entries.exists?(external_id: "trade_republic_settlement_evt_pending_trade")
 
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
     assert_not @account.entries.exists?(external_id: "trade_republic_event_evt_pending_trade")
-    assert_not cash_sure.entries.exists?(external_id: "trade_republic_event_evt_pending_trade")
+    assert_not cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_pending_trade")
     assert_not @account.entries.exists?(external_id: "trade_republic_settlement_evt_pending_trade")
   end
 
@@ -1086,7 +1086,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "Private Markets bonus units import as a portfolio trade without a cash leg" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     @tr_account.update!(raw_timeline_payload: [ private_markets_event(id: "evt_pm_buy", subtitle: "Buy Order", quantity: "20.0", amount: "2001.0"), private_markets_event ])
 
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
@@ -1098,40 +1098,40 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     # value stays in the price for the cost basis.
     assert_equal 0, bonus.amount
     assert_in_delta BigDecimal("20.0"), bonus.entryable.qty * bonus.entryable.price, BigDecimal("0.01")
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_pm_bonus")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_pm_bonus")
     assert_not @account.entries.exists?(external_id: "trade_republic_settlement_evt_pm_bonus")
 
     # The order the bonus belongs to still settles against cash.
-    assert_equal BigDecimal("2001.0"), cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_pm_buy").amount
+    assert_equal BigDecimal("2001.0"), cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_pm_buy").amount
     assert @account.entries.exists?(external_id: "trade_republic_settlement_evt_pm_buy")
   end
 
   test "removes the cash leg an earlier sync booked for Private Markets bonus units" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     # Earlier syncs settled the bonus like the order it belongs to.
     @tr_account.update!(raw_timeline_payload: [ private_markets_event(subtitle: "Buy Order") ])
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
-    assert cash_sure.entries.exists?(external_id: "trade_republic_event_evt_pm_bonus")
+    assert cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_pm_bonus")
     assert @account.entries.exists?(external_id: "trade_republic_settlement_evt_pm_bonus")
 
     @tr_account.update!(raw_timeline_payload: [ private_markets_event ])
     # Until the portfolio pass rebooks the trade without cash (it runs first,
     # but can fail), the cash leg stays so the portfolio's cash nets to zero.
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
-    assert cash_sure.entries.exists?(external_id: "trade_republic_event_evt_pm_bonus")
+    assert cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_pm_bonus")
     assert @account.entries.exists?(external_id: "trade_republic_settlement_evt_pm_bonus")
 
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
     assert_equal 0, find_trade("trade_republic_event_evt_pm_bonus").amount
-    assert_not cash_sure.entries.exists?(external_id: "trade_republic_event_evt_pm_bonus")
+    assert_not cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_pm_bonus")
     assert_not @account.entries.exists?(external_id: "trade_republic_settlement_evt_pm_bonus")
   end
 
   test "round up imports as a portfolio trade and a cash outflow when split" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
 
     round_up = round_up_event
     @tr_account.update!(raw_timeline_payload: [ round_up ])
@@ -1147,7 +1147,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     assert_equal BigDecimal("0.40"), trade.amount
     assert_equal "SPARE_CHANGE_AGGREGATE", trade.entryable.extra.dig("trade_republic", "event_type")
 
-    cash_entry = Entry.find_by(account: cash_sure, external_id: "trade_republic_event_evt_round_up")
+    cash_entry = Entry.find_by(account: cash_triton_finance, external_id: "trade_republic_event_evt_round_up")
     assert_not_nil cash_entry
     assert_equal "Transaction", cash_entry.entryable_type
     assert_equal BigDecimal("0.40"), cash_entry.amount
@@ -1162,7 +1162,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "round up and saveback remain idempotent across repeated processing" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     events = [ saveback_event, round_up_event ]
 
     @tr_account.update!(raw_timeline_payload: events)
@@ -1172,18 +1172,18 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
     assert_difference -> { @account.entries.where(source: "trade_republic").count }, 0 do
-      assert_difference -> { cash_sure.entries.where(source: "trade_republic").count }, 0 do
+      assert_difference -> { cash_triton_finance.entries.where(source: "trade_republic").count }, 0 do
         TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
         TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
       end
     end
 
     assert_equal 2, @account.entries.where(entryable_type: "Trade", source: "trade_republic").count
-    assert_equal 1, cash_sure.entries.where(entryable_type: "Transaction", source: "trade_republic").count
+    assert_equal 1, cash_triton_finance.entries.where(entryable_type: "Transaction", source: "trade_republic").count
   end
 
   test "incomplete saveback details are skipped on portfolio and never become cash" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     incomplete = saveback_event.deep_merge(detail: { isin: nil, quantity: nil })
 
     @tr_account.update!(raw_timeline_payload: [ incomplete ])
@@ -1195,11 +1195,11 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     end
 
     assert_not Entry.exists?(account: @account, external_id: "trade_republic_event_evt_saveback")
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_saveback")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_saveback")
   end
 
   test "incomplete round up details still import cash but skip the portfolio trade" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     incomplete = round_up_event.deep_merge(detail: { isin: nil, quantity: nil })
 
     @tr_account.update!(raw_timeline_payload: [ incomplete ])
@@ -1210,7 +1210,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     assert_not Entry.exists?(account: @account, external_id: "trade_republic_event_evt_round_up")
 
-    cash_entry = Entry.find_by(account: cash_sure, external_id: "trade_republic_event_evt_round_up")
+    cash_entry = Entry.find_by(account: cash_triton_finance, external_id: "trade_republic_event_evt_round_up")
     assert_not_nil cash_entry
     assert_equal BigDecimal("0.40"), cash_entry.amount
     assert_equal "Buy", cash_entry.transaction.investment_activity_label
@@ -1272,28 +1272,28 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
       currency: "EUR",
       raw_timeline_payload: [ saveback_event, round_up_event ]
     )
-    cash_sure = @family.accounts.create!(
+    cash_triton_finance = @family.accounts.create!(
       name: "Trade Republic Cash Only",
       balance: 0,
       cash_balance: 0,
       currency: "EUR",
       accountable: Depository.new
     )
-    cash_provider.ensure_account_provider!(cash_sure)
+    cash_provider.ensure_account_provider!(cash_triton_finance)
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_provider.reload).process
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_saveback")
-    cash_entry = Entry.find_by(account: cash_sure, external_id: "trade_republic_event_evt_round_up")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_saveback")
+    cash_entry = Entry.find_by(account: cash_triton_finance, external_id: "trade_republic_event_evt_round_up")
     assert_not_nil cash_entry
     assert_equal BigDecimal("0.40"), cash_entry.amount
   end
 
   test "reconciles unprotected legacy saveback cash transactions" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     saveback = saveback_event
 
-    Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_saveback",
       amount: BigDecimal("3.74"),
       currency: "EUR",
@@ -1318,14 +1318,14 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
     assert Entry.exists?(account: @account, external_id: "trade_republic_event_evt_saveback", entryable_type: "Trade")
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_saveback")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_saveback")
   end
 
   test "keeps legacy saveback cash until the portfolio trade is imported" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     incomplete = saveback_event.deep_merge(detail: { isin: nil, quantity: nil })
 
-    Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_saveback",
       amount: BigDecimal("3.74"),
       currency: "EUR",
@@ -1350,14 +1350,14 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
     assert_not Entry.exists?(account: @account, external_id: "trade_republic_event_evt_saveback")
-    assert Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_saveback", entryable_type: "Transaction")
+    assert Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_saveback", entryable_type: "Transaction")
   end
 
   test "preserves protected legacy saveback cash transactions during reconciliation" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     saveback = saveback_event
 
-    entry = Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    entry = Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_saveback",
       amount: BigDecimal("3.74"),
       currency: "EUR",
@@ -1383,12 +1383,12 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_saveback")
+    assert Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_saveback")
     assert entry.reload.user_modified?
   end
 
   test "a linked Crypto account takes crypto trades and their settlements from the portfolio" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     stock = order_execution_detail(event_id: "evt_stock", quantity: "1", isin: "US0378331005", amount: "150.00")
       .deep_merge(detail: { signed_amount: -150.0 })
     bitcoin = order_execution_detail(event_id: "evt_btc", quantity: "0.000134", isin: "XF000BTC0017", amount: "11.00")
@@ -1397,21 +1397,21 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     process_all(@tr_account, cash_account)
     assert @account.entries.exists?(external_id: "trade_republic_settlement_evt_btc")
 
-    crypto_account, crypto_sure = create_linked_crypto_account!
+    crypto_account, crypto_triton_finance = create_linked_crypto_account!
     process_all(@tr_account, crypto_account, cash_account)
 
     assert_equal %w[trade_republic_event_evt_stock trade_republic_settlement_evt_stock],
       @account.entries.order(:external_id).pluck(:external_id)
     assert_equal 0, @account.entries.sum(:amount)
 
-    crypto_trade = crypto_sure.entries.find_by!(external_id: "trade_republic_event_evt_btc")
+    crypto_trade = crypto_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_btc")
     assert_equal BigDecimal("11.0"), crypto_trade.amount
-    counterpart = crypto_sure.entries.find_by!(external_id: "trade_republic_settlement_evt_btc")
-    settlement = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_btc")
+    counterpart = crypto_triton_finance.entries.find_by!(external_id: "trade_republic_settlement_evt_btc")
+    settlement = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_btc")
     assert_equal counterpart.transaction, settlement.transaction.transfer.inflow_transaction
-    assert_equal 0, crypto_sure.entries.sum(:amount)
+    assert_equal 0, crypto_triton_finance.entries.sum(:amount)
 
-    assert_no_difference [ -> { crypto_sure.entries.count }, -> { @account.entries.count }, -> { Transfer.count } ] do
+    assert_no_difference [ -> { crypto_triton_finance.entries.count }, -> { @account.entries.count }, -> { Transfer.count } ] do
       process_all(@tr_account, crypto_account, cash_account)
     end
   end
@@ -1422,26 +1422,26 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     edited = find_trade("trade_republic_event_evt_btc")
     edited.update!(user_modified: true)
 
-    crypto_account, crypto_sure = create_linked_crypto_account!
+    crypto_account, crypto_triton_finance = create_linked_crypto_account!
     process_all(@tr_account, crypto_account)
 
     assert @account.entries.exists?(edited.id)
-    assert_not crypto_sure.entries.exists?
+    assert_not crypto_triton_finance.entries.exists?
   end
 
   test "a crypto trade with an edited settlement counterpart stays on the portfolio" do
-    cash_account, _cash_sure = create_linked_cash_account!
+    cash_account, _cash_triton_finance = create_linked_cash_account!
     bitcoin = order_execution_detail(event_id: "evt_btc", quantity: "0.000134", isin: "XF000BTC0017", amount: "11.00")
       .deep_merge(detail: { signed_amount: -11.0 })
     @tr_account.update!(raw_timeline_payload: [ bitcoin ])
     process_all(@tr_account, cash_account)
     @account.entries.find_by!(external_id: "trade_republic_settlement_evt_btc").update!(user_modified: true)
 
-    crypto_account, crypto_sure = create_linked_crypto_account!
+    crypto_account, crypto_triton_finance = create_linked_crypto_account!
     process_all(@tr_account, crypto_account, cash_account)
 
     assert find_trade("trade_republic_event_evt_btc")
-    assert_not crypto_sure.entries.exists?
+    assert_not crypto_triton_finance.entries.exists?
   end
 
   test "trades of a position listed under crypto go to the Crypto account whatever its ISIN" do
@@ -1451,18 +1451,18 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     coin = order_execution_detail(event_id: "evt_coin", quantity: "1", isin: "XS0000000001", amount: "10.00")
     @tr_account.update!(raw_timeline_payload: [ coin ])
 
-    crypto_account, crypto_sure = create_linked_crypto_account!
+    crypto_account, crypto_triton_finance = create_linked_crypto_account!
     process_all(@tr_account, crypto_account)
 
     assert_not find_trade("trade_republic_event_evt_coin")
-    assert crypto_sure.entries.exists?(external_id: "trade_republic_event_evt_coin")
+    assert crypto_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_coin")
   end
 
   test "trades of a closed crypto position stay on the Crypto account" do
     crypto_position = { "isin" => "XS0000000001", "name" => "Some Coin", "category" => "crypto_wallet", "quantity" => "1", "price" => "10" }
     coin = order_execution_detail(event_id: "evt_coin", quantity: "1", isin: "XS0000000001", amount: "10.00")
     @tr_account.update!(raw_positions_payload: [ crypto_position ], raw_timeline_payload: [ coin ])
-    crypto_account, crypto_sure = create_linked_crypto_account!
+    crypto_account, crypto_triton_finance = create_linked_crypto_account!
     process_all(@tr_account, crypto_account)
 
     @tr_account.update!(raw_positions_payload: [])
@@ -1470,7 +1470,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     assert_not find_trade("trade_republic_event_evt_coin")
 
     process_all(crypto_account)
-    assert crypto_sure.entries.exists?(external_id: "trade_republic_event_evt_coin")
+    assert crypto_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_coin")
   end
 
   test "crypto trades stay on the portfolio while the Crypto account is unlinked" do
@@ -1482,7 +1482,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "a sale's cash leg uses the detail total when the timeline amount differs" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     # A sale with withheld tax (#4057): the timeline list says 81.33, while the
     # detail total and the account statement say 80.87.
     sell = net_sale_event(detail_amount: "80.87")
@@ -1494,7 +1494,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     end
 
     assert_equal BigDecimal("-80.87"), find_trade("trade_republic_event_evt_net_sell").amount
-    assert_equal BigDecimal("-80.87"), cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_net_sell").amount
+    assert_equal BigDecimal("-80.87"), cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_net_sell").amount
     assert_equal BigDecimal("80.87"), @account.entries.find_by!(external_id: "trade_republic_settlement_evt_net_sell").amount
     assert_equal 0, @account.entries.sum(:amount)
 
@@ -1508,24 +1508,24 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "a sale booked before its detail arrived is corrected to the detail total" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     # Without the detail, the amount is the timeline list amount.
     @tr_account.update!(raw_timeline_payload: [ net_sale_event(detail_amount: "81.33") ])
 
     assert_no_difference -> { DebugLogEntry.where(message: SETTLEMENT_MISMATCH_MESSAGE).count } do
       TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
     end
-    assert_equal BigDecimal("-81.33"), cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_net_sell").amount
+    assert_equal BigDecimal("-81.33"), cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_net_sell").amount
 
     @tr_account.update!(raw_timeline_payload: [ net_sale_event(detail_amount: "80.87") ])
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_equal BigDecimal("-80.87"), cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_net_sell").amount
-    assert_equal 1, cash_sure.entries.where(external_id: "trade_republic_event_evt_net_sell").count
+    assert_equal BigDecimal("-80.87"), cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_net_sell").amount
+    assert_equal 1, cash_triton_finance.entries.where(external_id: "trade_republic_event_evt_net_sell").count
   end
 
   test "split accounts settle buys and sells against the cash account" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     buy = order_execution_detail(event_id: "evt_settle_buy", quantity: "2.0", isin: "IE00B5BMR087", amount: "1024.92")
       .deep_merge(title: "Core S&P 500 USD (Acc)", subtitle: "Buy Order", detail: { signed_amount: -1024.92, fees: "1.0", price: "511.96" })
     sell = order_execution_detail(event_id: "evt_settle_sell", quantity: "-1.0", isin: "IE00B5BMR087", amount: "529.00")
@@ -1538,14 +1538,14 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     assert_equal BigDecimal("1024.92"), find_trade("trade_republic_event_evt_settle_buy").amount
     assert_equal 2, @account.entries.where(entryable_type: "Transaction").count
 
-    buy_cash = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_settle_buy")
+    buy_cash = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_settle_buy")
     assert_equal BigDecimal("1024.92"), buy_cash.amount
     assert_equal "Core S&P 500 USD (Acc)", buy_cash.name
     assert_equal "Buy", buy_cash.transaction.investment_activity_label
     assert_equal "investment_contribution", buy_cash.transaction.kind
     assert_nil buy_cash.transaction.category_id
 
-    sell_cash = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_settle_sell")
+    sell_cash = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_settle_sell")
     assert_equal BigDecimal("-529.0"), sell_cash.amount
     assert_equal "Sell", sell_cash.transaction.investment_activity_label
     assert_equal "funds_movement", sell_cash.transaction.kind
@@ -1554,7 +1554,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     buy_counterpart = @account.entries.find_by!(external_id: "trade_republic_settlement_evt_settle_buy")
     assert_equal BigDecimal("-1024.92"), buy_counterpart.amount
     assert_equal buy_cash.date, buy_counterpart.date
-    assert_equal "Transfer from #{cash_sure.name}", buy_counterpart.name
+    assert_equal "Transfer from #{cash_triton_finance.name}", buy_counterpart.name
     assert_equal "funds_movement", buy_counterpart.transaction.kind
     assert_equal "Transfer", buy_counterpart.transaction.investment_activity_label
     buy_transfer = buy_cash.transaction.transfer
@@ -1564,7 +1564,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     sell_counterpart = @account.entries.find_by!(external_id: "trade_republic_settlement_evt_settle_sell")
     assert_equal BigDecimal("529.0"), sell_counterpart.amount
-    assert_equal "Transfer to #{cash_sure.name}", sell_counterpart.name
+    assert_equal "Transfer to #{cash_triton_finance.name}", sell_counterpart.name
     sell_transfer = sell_cash.transaction.transfer
     assert_equal sell_cash.transaction, sell_transfer.inflow_transaction
     assert_equal sell_counterpart.transaction, sell_transfer.outflow_transaction
@@ -1573,7 +1573,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     # portfolio's own cash stays at zero.
     assert_equal 0, @account.entries.sum(:amount)
 
-    assert_no_difference [ -> { cash_sure.entries.count }, -> { @account.entries.count }, -> { Transfer.count } ] do
+    assert_no_difference [ -> { cash_triton_finance.entries.count }, -> { @account.entries.count }, -> { Transfer.count } ] do
       TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
       TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
     end
@@ -1581,13 +1581,13 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "settlement counterpart is removed with its trade and never relinked after the user unlinks it" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     buy = order_execution_detail(event_id: "evt_counterpart", quantity: "2.0", isin: "IE00B5BMR087", amount: "1024.92")
     @tr_account.update!(raw_timeline_payload: [ buy ])
 
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
-    cash_entry = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_counterpart")
+    cash_entry = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_counterpart")
     counterpart = @account.entries.find_by!(external_id: "trade_republic_settlement_evt_counterpart")
 
     cash_entry.transaction.transfer.reject!
@@ -1600,23 +1600,23 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
     assert_not @account.entries.exists?(external_id: "trade_republic_settlement_evt_counterpart")
-    assert_not cash_sure.entries.exists?(external_id: "trade_republic_event_evt_counterpart")
+    assert_not cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_counterpart")
   end
 
   test "cash settlement without a portfolio trade books no counterpart" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     buy = order_execution_detail(event_id: "evt_no_trade", quantity: "2.0", isin: "IE00B5BMR087", amount: "1024.92")
     @tr_account.update!(raw_timeline_payload: [ buy ])
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    cash_entry = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_no_trade")
+    cash_entry = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_no_trade")
     assert_nil cash_entry.transaction.transfer
     assert_not @account.entries.exists?(external_id: "trade_republic_settlement_evt_no_trade")
   end
 
   test "cash settlement in another currency than the portfolio books no counterpart" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     buy = order_execution_detail(event_id: "evt_other_currency", quantity: "2.0", isin: "IE00B5BMR087", amount: "1024.92")
     @tr_account.update!(raw_timeline_payload: [ buy ])
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
@@ -1626,69 +1626,69 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
       TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
     end
 
-    cash_entry = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_other_currency")
+    cash_entry = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_other_currency")
     assert_nil cash_entry.transaction.transfer
     assert_not @account.entries.exists?(external_id: "trade_republic_settlement_evt_other_currency")
   end
 
   test "cash settlement is skipped when the trade direction is unknown" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     event = order_execution_detail(event_id: "evt_settle_unknown", quantity: nil, isin: "IE00B5BMR087", amount: "1024.92")
     @tr_account.update!(raw_timeline_payload: [ event ])
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_not cash_sure.entries.exists?(external_id: "trade_republic_event_evt_settle_unknown")
+    assert_not cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_settle_unknown")
   end
 
   test "cash settlement is removed when Trade Republic deletes the trade" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     buy = order_execution_detail(event_id: "evt_settle_deleted", quantity: "2.0", isin: "IE00B5BMR087", amount: "1024.92")
     @tr_account.update!(raw_timeline_payload: [ buy ])
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
-    assert cash_sure.entries.exists?(external_id: "trade_republic_event_evt_settle_deleted")
+    assert cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_settle_deleted")
 
     @tr_account.update!(raw_timeline_payload: [ buy.merge(deleted: true) ])
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_not cash_sure.entries.exists?(external_id: "trade_republic_event_evt_settle_deleted")
+    assert_not cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_settle_deleted")
   end
 
   test "a stale cash snapshot does not hide a trade deleted on the portfolio" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     buy = order_execution_detail(event_id: "evt_settle_stale", quantity: "2.0", isin: "IE00B5BMR087", amount: "1024.92")
     @tr_account.update!(raw_timeline_payload: [ buy ])
     cash_account.update!(raw_timeline_payload: [ buy ])
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
-    assert cash_sure.entries.exists?(external_id: "trade_republic_event_evt_settle_stale")
+    assert cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_settle_stale")
 
     @tr_account.update!(raw_timeline_payload: [ buy.merge(deleted: true) ])
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_not cash_sure.entries.exists?(external_id: "trade_republic_event_evt_settle_stale")
+    assert_not cash_triton_finance.entries.exists?(external_id: "trade_republic_event_evt_settle_stale")
   end
 
   test "cash account deposits are standard transactions, not transfers or investment contributions" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     wallet_top_up = deposit_event.merge(id: "evt_google_pay", eventType: "PAYMENT_INBOUND_GOOGLE_PAY", title: "Cash in")
     bank_credit = deposit_event.merge(id: "evt_bank_credit", eventType: "BANK_TRANSACTION_INCOMING", title: "Employer")
     cash_account.update!(raw_timeline_payload: [ wallet_top_up, bank_credit ])
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    top_up = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_google_pay").transaction
+    top_up = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_google_pay").transaction
     assert_equal "standard", top_up.kind
     assert_nil top_up.category_id
 
-    credit = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_bank_credit").transaction
+    credit = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_bank_credit").transaction
     assert_equal "standard", credit.kind
     assert_nil credit.category_id
   end
 
   test "resets deposits that earlier syncs stored as investment contributions" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     category = @family.investment_contributions_category
-    legacy = Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    legacy = Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_legacy_dep",
       amount: BigDecimal("-500.00"),
       currency: "EUR",
@@ -1714,9 +1714,9 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "keeps a rule-assigned category and label on a deposit that earlier syncs stored as an investment contribution" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     category = @family.investment_contributions_category
-    legacy = Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    legacy = Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_rule_legacy",
       amount: BigDecimal("-500.00"),
       currency: "EUR",
@@ -1741,8 +1741,8 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "resets payments that earlier syncs stored as fund movements" do
-    cash_account, cash_sure = create_linked_cash_account!
-    adapter = Account::ProviderImportAdapter.new(cash_sure)
+    cash_account, cash_triton_finance = create_linked_cash_account!
+    adapter = Account::ProviderImportAdapter.new(cash_triton_finance)
     deposit = adapter.import_transaction(
       external_id: "trade_republic_event_evt_legacy_in", amount: BigDecimal("-2000.00"), currency: "EUR",
       date: Date.parse("2026-08-01"), name: "Niels Eulink", source: "trade_republic", kind: "funds_movement"
@@ -1764,9 +1764,9 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "keeps fund movements of matched transfers, edited rows and sale settlements" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     bank = @family.accounts.create!(name: "Bank", balance: 0, currency: "EUR", accountable: Depository.new)
-    adapter = Account::ProviderImportAdapter.new(cash_sure)
+    adapter = Account::ProviderImportAdapter.new(cash_triton_finance)
     matched = adapter.import_transaction(
       external_id: "trade_republic_event_evt_matched", amount: BigDecimal("-2000.00"), currency: "EUR",
       date: Date.parse("2026-08-01"), name: "Cash in", source: "trade_republic", kind: "funds_movement"
@@ -1792,12 +1792,12 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     assert_equal "funds_movement", matched.transaction.reload.kind
     assert_equal "funds_movement", edited.transaction.reload.kind
-    assert_equal "funds_movement", cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_sell_keep").transaction.kind
+    assert_equal "funds_movement", cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_sell_keep").transaction.kind
   end
 
   test "keeps the settlement kind on a sale that earlier syncs stored as an investment contribution" do
-    cash_account, cash_sure = create_linked_cash_account!
-    legacy = Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    cash_account, cash_triton_finance = create_linked_cash_account!
+    legacy = Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_legacy_sell", amount: BigDecimal("-150.00"), currency: "EUR",
       date: Date.parse("2026-08-01"), name: "Apple", source: "trade_republic", kind: "investment_contribution"
     )
@@ -1811,7 +1811,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "a standard deposit is matched to the bank transfer that funded it" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     bank = @family.accounts.create!(name: "Bank", balance: 0, currency: "EUR", accountable: Depository.new)
     bank_outflow = bank.entries.create!(
       name: "To Trade Republic", amount: 2000, currency: "EUR", date: Date.parse("2026-08-01"),
@@ -1824,7 +1824,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     @family.auto_match_transfers!
 
-    deposit = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_funded").transaction
+    deposit = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_funded").transaction
     assert_equal bank_outflow.transaction, deposit.transfer&.outflow_transaction
     assert_equal "standard", deposit.reload.kind
 
@@ -1834,14 +1834,14 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "keeps a rule-assigned investment contributions category and label on cash account deposits" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     category = @family.investment_contributions_category
     cash_account.update!(raw_timeline_payload: [
       deposit_event.merge(id: "evt_rule_dep", eventType: "BANK_TRANSACTION_INCOMING", title: "Employer")
     ])
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    transaction = cash_sure.entries.find_by!(external_id: "trade_republic_event_evt_rule_dep").transaction
+    transaction = cash_triton_finance.entries.find_by!(external_id: "trade_republic_event_evt_rule_dep").transaction
     assert_equal "standard", transaction.kind
     assert transaction.enrich_attribute(:category_id, category.id, source: "rule")
     assert transaction.enrich_attribute(:investment_activity_label, "Contribution", source: "rule")
@@ -1856,7 +1856,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "savings-plan invoice imports as a portfolio trade and a cash outflow" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     event = savings_plan_invoice_event
 
     @tr_account.update!(raw_timeline_payload: [ event ])
@@ -1873,13 +1873,13 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     assert_equal BigDecimal("25.00"), trade.amount
     assert_equal "SAVINGS_PLAN_INVOICE_CREATED", trade.entryable.extra.dig("trade_republic", "event_type")
 
-    cash_entry = Entry.find_by!(account: cash_sure, external_id: "trade_republic_event_evt_savings_plan")
+    cash_entry = Entry.find_by!(account: cash_triton_finance, external_id: "trade_republic_event_evt_savings_plan")
     assert_equal "Transaction", cash_entry.entryable_type
     assert_equal BigDecimal("25.00"), cash_entry.amount
   end
 
   test "savings-plan invoice remains idempotent across repeated processing" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     event = savings_plan_invoice_event
 
     @tr_account.update!(raw_timeline_payload: [ event ])
@@ -1889,14 +1889,14 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
     assert_difference -> { @account.entries.where(source: "trade_republic").count }, 0 do
-      assert_difference -> { cash_sure.entries.where(source: "trade_republic").count }, 0 do
+      assert_difference -> { cash_triton_finance.entries.where(source: "trade_republic").count }, 0 do
         TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
         TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
       end
     end
 
     assert_equal 1, @account.entries.where(entryable_type: "Trade", source: "trade_republic").count
-    assert_equal 1, cash_sure.entries.where(entryable_type: "Transaction", source: "trade_republic").count
+    assert_equal 1, cash_triton_finance.entries.where(entryable_type: "Transaction", source: "trade_republic").count
   end
 
   test "savings-plan invoice duplicated by an execution event imports once" do
@@ -1954,7 +1954,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "executed card payments import while declined cards are skipped" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     cash_account.update!(raw_timeline_payload: [
       {
         id: "evt_card_ok",
@@ -1978,12 +1978,12 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_card_ok")
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_card_declined")
+    assert Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_card_ok")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_card_declined")
   end
 
   test "blank status with declined subtitle skips import without matching security titles" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     cash_account.update!(raw_timeline_payload: [
       {
         id: "evt_subtitle_declined",
@@ -2007,13 +2007,13 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_subtitle_declined")
-    assert Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_title_cancel_ok")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_subtitle_declined")
+    assert Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_title_cancel_ok")
   end
 
   test "blank status declined subtitle keeps prior imports" do
-    cash_account, cash_sure = create_linked_cash_account!
-    Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    cash_account, cash_triton_finance = create_linked_cash_account!
+    Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_later_declined",
       amount: BigDecimal("12.00"),
       currency: "EUR",
@@ -2037,12 +2037,12 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
       TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
     end
 
-    assert Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_later_declined")
+    assert Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_later_declined")
   end
 
   test "hidden events remove unprotected prior imports" do
-    cash_account, cash_sure = create_linked_cash_account!
-    Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    cash_account, cash_triton_finance = create_linked_cash_account!
+    Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_card_hidden",
       amount: BigDecimal("12.00"),
       currency: "EUR",
@@ -2064,12 +2064,12 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_card_hidden")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_card_hidden")
   end
 
   test "deleted financial events are skipped and unprotected prior imports are removed" do
-    cash_account, cash_sure = create_linked_cash_account!
-    Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    cash_account, cash_triton_finance = create_linked_cash_account!
+    Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_card_deleted",
       amount: BigDecimal("12.00"),
       currency: "EUR",
@@ -2091,12 +2091,12 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_card_deleted")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_card_deleted")
   end
 
   test "hidden financial events are skipped and unprotected prior imports are removed" do
-    cash_account, cash_sure = create_linked_cash_account!
-    Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    cash_account, cash_triton_finance = create_linked_cash_account!
+    Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_card_hidden",
       amount: BigDecimal("12.00"),
       currency: "EUR",
@@ -2118,7 +2118,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert_not Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_card_hidden")
+    assert_not Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_card_hidden")
   end
 
   test "administrative and created-order events are ignored without logging or importing" do
@@ -2147,7 +2147,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "Google Pay inbound deposits import as standard deposits" do
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     cash_account.update!(raw_timeline_payload: [ {
       id: "evt_gpay",
       timestamp: "2024-03-28T08:29:35Z",
@@ -2158,7 +2158,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    entry = Entry.find_by!(account: cash_sure, external_id: "trade_republic_event_evt_gpay")
+    entry = Entry.find_by!(account: cash_triton_finance, external_id: "trade_republic_event_evt_gpay")
     assert_equal BigDecimal("-50.00"), entry.amount
     assert_equal "standard", entry.transaction.kind
     assert_nil entry.transaction.investment_activity_label
@@ -2222,21 +2222,21 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   test "retry attempt markers stay out of the transaction provider detail" do
     markers = Provider::TradeRepublicClient::RETRY_MARKER_KEYS
     assert_includes markers, Provider::TradeRepublicClient::DETAIL_BACKFILL_ATTEMPTED_AT_KEY
-    cash_account, cash_sure = create_linked_cash_account!
+    cash_account, cash_triton_finance = create_linked_cash_account!
     cash_account.update!(raw_timeline_payload: [ deposit_event.deep_merge(
       detail: markers.index_with { "2026-08-01T10:00:00Z" }
     ) ])
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    entry = Entry.find_by!(account: cash_sure, external_id: "trade_republic_event_evt_dep")
+    entry = Entry.find_by!(account: cash_triton_finance, external_id: "trade_republic_event_evt_dep")
     provider_detail = entry.entryable.extra.dig("trade_republic", "provider_detail")
     assert_empty provider_detail.keys & markers
   end
 
   test "preserves protected entries when reconciling declined upstream events" do
-    cash_account, cash_sure = create_linked_cash_account!
-    entry = Account::ProviderImportAdapter.new(cash_sure).import_transaction(
+    cash_account, cash_triton_finance = create_linked_cash_account!
+    entry = Account::ProviderImportAdapter.new(cash_triton_finance).import_transaction(
       external_id: "trade_republic_event_evt_card_protected",
       amount: BigDecimal("15.00"),
       currency: "EUR",
@@ -2259,7 +2259,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     TradeRepublicAccount::ActivitiesProcessor.new(cash_account.reload).process
 
-    assert Entry.exists?(account: cash_sure, external_id: "trade_republic_event_evt_card_protected")
+    assert Entry.exists?(account: cash_triton_finance, external_id: "trade_republic_event_evt_card_protected")
     assert entry.reload.user_modified?
   end
 
@@ -2352,25 +2352,25 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
   end
 
   test "PEA imports its trades and books its funding transfer as a contribution" do
-    pea_provider, pea_sure = create_linked_pea_account!
-    cash_provider, cash_sure = create_linked_cash_account!
+    pea_provider, pea_triton_finance = create_linked_pea_account!
+    cash_provider, cash_triton_finance = create_linked_cash_account!
     transfer = pea_transfer_event
     pea_provider.update!(raw_timeline_payload: [ transfer, pea_buy_event ])
     cash_provider.update!(raw_timeline_payload: [ transfer ])
 
     process_all(pea_provider, cash_provider)
 
-    trade = pea_sure.entries.find_by(external_id: "trade_republic_event_evt_pea_buy")
+    trade = pea_triton_finance.entries.find_by(external_id: "trade_republic_event_evt_pea_buy")
     assert_equal "Trade", trade.entryable_type
     assert_equal BigDecimal("10"), trade.entryable.qty
-    contribution = pea_sure.entries.find_by(external_id: "trade_republic_event_evt_pea_transfer")
+    contribution = pea_triton_finance.entries.find_by(external_id: "trade_republic_event_evt_pea_transfer")
     assert_equal BigDecimal("-300"), contribution.amount
-    withdrawal = cash_sure.entries.find_by(external_id: "trade_republic_event_evt_pea_transfer")
+    withdrawal = cash_triton_finance.entries.find_by(external_id: "trade_republic_event_evt_pea_transfer")
     assert_equal BigDecimal("300"), withdrawal.amount
   end
 
   test "PEA moves its trades off the primary portfolio unless the user edited them" do
-    pea_provider, pea_sure = create_linked_pea_account!
+    pea_provider, pea_triton_finance = create_linked_pea_account!
     @tr_account.update!(kind: "portfolio", raw_timeline_payload: [ pea_buy_event ])
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
     assert_not_nil find_trade("trade_republic_event_evt_pea_buy")
@@ -2387,13 +2387,13 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
 
     assert_nil find_trade("trade_republic_event_evt_pea_buy")
     assert_not_nil find_trade("trade_republic_event_evt_pea_edited")
-    assert_not_nil pea_sure.entries.find_by(external_id: "trade_republic_event_evt_pea_buy")
+    assert_not_nil pea_triton_finance.entries.find_by(external_id: "trade_republic_event_evt_pea_buy")
     # The edited primary copy stays the only booking of its event.
-    assert_nil pea_sure.entries.find_by(external_id: "trade_republic_event_evt_pea_edited")
+    assert_nil pea_triton_finance.entries.find_by(external_id: "trade_republic_event_evt_pea_edited")
   end
 
   test "PEA keeps the primary copy while it has no entry of its own" do
-    pea_provider, pea_sure = create_linked_pea_account!
+    pea_provider, pea_triton_finance = create_linked_pea_account!
     @tr_account.update!(raw_timeline_payload: [ pea_buy_event ])
     TradeRepublicAccount::ActivitiesProcessor.new(@tr_account.reload).process
     assert_not_nil find_trade("trade_republic_event_evt_pea_buy")
@@ -2404,7 +2404,7 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
     process_all(@tr_account, pea_provider)
 
     assert_not_nil find_trade("trade_republic_event_evt_pea_buy")
-    assert_nil pea_sure.entries.find_by(external_id: "trade_republic_event_evt_pea_buy")
+    assert_nil pea_triton_finance.entries.find_by(external_id: "trade_republic_event_evt_pea_buy")
   end
 
   private
@@ -2416,15 +2416,15 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
         trade_republic_account_id: "pea:PEA1",
         currency: "EUR"
       )
-      pea_sure = @family.accounts.create!(
+      pea_triton_finance = @family.accounts.create!(
         name: "Trade Republic PEA",
         balance: 0,
         cash_balance: 0,
         currency: "EUR",
         accountable: Investment.new(subtype: "pea")
       )
-      pea_provider.ensure_account_provider!(pea_sure)
-      [ pea_provider.reload, pea_sure ]
+      pea_provider.ensure_account_provider!(pea_triton_finance)
+      [ pea_provider.reload, pea_triton_finance ]
     end
 
     def pea_buy_event
@@ -2450,15 +2450,15 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
         trade_republic_account_id: "crypto:DEPROC1",
         currency: "EUR"
       )
-      crypto_sure = @family.accounts.create!(
+      crypto_triton_finance = @family.accounts.create!(
         name: "Trade Republic Crypto",
         balance: 0,
         cash_balance: 0,
         currency: "EUR",
         accountable: Crypto.new(subtype: "exchange")
       )
-      crypto_provider.ensure_account_provider!(crypto_sure)
-      [ crypto_provider.reload, crypto_sure ]
+      crypto_provider.ensure_account_provider!(crypto_triton_finance)
+      [ crypto_provider.reload, crypto_triton_finance ]
     end
 
     def process_all(*trade_republic_accounts)
@@ -2475,15 +2475,15 @@ class TradeRepublicAccountActivitiesProcessorTest < ActiveSupport::TestCase
         currency: "EUR",
         raw_timeline_payload: []
       )
-      cash_sure = @family.accounts.create!(
+      cash_triton_finance = @family.accounts.create!(
         name: "Trade Republic Cash",
         balance: 0,
         cash_balance: 0,
         currency: "EUR",
         accountable: Depository.new
       )
-      cash_provider.ensure_account_provider!(cash_sure)
-      [ cash_provider.reload, cash_sure ]
+      cash_provider.ensure_account_provider!(cash_triton_finance)
+      [ cash_provider.reload, cash_triton_finance ]
     end
 
     def saveback_event

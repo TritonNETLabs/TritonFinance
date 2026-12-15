@@ -9,7 +9,7 @@ class RemoveLegacyMobileOauthApplicationsMigrationTest < ActiveSupport::TestCase
     MobileDevice.instance_variable_set(:@shared_oauth_application, nil)
   end
 
-  # Releases before the shared Sure Mobile client created one client per device
+  # Releases before the shared Triton Finance Mobile client created one client per device
   # and issued that device's tokens under it, without a mobile_device_id.
   test "removes the per-device clients of earlier releases with their tokens and grants" do
     legacy_client = legacy_client_for("device-#{SecureRandom.hex(4)}")

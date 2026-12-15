@@ -9,7 +9,7 @@ class ApiConfig {
   // For local development, use: http://10.0.2.2:3000 (Android emulator)
   // For iOS simulator, use: http://localhost:3000
   // For production, use your actual server URL
-  static const String _defaultBaseUrl = 'https://demo.sure.am';
+  static const String _defaultBaseUrl = 'https://demo.tritonfinance.example';
   static const String _backendUrlKey = 'backend_url';
   static String _baseUrl = _defaultBaseUrl;
 
@@ -64,7 +64,7 @@ class ApiConfig {
   static Map<String, String> jsonHeaders() {
     return {
       ...customProxyHeaderMap,
-      'X-Sure-Client': clientCategory,
+      'X-Triton-Finance-Client': clientCategory,
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     };
@@ -73,7 +73,7 @@ class ApiConfig {
   static Map<String, String> htmlHeaders() {
     return {
       ...customProxyHeaderMap,
-      'X-Sure-Client': clientCategory,
+      'X-Triton-Finance-Client': clientCategory,
       'Accept': 'text/html',
     };
   }
@@ -85,14 +85,14 @@ class ApiConfig {
     if (_isApiKeyAuth && _apiKeyValue != null) {
       return {
         ...customProxyHeaderMap,
-        'X-Sure-Client': clientCategory,
+        'X-Triton-Finance-Client': clientCategory,
         'X-Api-Key': _apiKeyValue!,
         'Accept': 'application/json',
       };
     }
     return {
       ...customProxyHeaderMap,
-      'X-Sure-Client': clientCategory,
+      'X-Triton-Finance-Client': clientCategory,
       'Authorization': 'Bearer $token',
       'Accept': 'application/json',
     };

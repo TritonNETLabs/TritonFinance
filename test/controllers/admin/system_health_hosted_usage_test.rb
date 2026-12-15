@@ -4,8 +4,8 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
   include ActiveJob::TestHelper
 
   setup do
-    host! "app.sure.am"
-    @user = users(:sure_support_staff)
+    host! "app.tritonfinance.example"
+    @user = users(:triton_finance_support_staff)
     @user.update!(locale: "en")
     sign_in @user
     stub_healthy_sidekiq
@@ -14,7 +14,7 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
   test "both exact hosted domains expose only a lazy report frame on the health page" do
     HostedUsage.expects(:new).never
 
-    %w[app.sure.am demo.sure.am].each do |domain|
+    %w[app.tritonfinance.example demo.tritonfinance.example].each do |domain|
       host! domain
       sign_in @user
       ClimateControl.modify("APP_DOMAIN" => domain) do
@@ -35,7 +35,7 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
   test "unapproved domains hide the tab and reject the direct endpoint before loading data" do
     HostedUsage.expects(:new).never
 
-    [ nil, "localhost", "sure.onrender.com", "sub.app.sure.am", "app.sure.am.example.com", "https://app.sure.am", "demo.sure.am" ].each do |configured_domain|
+    [ nil, "localhost", "triton-finance.onrender.com", "sub.app.tritonfinance.example", "app.tritonfinance.example.example.com", "https://app.tritonfinance.example", "demo.tritonfinance.example" ].each do |configured_domain|
       ClimateControl.modify("APP_DOMAIN" => configured_domain) do
         get admin_system_health_path(tab: "hosted_usage")
         assert_response :success
@@ -50,11 +50,11 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
   end
 
   test "an onrender request cannot access a report configured for an allowed domain" do
-    host! "sure.onrender.com"
+    host! "triton-finance.onrender.com"
     sign_in @user
     HostedUsage.expects(:new).never
 
-    ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
+    ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
       get admin_system_health_path(tab: "hosted_usage")
       assert_response :success
       assert_select "button[role='tab'][data-id='hosted_usage']", count: 0
@@ -67,25 +67,25 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
   test "the report inherits super admin and authentication requirements" do
     HostedUsage.expects(:new).never
 
-    ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
+    ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
       sign_in users(:family_admin)
       get hosted_usage_admin_system_health_path
       assert_redirected_to root_path
 
       reset!
-      host! "app.sure.am"
+      host! "app.tritonfinance.example"
       get hosted_usage_admin_system_health_path
       assert_redirected_to new_session_path
     end
   end
 
   test "forwarded host cannot expose hosted usage on an onrender host" do
-    host! "sure-app.onrender.com"
+    host! "triton-finance-app.onrender.com"
     sign_in @user
     HostedUsage.expects(:new).never
 
-    ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
-      headers = { "X-Forwarded-Host" => "app.sure.am" }
+    ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
+      headers = { "X-Forwarded-Host" => "app.tritonfinance.example" }
       get admin_system_health_path(tab: "hosted_usage"), headers: headers
       assert_response :success
       assert_select "button[role='tab'][data-id='hosted_usage']", count: 0
@@ -96,10 +96,10 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
   end
 
   test "the exact hosted hostname accepts an explicit numeric port" do
-    host! "app.sure.am:443"
+    host! "app.tritonfinance.example:443"
     sign_in @user
 
-    ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
+    ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
       get hosted_usage_admin_system_health_path
     end
 
@@ -112,7 +112,7 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
     subscriptions(:active).update!(stripe_id: "sub_supporter")
     families(:dylan_family).update!(stripe_customer_id: "cus_supporter")
 
-    ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
+    ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
       get hosted_usage_admin_system_health_path
     end
 
@@ -145,7 +145,7 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
     Provider::Registry.expects(:get_provider).never
 
     queries = []
-    ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
+    ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
       assert_no_enqueued_jobs do
         queries = capture_sql_queries { get hosted_usage_admin_system_health_path }
       end
@@ -164,7 +164,7 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
     )
     HostedUsage.stubs(:new).returns(report)
 
-    ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
+    ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
       get hosted_usage_admin_system_health_path
     end
 
@@ -179,7 +179,7 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
     subscriptions(:active).update!(stripe_id: "sub_demo_123", trial_ends_at: 2.days.from_now, created_at: 1.day.ago)
     Rails.application.config.stubs(:app_mode).returns("self_hosted".inquiry)
 
-    ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
+    ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
       get hosted_usage_admin_system_health_path
     end
 
@@ -189,7 +189,7 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
   end
 
   test "the hosted frame preserves valid locale overrides and drops invalid ones" do
-    ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
+    ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
       get admin_system_health_path(tab: "hosted_usage", locale: "de")
       assert_select "button[role='tab'][aria-selected='true']", text: "Nutzung"
       assert_select "turbo-frame#hosted_usage[src='#{hosted_usage_admin_system_health_path(locale: "de")}']"
@@ -208,7 +208,7 @@ class Admin::SystemHealthHostedUsageControllerTest < ActionDispatch::Integration
       assert_kind_of String, I18n.t("admin.system_health.show.tabs.hosted_usage", locale: locale, fallback: false, raise: true)
       assert_translations(keys, "admin.system_health.hosted_usage", locale)
 
-      ClimateControl.modify("APP_DOMAIN" => "app.sure.am") do
+      ClimateControl.modify("APP_DOMAIN" => "app.tritonfinance.example") do
         get hosted_usage_admin_system_health_path(locale: locale)
       end
       assert_response :success

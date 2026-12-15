@@ -188,7 +188,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  # Releases before the shared Sure Mobile client issued each device's tokens
+  # Releases before the shared Triton Finance Mobile client issued each device's tokens
   # under a client of its own, without a mobile_device_id.
   test "rejects a mobile app token from a per-device client once the installation upgrades" do
     legacy_client = Doorkeeper::Application.create!(
@@ -466,7 +466,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
       assert_equal "2.0", body["jsonrpc"]
       assert_equal 1, body["id"]
       assert_mcp_initialize_response(result)
-      assert_equal "sure", result["serverInfo"]["name"]
+      assert_equal "triton-finance", result["serverInfo"]["name"]
       assert result["capabilities"].key?("tools")
     end
   end

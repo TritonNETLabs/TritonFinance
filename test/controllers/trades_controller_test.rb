@@ -662,7 +662,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_nil sale.trade.reload.lot_source_entry_id
   end
 
-  # we-promise/sure#4226: a deposit with no "from" account books a standalone
+  # A deposit with no "from" account books a standalone
   # inflow on the investment account, which must resolve its pledge.
   test "an unlinked deposit resolves the account's open transfer pledge" do
     investment = accounts(:investment)

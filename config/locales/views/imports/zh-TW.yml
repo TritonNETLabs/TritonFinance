@@ -100,7 +100,7 @@ zh-TW:
         account_label: 帳戶
         name_label: 名稱
         note_label: 備註
-        no_security_provider_warning: 尚未設定證券價格供應商。您的交易匯入仍可運作，但 Sure 不會回補價格歷史。請前往設定完成設定。
+        no_security_provider_warning: 尚未設定證券價格供應商。您的交易匯入仍可運作，但 Triton Finance 不會回補價格歷史。請前往設定完成設定。
         date_format_label: 日期格式
         apply_configuration: 套用設定
       category_import:
@@ -146,7 +146,7 @@ zh-TW:
         description: 選擇 CSV 中對應各個欄位的項目。
         title: 設定您的匯入項目
     confirms:
-      sure_import:
+      triton_finance_import:
         title: 確認您的匯入
         description: 檢視將從您的匯出檔案匯入的資料。
         summary: 匯入摘要
@@ -156,7 +156,7 @@ zh-TW:
       mappings:
         create_account: 建立帳戶
         csv_mapping_label: CSV 中的%{mapping}
-        sure_mapping_label: '%{product_name} 中的%{mapping}'
+        triton_finance_mapping_label: '%{product_name} 中的%{mapping}'
         no_accounts: 您尚未建立任何帳戶。請建立一個帳戶以便分配 CSV 中（未指定）的資料列，或返回「校正」步驟並提供可使用的帳戶名稱。
         rows_label: 資料列
         unassigned_account: 需要為未分配的資料列建立新帳戶嗎？
@@ -204,7 +204,7 @@ zh-TW:
         instructions_4: 標有星號 (*) 的欄位為必填資料。
         instructions_5: 數字中請勿包含逗號、貨幣符號或括號。
         title: 匯入您的資料
-      sure_import:
+      triton_finance_import:
         title: 從匯出檔匯入
         description: 上傳您資料匯出中的 all.ndjson 檔案，以還原您的帳戶、交易、分類等資料。
         drop_title: 拖曳 NDJSON 到這裡上傳
@@ -317,7 +317,7 @@ zh-TW:
       merchant_import: 商家匯入
       pdf_import: PDF 匯入
       document_import: 文件匯入
-      sure_import: Sure 匯入
+      triton_finance_import: Triton Finance 匯入
     steps:
       upload: 上傳
       configure: 設定
@@ -352,7 +352,7 @@ zh-TW:
           merchant_import: 商家
           pdf_import: PDF
           document_import: 文件
-          sure_import: Sure
+          triton_finance_import: Triton Finance
         status:
           in_progress: 進行中
           uploading: 正在處理資料列
@@ -382,8 +382,8 @@ zh-TW:
       import_rules: 匯入規則
       import_transactions: 匯入交易
       import_qif: 從 Quicken 匯入 (QIF)
-      import_sure: 從 Sure 匯入
-      import_sure_description: 完整匯出的 .ndjson 檔案
+      import_triton_finance: 從 Triton Finance 匯入
+      import_triton_finance_description: 完整匯出的 .ndjson 檔案
       import_file: 匯入文件
       import_file_description: 以 AI 分析 PDF，並可上傳檔案供搜尋
       requires_account: 請先匯入帳戶才能使用這個選項。

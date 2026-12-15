@@ -81,7 +81,7 @@ class EnableBankingItem::Importer
   # replace a booked balance on freshness.
   AVAILABLE_FRESHNESS_TYPES = %w[clav closingavailable itav interimavailable].freeze
 
-  # Balances that already count pending transactions. Sure keeps pending entries
+  # Balances that already count pending transactions. Triton Finance keeps pending entries
   # out of balance history, so the pending amounts are added back before such a
   # balance becomes the current anchor (see pending_balance_adjustment). An
   # interim available balance deducts authorised card payments and other holds,

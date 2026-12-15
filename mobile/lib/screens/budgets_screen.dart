@@ -8,14 +8,14 @@ import '../providers/auth_provider.dart';
 import '../providers/budgets_provider.dart';
 import '../providers/privacy_provider.dart';
 import '../services/connectivity_service.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_spacing.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_spacing.dart';
 import '../widgets/budget_category_row.dart';
 import '../widgets/budget_summary_card.dart';
-import '../widgets/sure_button.dart';
-import '../widgets/sure_card.dart';
-import '../widgets/sure_chip.dart';
-import '../widgets/sure_segmented_control.dart';
+import '../widgets/triton_finance_button.dart';
+import '../widgets/triton_finance_card.dart';
+import '../widgets/triton_finance_chip.dart';
+import '../widgets/triton_finance_segmented_control.dart';
 import 'budget_category_transactions_screen.dart';
 
 /// Monthly budget overview, matching the web Budgets page: month navigation,
@@ -144,10 +144,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
-            SureSpacing.xl,
-            SureSpacing.md,
-            SureSpacing.xl,
-            SureSpacing.huge,
+            TritonFinanceSpacing.xl,
+            TritonFinanceSpacing.md,
+            TritonFinanceSpacing.xl,
+            TritonFinanceSpacing.huge,
           ),
           children: [
             _buildMonthHeader(context, provider),
@@ -192,12 +192,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     bool hideAmounts,
   ) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
     if (provider.isLoading && !provider.hasLoadedMonth) {
       return const [
         Padding(
-          padding: EdgeInsets.only(top: SureSpacing.huge * 3),
+          padding: EdgeInsets.only(top: TritonFinanceSpacing.huge * 3),
           child: Center(child: CircularProgressIndicator()),
         ),
       ];
@@ -262,12 +262,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     if (provider.showingCachedWhileOffline) {
       widgets.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: SureSpacing.lg),
+          padding: const EdgeInsets.only(bottom: TritonFinanceSpacing.lg),
           child: Row(
             children: [
               Icon(Icons.cloud_off_outlined,
                   size: 16, color: palette.textSecondary),
-              const SizedBox(width: SureSpacing.sm),
+              const SizedBox(width: TritonFinanceSpacing.sm),
               Expanded(
                 child: Text(
                   l.budgetsOfflineCached,
@@ -286,11 +286,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     if (provider.refreshFailed) {
       widgets.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: SureSpacing.lg),
+          padding: const EdgeInsets.only(bottom: TritonFinanceSpacing.lg),
           child: Row(
             children: [
               Icon(Icons.error_outline, size: 16, color: palette.textSecondary),
-              const SizedBox(width: SureSpacing.sm),
+              const SizedBox(width: TritonFinanceSpacing.sm),
               Expanded(
                 child: Text(
                   l.budgetsRefreshFailed,
@@ -313,13 +313,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     if (provider.monthBudgets.length > 1) {
       widgets.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: SureSpacing.lg),
+          padding: const EdgeInsets.only(bottom: TritonFinanceSpacing.lg),
           child: Wrap(
-            spacing: SureSpacing.md,
-            runSpacing: SureSpacing.md,
+            spacing: TritonFinanceSpacing.md,
+            runSpacing: TritonFinanceSpacing.md,
             children: [
               for (var i = 0; i < provider.monthBudgets.length; i++)
-                SureChip(
+                TritonFinanceChip(
                   label: l.budgetsBudgetNumber(i + 1),
                   selected: provider.monthBudgets[i].id == budget.id,
                   onSelected: (_) => _selectBudget(provider.monthBudgets[i].id),
@@ -332,13 +332,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
 
     if (provider.isLoading) {
       widgets.add(const LinearProgressIndicator(minHeight: 2));
-      widgets.add(const SizedBox(height: SureSpacing.md));
+      widgets.add(const SizedBox(height: TritonFinanceSpacing.md));
     }
 
     widgets.add(BudgetSummaryCard(budget: budget, hideAmounts: hideAmounts));
 
     if (!budget.initialized) {
-      widgets.add(const SizedBox(height: SureSpacing.lg));
+      widgets.add(const SizedBox(height: TritonFinanceSpacing.lg));
       widgets.add(
         _message(
           context,
@@ -360,7 +360,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     bool hideAmounts,
   ) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final groups = provider.visibleGroups;
     final overCount = provider.overBudgetCount;
     final filter = overCount == 0 ? _CategoryFilter.all : _filter;
@@ -405,9 +405,9 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     }
 
     return [
-      const SizedBox(height: SureSpacing.xxxl),
+      const SizedBox(height: TritonFinanceSpacing.xxxl),
       Padding(
-        padding: const EdgeInsets.only(bottom: SureSpacing.md),
+        padding: const EdgeInsets.only(bottom: TritonFinanceSpacing.md),
         child: Text(
           l.budgetsCategoriesTitle,
           style: Theme.of(context).textTheme.titleMedium,
@@ -415,11 +415,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
       if (overCount > 0)
         Padding(
-          padding: const EdgeInsets.only(bottom: SureSpacing.lg),
-          child: SureSegmentedControl<_CategoryFilter>(
+          padding: const EdgeInsets.only(bottom: TritonFinanceSpacing.lg),
+          child: TritonFinanceSegmentedControl<_CategoryFilter>(
             segments: [
-              SureSegment(value: _CategoryFilter.all, label: l.commonAll),
-              SureSegment(
+              TritonFinanceSegment(value: _CategoryFilter.all, label: l.commonAll),
+              TritonFinanceSegment(
                 value: _CategoryFilter.overBudget,
                 label: l.budgetsFilterOverBudget(overCount),
               ),
@@ -436,7 +436,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
           body: l.budgetsNoCategories,
         )
       else
-        SureCard(
+        TritonFinanceCard(
           padding: EdgeInsets.zero,
           child: Column(children: rows),
         ),
@@ -451,17 +451,17 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     VoidCallback? onRetry,
   }) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: EdgeInsets.only(
-        top: title == null ? 0 : SureSpacing.huge * 2,
+        top: title == null ? 0 : TritonFinanceSpacing.huge * 2,
       ),
       child: Column(
         children: [
           Icon(icon, size: title == null ? 32 : 56, color: palette.textSubdued),
           if (title != null) ...[
-            const SizedBox(height: SureSpacing.xl),
+            const SizedBox(height: TritonFinanceSpacing.xl),
             Text(
               title,
               textAlign: TextAlign.center,
@@ -469,7 +469,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             ),
           ],
           if (body != null && body.isNotEmpty) ...[
-            const SizedBox(height: SureSpacing.md),
+            const SizedBox(height: TritonFinanceSpacing.md),
             Text(
               body,
               textAlign: TextAlign.center,
@@ -478,12 +478,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             ),
           ],
           if (onRetry != null) ...[
-            const SizedBox(height: SureSpacing.xl),
-            SureButton(
+            const SizedBox(height: TritonFinanceSpacing.xl),
+            TritonFinanceButton(
               label: l.commonTryAgain,
               onPressed: onRetry,
-              variant: SureButtonVariant.outline,
-              size: SureButtonSize.sm,
+              variant: TritonFinanceButtonVariant.outline,
+              size: TritonFinanceButtonSize.sm,
             ),
           ],
         ],

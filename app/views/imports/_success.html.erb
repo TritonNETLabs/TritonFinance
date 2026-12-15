@@ -11,7 +11,7 @@
       <p class="text-sm text-secondary"><%= t(".description") %></p>
     </div>
 
-    <% if import.is_a?(SureImport) %>
+    <% if import.is_a?(TritonFinanceImport) %>
       <% verification = import_verification_view(import) %>
 
       <div class="bg-container border border-primary rounded-lg p-4 space-y-3 text-left">

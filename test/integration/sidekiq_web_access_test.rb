@@ -24,7 +24,7 @@ class SidekiqWebAccessTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin can access the dashboard" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     get "/sidekiq"
 
@@ -32,7 +32,7 @@ class SidekiqWebAccessTest < ActionDispatch::IntegrationTest
   end
 
   test "deactivated super admin gets 404 and the stale session is destroyed" do
-    super_admin = users(:sure_support_staff)
+    super_admin = users(:triton_finance_support_staff)
     sign_in super_admin
     session_record = super_admin.sessions.order(created_at: :desc).first
     super_admin.update_column(:active, false)

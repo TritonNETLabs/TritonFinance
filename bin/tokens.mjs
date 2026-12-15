@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// Sure design tokens build.
-// Reads design/tokens/sure.tokens.json (W3C DTCG-flavored), emits one Tailwind v4 CSS file.
+// Triton Finance design tokens build.
+// Reads design/tokens/triton-finance.tokens.json (W3C DTCG-flavored), emits one Tailwind v4 CSS file.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const TOKENS = resolve(ROOT, "design/tokens/sure.tokens.json");
-const OUT = resolve(ROOT, "app/assets/tailwind/sure-design-system/_generated.css");
+const TOKENS = resolve(ROOT, "design/tokens/triton-finance.tokens.json");
+const OUT = resolve(ROOT, "app/assets/tailwind/triton-finance-design-system/_generated.css");
 
 const HEADER = `/*
  * GENERATED — do not edit by hand.
- * Source: design/tokens/sure.tokens.json
+ * Source: design/tokens/triton-finance.tokens.json
  * Build:  npm run tokens:build
  */
 `;
@@ -52,7 +52,7 @@ function assertKnownRef(ref, source) {
   if (VALID_PATHS && !VALID_PATHS.has(ref)) {
     throw new Error(
       `[tokens] Unknown token reference \`${source}\` (resolved path: \`${ref}\`). ` +
-      `Add it to design/tokens/sure.tokens.json or fix the typo.`
+      `Add it to design/tokens/triton-finance.tokens.json or fix the typo.`
     );
   }
 }
@@ -106,14 +106,14 @@ function build() {
       const name = path.slice(1).join("-");
       const ext = node.$extensions || {};
 
-      if (ext["sure.compose"]) {
-        utilityBlocks.push(`@utility ${name} {\n  @apply ${ext["sure.compose"].join(" ")};\n}`);
+      if (ext["triton-finance.compose"]) {
+        utilityBlocks.push(`@utility ${name} {\n  @apply ${ext["triton-finance.compose"].join(" ")};\n}`);
         continue;
       }
 
-      const prefix = ext["sure.utility"]?.prefix;
-      const raw = ext["sure.utility"]?.raw;
-      const dark = ext["sure.dark"];
+      const prefix = ext["triton-finance.utility"]?.prefix;
+      const raw = ext["triton-finance.utility"]?.raw;
+      const dark = ext["triton-finance.dark"];
 
       const lightLine = raw
         ? `${raw}: ${resolveTemplate(node.$value)};`
@@ -148,7 +148,7 @@ function build() {
     const name = varName(path);
     themeLines.push(`  ${name}: ${resolveTemplate(node.$value)};`);
 
-    const dark = node.$extensions?.["sure.dark"];
+    const dark = node.$extensions?.["triton-finance.dark"];
     if (dark !== undefined) {
       darkLines.push(`    ${name}: ${resolveTemplate(dark)};`);
     }

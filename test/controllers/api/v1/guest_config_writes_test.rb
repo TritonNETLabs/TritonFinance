@@ -51,12 +51,12 @@ class Api::V1::GuestConfigWritesTest < ActionDispatch::IntegrationTest
 
   test "guest api keys cannot create family configuration imports or import sessions" do
     assert_no_difference([ "Import.count", "ImportSession.count" ]) do
-      %w[CategoryImport MerchantImport RuleImport SureImport].each do |type|
+      %w[CategoryImport MerchantImport RuleImport TritonFinanceImport].each do |type|
         post api_v1_imports_url, params: { type: type, raw_file_content: "name\nGuest" }, headers: @headers
         assert_response :forbidden, "#{type} should be rejected for guests"
       end
 
-      post api_v1_import_sessions_url, params: { type: "SureImport" }, headers: @headers
+      post api_v1_import_sessions_url, params: { type: "TritonFinanceImport" }, headers: @headers
       assert_response :forbidden
     end
   end

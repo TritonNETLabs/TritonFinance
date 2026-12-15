@@ -1,5 +1,5 @@
-use sure_desktop_lib::servers::{base_covers, normalize_server_url};
-use sure_desktop_lib::window::{
+use triton_finance_desktop_lib::servers::{base_covers, normalize_server_url};
+use triton_finance_desktop_lib::window::{
     download_notification, popup_action, print_report_server, DownloadToast, PopupAction,
     RefusedDownloads,
 };
@@ -9,16 +9,16 @@ use url::Url;
 fn identifies_print_reports_with_filters_and_server_mounts() {
     for (url, expected) in [
         (
-            "https://sure.example.com/reports/print?period_type=monthly",
-            "https://sure.example.com",
+            "https://triton-finance.example.com/reports/print?period_type=monthly",
+            "https://triton-finance.example.com",
         ),
         (
-            "http://localhost:3000/sure/reports/print?start_date=2026-09-01&end_date=2026-09-09",
-            "http://localhost:3000/sure",
+            "http://localhost:3000/triton-finance/reports/print?start_date=2026-09-01&end_date=2026-09-09",
+            "http://localhost:3000/triton-finance",
         ),
         (
-            "https://sure.example.com/nested/sure/reports/print",
-            "https://sure.example.com/nested/sure",
+            "https://triton-finance.example.com/nested/triton-finance/reports/print",
+            "https://triton-finance.example.com/nested/triton-finance",
         ),
     ] {
         assert_eq!(
@@ -31,11 +31,11 @@ fn identifies_print_reports_with_filters_and_server_mounts() {
 #[test]
 fn rejects_other_popup_routes_and_non_server_urls() {
     for url in [
-        "https://sure.example.com/reports",
-        "https://sure.example.com/reports/print/other",
-        "https://sure.example.com/reports/printable",
-        "https://sure.example.com/accounts?next=/reports/print",
-        "https://user:password@sure.example.com/reports/print",
+        "https://triton-finance.example.com/reports",
+        "https://triton-finance.example.com/reports/print/other",
+        "https://triton-finance.example.com/reports/printable",
+        "https://triton-finance.example.com/accounts?next=/reports/print",
+        "https://user:password@triton-finance.example.com/reports/print",
         "file:///reports/print",
         "javascript:window.print()",
         "about:blank",
@@ -50,7 +50,7 @@ fn rejects_other_popup_routes_and_non_server_urls() {
 // Mirrors servers::is_known_server without reading the saved server list.
 fn saved_server(url: &str) -> bool {
     normalize_server_url(url).is_ok_and(|url| {
-        ["https://sure.example.com", "https://home.example.com/sure"]
+        ["https://triton-finance.example.com", "https://home.example.com/triton-finance"]
             .iter()
             .any(|base| base_covers(base, &url))
     })
@@ -61,12 +61,12 @@ fn action(url: &str, opener_trusted: bool) -> PopupAction {
 }
 
 #[test]
-fn opens_saved_server_pages_in_a_sure_window() {
+fn opens_saved_server_pages_in_a_triton_finance_window() {
     for url in [
-        "https://sure.example.com/reports/print?period_type=monthly",
-        "https://sure.example.com/transactions/1/attachments/2?disposition=inline",
-        "https://sure.example.com/privacy",
-        "https://home.example.com/sure/reports/print",
+        "https://triton-finance.example.com/reports/print?period_type=monthly",
+        "https://triton-finance.example.com/transactions/1/attachments/2?disposition=inline",
+        "https://triton-finance.example.com/privacy",
+        "https://home.example.com/triton-finance/reports/print",
     ] {
         assert_eq!(action(url, true), PopupAction::ServerWindow, "{url}");
     }
@@ -76,12 +76,12 @@ fn opens_saved_server_pages_in_a_sure_window() {
 fn opens_other_websites_in_the_browser() {
     for url in [
         "https://app.snaptrade.com/device?user_code=ABCD-1234",
-        "https://discord.gg/36ZGBsxYEK",
+        "https://github.com/tritonnetlabs/TritonFinance/discussions",
         "http://example.org/help",
-        "https://sure.example.com.evil.test/reports/print",
-        "http://sure.example.com/reports/print",
+        "https://triton-finance.example.com.evil.test/reports/print",
+        "http://triton-finance.example.com/reports/print",
         "https://home.example.com/other",
-        "https://home.example.com/surely",
+        "https://home.example.com/triton-finance2",
     ] {
         assert_eq!(action(url, true), PopupAction::Browser, "{url}");
     }
@@ -90,7 +90,7 @@ fn opens_other_websites_in_the_browser() {
 #[test]
 fn ignores_popups_from_pages_outside_saved_servers() {
     for url in [
-        "https://sure.example.com/reports/print",
+        "https://triton-finance.example.com/reports/print",
         "https://app.snaptrade.com/device",
     ] {
         assert_eq!(action(url, false), PopupAction::Deny, "{url}");
@@ -105,9 +105,9 @@ fn ignores_non_web_schemes_and_credentials() {
         "about:blank",
         "data:text/html,hello",
         "mailto:support@example.com",
-        "sure://sure.example.com/accounts",
+        "tritonfinance://triton-finance.example.com/accounts",
         "x-apple.systempreferences:com.apple.preference.security",
-        "https://user:password@sure.example.com/reports/print",
+        "https://user:password@triton-finance.example.com/reports/print",
         "https://user@example.org/",
     ] {
         assert_eq!(action(url, true), PopupAction::Deny, "{url}");
@@ -119,7 +119,7 @@ fn ignores_non_web_schemes_and_credentials() {
 #[test]
 fn reports_every_download_outcome_except_refused_downloads() {
     let downloads = RefusedDownloads::default();
-    let export = Url::parse("https://sure.example.com/reports/export_transactions.csv").unwrap();
+    let export = Url::parse("https://triton-finance.example.com/reports/export_transactions.csv").unwrap();
     let tracker = Url::parse("https://tracker.example/file.zip").unwrap();
 
     assert!(downloads.remember(&export, true));
@@ -197,7 +197,7 @@ fn notifies_in_the_page_language_when_the_page_provides_the_text() {
     assert_eq!(
         download_notification(false, &failed),
         (
-            "Sure".to_string(),
+            "Triton Finance".to_string(),
             "Le téléchargement a échoué. Veuillez réessayer.".to_string()
         )
     );
@@ -209,14 +209,14 @@ fn notifies_in_english_when_the_page_has_no_toast_text() {
     assert_eq!(
         download_notification(true, &none),
         (
-            "Sure".to_string(),
+            "Triton Finance".to_string(),
             "Download complete. The file is in your Downloads folder.".to_string()
         )
     );
     assert_eq!(
         download_notification(false, &none),
         (
-            "Sure".to_string(),
+            "Triton Finance".to_string(),
             "Download failed. Please try again.".to_string()
         )
     );

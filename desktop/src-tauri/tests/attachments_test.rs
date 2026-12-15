@@ -1,4 +1,4 @@
-use sure_desktop_lib::attachments::is_attachment;
+use triton_finance_desktop_lib::attachments::is_attachment;
 
 #[test]
 fn saves_responses_marked_as_attachments() {

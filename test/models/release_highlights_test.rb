@@ -7,11 +7,11 @@ class ReleaseHighlightsTest < ActiveSupport::TestCase
   end
 
   test "pending tag when the deployed release is unseen" do
-    assert_equal Sure.version.to_release_tag, ReleaseHighlights.pending_tag_for(@user)
+    assert_equal TritonFinance.version.to_release_tag, ReleaseHighlights.pending_tag_for(@user)
   end
 
   test "no pending tag once the deployed release was seen" do
-    @user.mark_release_seen!(Sure.version.to_release_tag)
+    @user.mark_release_seen!(TritonFinance.version.to_release_tag)
 
     assert_nil ReleaseHighlights.pending_tag_for(@user)
   end
@@ -19,7 +19,7 @@ class ReleaseHighlightsTest < ActiveSupport::TestCase
   test "pending tag returns when only a different release was seen" do
     @user.mark_release_seen!("v0.0.0-some-older-release")
 
-    assert_equal Sure.version.to_release_tag, ReleaseHighlights.pending_tag_for(@user)
+    assert_equal TritonFinance.version.to_release_tag, ReleaseHighlights.pending_tag_for(@user)
   end
 
   test "no pending tag without a user" do
@@ -27,26 +27,26 @@ class ReleaseHighlightsTest < ActiveSupport::TestCase
   end
 
   test "unparseable local version yields no pending tag" do
-    Sure.stubs(:version).raises(ArgumentError)
+    TritonFinance.stubs(:version).raises(ArgumentError)
 
     assert_nil ReleaseHighlights.pending_tag_for(@user)
   end
 
   test "dismissing a hotfix preserves the legacy base release acknowledgement" do
     @user.update!(preferences: { "last_seen_release_tag" => "v0.7.5", "custom_preference" => true })
-    Sure.stubs(:version).returns(Calver.new("0.7.5-hotfix.1"))
+    TritonFinance.stubs(:version).returns(Calver.new("0.7.5-hotfix.1"))
 
     assert_equal "v0.7.5-hotfix.1", ReleaseHighlights.pending_tag_for(@user)
     @user.mark_release_seen!("v0.7.5-hotfix.1")
     assert_nil ReleaseHighlights.pending_tag_for(@user.reload)
     assert @user.preferences["custom_preference"]
 
-    Sure.stubs(:version).returns(Calver.new("0.7.5"))
+    TritonFinance.stubs(:version).returns(Calver.new("0.7.5"))
     assert_nil ReleaseHighlights.pending_tag_for(@user)
   end
 
   test "legacy acknowledgement suppresses the popup before any new dismissal" do
-    @user.update!(preferences: { "last_seen_release_tag" => Sure.version.to_release_tag })
+    @user.update!(preferences: { "last_seen_release_tag" => TritonFinance.version.to_release_tag })
 
     assert_nil ReleaseHighlights.pending_tag_for(@user.reload)
   end
@@ -59,12 +59,12 @@ class ReleaseHighlightsTest < ActiveSupport::TestCase
 
     @user.reload
     [ "0.7.6-alpha.1", "0.7.5-hotfix.1" ].each do |version|
-      Sure.stubs(:version).returns(Calver.new(version))
+      TritonFinance.stubs(:version).returns(Calver.new(version))
       assert_nil ReleaseHighlights.pending_tag_for(@user)
     end
     assert_equal 2, @user.preferences.fetch("seen_release_tags").size
 
-    Sure.stubs(:version).returns(Calver.new("0.7.6"))
+    TritonFinance.stubs(:version).returns(Calver.new("0.7.6"))
     assert_equal "v0.7.6", ReleaseHighlights.pending_tag_for(@user)
   end
 

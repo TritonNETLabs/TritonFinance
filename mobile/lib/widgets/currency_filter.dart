@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
-import 'sure_chip.dart';
+import 'triton_finance_chip.dart';
 
 class CurrencyFilter extends StatelessWidget {
   final Set<String> availableCurrencies;
@@ -62,7 +62,7 @@ class CurrencyFilter extends StatelessWidget {
           // "All" chip
           Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: SureChip(
+            child: TritonFinanceChip(
               label: l.commonAll,
               selected: isAllSelected,
               onSelected: (_) => onSelectionChanged({}),
@@ -80,7 +80,7 @@ class CurrencyFilter extends StatelessWidget {
 
             return Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: SureChip(
+              child: TritonFinanceChip(
                 label: displayText,
                 selected: isSelected,
                 onSelected: (_) {

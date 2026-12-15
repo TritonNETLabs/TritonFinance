@@ -9,7 +9,7 @@ class MobileReleaseWorkflowTest < ActiveSupport::TestCase
       { "build-android" => version, "build-ios" => "2026.10.31" }.each do |job, name|
         result = resolve("flutter-build", job, ref: "v#{version}")
         assert_equal "#{version}\n", result[:metadata]
-        assert_includes result[:output], "SURE_BUILD_NAME=#{name}\n"
+        assert_includes result[:output], "TRITON_FINANCE_BUILD_NAME=#{name}\n"
       end
       result = resolve("ios-testflight", "build-and-upload", ref: "v#{version}")
       assert_equal "#{version}\n", result[:metadata]
@@ -72,7 +72,7 @@ class MobileReleaseWorkflowTest < ActiveSupport::TestCase
     codes = timestamps.map do |timestamp|
       output, status, env = android_number(Time.iso8601(timestamp).to_i)
       assert status.success?, output
-      code = env.delete_prefix("SURE_BUILD_NUMBER=").to_i
+      code = env.delete_prefix("TRITON_FINANCE_BUILD_NUMBER=").to_i
       assert_operator code, :>, 20260402
       assert_operator code, :<=, 2100000000
       code
@@ -101,7 +101,7 @@ class MobileReleaseWorkflowTest < ActiveSupport::TestCase
         File.write(File.join(dir, "flutter"), "#!/bin/bash\nprintf '%s\\n' \"$*\" >> \"$COMMAND_LOG\"\n")
         FileUtils.chmod(0755, File.join(dir, "flutter"))
         env = { "PATH" => "#{dir}:#{ENV.fetch('PATH')}", "COMMAND_LOG" => File.join(dir, "commands"),
-                "SURE_BUILD_NAME" => "2026.11.3-alpha", "SURE_BUILD_NUMBER" => "216000001" }
+                "TRITON_FINANCE_BUILD_NAME" => "2026.11.3-alpha", "TRITON_FINANCE_BUILD_NUMBER" => "216000001" }
         [ "Build APK (Release)", "Build App Bundle (Release)" ].each do |name|
           script = job.fetch("steps").find { |step| step["name"] == name }.fetch("run")
           script = script.gsub("${{ steps.check_secrets.outputs.has_keystore }}", signed)
@@ -131,7 +131,7 @@ class MobileReleaseWorkflowTest < ActiveSupport::TestCase
       script = workflow("flutter-build").fetch("jobs").fetch("build-ios").fetch("steps")
         .find { |step| step["name"] == "Build iOS (No Code Signing)" }.fetch("run")
       %w[0.0.0 2026.11.4].each do |name|
-        output, status = Open3.capture2e({ "PATH" => "#{dir}:#{ENV.fetch('PATH')}", "SURE_BUILD_NAME" => name }, "bash", "-e", "-c", script)
+        output, status = Open3.capture2e({ "PATH" => "#{dir}:#{ENV.fetch('PATH')}", "TRITON_FINANCE_BUILD_NAME" => name }, "bash", "-e", "-c", script)
         assert status.success?, output
         assert_equal "build ios --release --no-codesign --build-name=#{name} --build-number=1\n", output
       end
@@ -165,7 +165,7 @@ class MobileReleaseWorkflowTest < ActiveSupport::TestCase
         script = workflow(file).fetch("jobs").fetch(job).fetch("steps").find { |step| step["name"] == step_name }.fetch("run")
         output, status = Open3.capture2e(env, "bash", "-c", script, chdir: dir)
         assert status.success?, output
-        metadata_path = File.join(dir, ".sure-version")
+        metadata_path = File.join(dir, ".triton-finance-version")
         { output: File.read(output_path), metadata: File.exist?(metadata_path) ? File.read(metadata_path) : nil }
       end
     end

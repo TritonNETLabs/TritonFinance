@@ -15,7 +15,7 @@ import '../widgets/account_detail_header.dart';
 import '../widgets/category_filter.dart';
 import '../widgets/sync_status_badge.dart';
 import '../services/log_service.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../providers/privacy_provider.dart';
 import '../utils/amount_parser.dart';
 import '../utils/money_masker.dart';
@@ -74,7 +74,7 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
         'isPositive': isPositive,
         'displayAmount': parsed.displayText,
         'trend': trend,
-        'color': SureMoney.color(context, trend),
+        'color': TritonFinanceMoney.color(context, trend),
         'icon': isPositive ? Icons.arrow_upward : Icons.arrow_downward,
         'prefix': isPositive ? '' : '-',
       };
@@ -84,7 +84,7 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
         'isPositive': true,
         'displayAmount': amount,
         'trend': MoneyTrend.neutral,
-        'color': SureMoney.color(context, MoneyTrend.neutral),
+        'color': TritonFinanceMoney.color(context, MoneyTrend.neutral),
         'icon': Icons.help_outline,
         'prefix': '',
       };
@@ -739,7 +739,7 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
                                         child: Text(
                                           transaction.name,
                                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                                fontWeight: SureTokens.weightMedium,
+                                                fontWeight: TritonFinanceTokens.weightMedium,
                                               ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -772,7 +772,7 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
                                               _getCategoryDisplayName(transaction.categoryId, transaction.categoryName) ?? '',
                                               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                                     color: colorScheme.onPrimaryContainer,
-                                                    fontWeight: SureTokens.weightMedium,
+                                                    fontWeight: TritonFinanceTokens.weightMedium,
                                                   ),
                                               overflow: TextOverflow.ellipsis,
                                             ),
@@ -853,7 +853,7 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
                                         trend: displayInfo['trend'] as MoneyTrend,
                                         overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                              fontWeight: SureTokens.weightMedium,
+                                              fontWeight: TritonFinanceTokens.weightMedium,
                                             ),
                                       ),
                                     ),
@@ -878,7 +878,7 @@ class _TransactionsListScreenState extends State<TransactionsListScreen> {
                                         style: TextStyle(
                                           color: Colors.blue,
                                           fontSize: 11,
-                                          fontWeight: SureTokens.weightSemibold,
+                                          fontWeight: TritonFinanceTokens.weightSemibold,
                                         ),
                                       ),
                                     ),

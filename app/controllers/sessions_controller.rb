@@ -189,7 +189,7 @@ class SessionsController < ApplicationController
   end
 
   # Exchanges the single-use, PKCE-bound code (delivered to the desktop app via
-  # sure://sso/callback) for a real web session in the app's own webview.
+  # tritonfinance://sso/callback) for a real web session in the app's own webview.
   def desktop_exchange
     # CSRF protection is skipped here because the desktop webview can't carry a
     # token, so refuse a cross-site POST by its Origin instead, using Rails' own
@@ -303,7 +303,7 @@ class SessionsController < ApplicationController
           mobile_sso_redirect(error: "account_deactivated", message: t("sessions.create.account_deactivated"))
         elsif session[:desktop_sso].present?
           session.delete(:desktop_sso)
-          redirect_to "sure://sso/callback?error=account_deactivated", allow_other_host: true
+          redirect_to "tritonfinance://sso/callback?error=account_deactivated", allow_other_host: true
         else
           redirect_to new_session_path, alert: t("sessions.create.account_deactivated")
         end
@@ -369,7 +369,7 @@ class SessionsController < ApplicationController
       # normal web flow; the desktop handoff only resumes already-linked users.
       if session[:desktop_sso].present?
         session.delete(:desktop_sso)
-        redirect_to "sure://sso/callback?error=account_not_linked", allow_other_host: true
+        redirect_to "tritonfinance://sso/callback?error=account_not_linked", allow_other_host: true
         return
       end
 
@@ -405,7 +405,7 @@ class SessionsController < ApplicationController
     # stops waiting, instead of stranding the flow on the web login page.
     if session[:desktop_sso].present?
       session.delete(:desktop_sso)
-      redirect_to "sure://sso/callback?error=#{sanitized_reason}", allow_other_host: true
+      redirect_to "tritonfinance://sso/callback?error=#{sanitized_reason}", allow_other_host: true
       return
     end
 
@@ -449,7 +449,7 @@ class SessionsController < ApplicationController
           message: t("sessions.openid_connect.legacy_issuer_relink_required")
         )
       elsif session.delete(:desktop_sso).present?
-        redirect_to "sure://sso/callback?error=issuer_relink_required", allow_other_host: true
+        redirect_to "tritonfinance://sso/callback?error=issuer_relink_required", allow_other_host: true
       else
         session[:pending_oidc_auth] = pending_oidc_auth(auth, issuer)
         session[:pending_oidc_legacy_relink] = true
@@ -468,7 +468,7 @@ class SessionsController < ApplicationController
       if session.delete(:mobile_sso).present?
         mobile_sso_redirect(error: "sso_failed", message: t("sessions.failure.sso_failed"))
       elsif session.delete(:desktop_sso).present?
-        redirect_to "sure://sso/callback?error=sso_failed", allow_other_host: true
+        redirect_to "tritonfinance://sso/callback?error=sso_failed", allow_other_host: true
       else
         redirect_to new_session_path, alert: t("sessions.openid_connect.failed")
       end
@@ -536,7 +536,7 @@ class SessionsController < ApplicationController
       code_challenge = context[:code_challenge]
 
       if code_challenge.blank?
-        redirect_to "sure://sso/callback?error=missing_session", allow_other_host: true
+        redirect_to "tritonfinance://sso/callback?error=missing_session", allow_other_host: true
         return
       end
 
@@ -549,7 +549,7 @@ class SessionsController < ApplicationController
         expires_in: 2.minutes
       )
 
-      redirect_to "sure://sso/callback?code=#{code}", allow_other_host: true
+      redirect_to "tritonfinance://sso/callback?code=#{code}", allow_other_host: true
     end
 
     # Start mobile account onboarding with the authenticated provider and issuer.
@@ -590,7 +590,7 @@ class SessionsController < ApplicationController
 
     # Return a mobile SSO result through the application callback URI.
     def mobile_sso_redirect(params = {})
-      redirect_to "sureapp://oauth/callback?#{params.to_query}", allow_other_host: true
+      redirect_to "tritonfinanceapp://oauth/callback?#{params.to_query}", allow_other_host: true
     end
 
     # A concurrent purge between the initial check and this fast-path

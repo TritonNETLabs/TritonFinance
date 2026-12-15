@@ -47,7 +47,7 @@ class DocumentFileTest < ActiveSupport::TestCase
     assert_equal [ [ 2, "png2", "page-2.png" ], [ 4, "png4", "page-4.png" ] ], pages.map { [ _1.number, _1.data, _1.filename ] }
   end
 
-  test "a file that's neither a PDF nor a photo Sure takes is unsupported" do
+  test "a file that's neither a PDF nor a photo Triton Finance takes is unsupported" do
     file = DocumentFile.new("hello", content_type: "text/plain", filename: "a.txt")
 
     assert_not file.pdf?

@@ -35,7 +35,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "changing the password revokes the user's OAuth access tokens" do
-    oauth_app = Doorkeeper::Application.create!(name: "Sure Mobile", redirect_uri: "https://client.example.com/callback", scopes: "read_write")
+    oauth_app = Doorkeeper::Application.create!(name: "Triton Finance Mobile", redirect_uri: "https://client.example.com/callback", scopes: "read_write")
     access_token = Doorkeeper::AccessToken.create!(application: oauth_app, resource_owner_id: @user.id, expires_in: 2.hours, scopes: "read_write", use_refresh_token: true)
 
     patch password_path, params: { user: { password_challenge: user_password_test, password: "NewSecure1!", password_confirmation: "NewSecure1!" } }

@@ -585,7 +585,6 @@ class RecurringTransaction::AllocatorTest < ActiveSupport::TestCase
   end
 
   test "a payment can be linked to a new bill after the original bill is ended" do
-    # Reproduces: we-promise/sure#3592
     # entry_capacity was summing allocations from ended series, making the
     # entry appear fully spent and blocking re-use on a new bill.
     payment = entry_for(2000)

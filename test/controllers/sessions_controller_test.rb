@@ -5,8 +5,8 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     @user = users(:family_admin)
 
     # Ensure the shared OAuth application exists
-    Doorkeeper::Application.find_or_create_by!(name: "Sure Mobile") do |app|
-      app.redirect_uri = "sureapp://oauth/callback"
+    Doorkeeper::Application.find_or_create_by!(name: "Triton Finance Mobile") do |app|
+      app.redirect_uri = "tritonfinanceapp://oauth/callback"
       app.scopes = "read_write"
       app.confidential = false
     end
@@ -304,7 +304,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "allows super admin local login when override enabled" do
-    super_admin = users(:sure_support_staff)
+    super_admin = users(:triton_finance_support_staff)
 
     AuthConfig.stubs(:local_login_enabled?).returns(false)
     AuthConfig.stubs(:local_admin_override_enabled?).returns(true)
@@ -316,7 +316,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "allows the super admin override for a user whose email row is still legacy plaintext" do
-    super_admin = users(:sure_support_staff)
+    super_admin = users(:triton_finance_support_staff)
     email = store_legacy_plaintext_email(super_admin)
 
     AuthConfig.stubs(:local_login_enabled?).returns(false)
@@ -329,7 +329,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "shows invalid credentials for super admin when override enabled but password is wrong" do
-    super_admin = users(:sure_support_staff)
+    super_admin = users(:triton_finance_support_staff)
 
     AuthConfig.stubs(:local_login_enabled?).returns(false)
     AuthConfig.stubs(:local_admin_override_enabled?).returns(true)
@@ -734,7 +734,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       device_type: "android"
     }
 
-    assert_redirected_to %r{\Asureapp://oauth/callback\?error=invalid_provider}
+    assert_redirected_to %r{\Atritonfinanceapp://oauth/callback\?error=invalid_provider}
   end
 
   test "mobile_sso_start redirects with error when device_id is missing" do
@@ -747,7 +747,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       device_type: "android"
     }
 
-    assert_redirected_to %r{\Asureapp://oauth/callback\?error=missing_device_info}
+    assert_redirected_to %r{\Atritonfinanceapp://oauth/callback\?error=missing_device_info}
   end
 
   test "mobile_sso_start redirects with error when device_name is missing" do
@@ -760,7 +760,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       device_type: "android"
     }
 
-    assert_redirected_to %r{\Asureapp://oauth/callback\?error=missing_device_info}
+    assert_redirected_to %r{\Atritonfinanceapp://oauth/callback\?error=missing_device_info}
   end
 
   test "mobile_sso_start redirects with error when device_type is missing" do
@@ -773,7 +773,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       device_name: "Pixel 8"
     }
 
-    assert_redirected_to %r{\Asureapp://oauth/callback\?error=missing_device_info}
+    assert_redirected_to %r{\Atritonfinanceapp://oauth/callback\?error=missing_device_info}
   end
 
   # ── Mobile SSO: openid_connect callback with mobile_sso session ──
@@ -821,7 +821,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     redirect_url = @response.redirect_url
 
-    assert redirect_url.start_with?("sureapp://oauth/callback?"), "Expected redirect to sureapp:// but got #{redirect_url}"
+    assert redirect_url.start_with?("tritonfinanceapp://oauth/callback?"), "Expected redirect to tritonfinanceapp:// but got #{redirect_url}"
 
     uri = URI.parse(redirect_url)
     callback_params = Rack::Utils.parse_query(uri.query)
@@ -1094,7 +1094,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     redirect_url = @response.redirect_url
 
-    assert redirect_url.start_with?("sureapp://oauth/callback?"), "Expected redirect to sureapp://"
+    assert redirect_url.start_with?("tritonfinanceapp://oauth/callback?"), "Expected redirect to tritonfinanceapp://"
     params = Rack::Utils.parse_query(URI.parse(redirect_url).query)
     assert_equal "mfa_not_supported", params["error"]
     assert_nil session[:mobile_sso], "Expected mobile_sso session to be cleared"
@@ -1129,7 +1129,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       assert_response :redirect
       redirect_url = @response.redirect_url
 
-      assert redirect_url.start_with?("sureapp://oauth/callback?"), "Expected redirect to sureapp://"
+      assert redirect_url.start_with?("tritonfinanceapp://oauth/callback?"), "Expected redirect to tritonfinanceapp://"
       params = Rack::Utils.parse_query(URI.parse(redirect_url).query)
       assert_equal "account_not_linked", params["status"]
       assert params["linking_code"].present?, "Expected linking_code in redirect params"
@@ -1196,7 +1196,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :redirect
     redirect_url = @response.redirect_url
-    assert redirect_url.start_with?("sureapp://oauth/callback?"), "Expected redirect to sureapp://"
+    assert redirect_url.start_with?("tritonfinanceapp://oauth/callback?"), "Expected redirect to tritonfinanceapp://"
     params = Rack::Utils.parse_query(URI.parse(redirect_url).query)
     assert_equal "sso_failed", params["error"]
     assert_nil session[:mobile_sso], "Expected mobile_sso session to be cleared"
@@ -1272,7 +1272,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get "/auth/openid_connect/callback"
     assert_response :redirect
     redirect_url = @response.redirect_url
-    assert redirect_url.start_with?("sure://sso/callback?code="), "Expected sure://sso/callback but got #{redirect_url}"
+    assert redirect_url.start_with?("tritonfinance://sso/callback?code="), "Expected tritonfinance://sso/callback but got #{redirect_url}"
     code = Rack::Utils.parse_query(URI.parse(redirect_url).query)["code"]
     assert code.present?
 
@@ -1534,7 +1534,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "the session cookie is HttpOnly and SameSite=Lax" do
     sign_in @user
 
-    # Set-Cookie is an array and Rails' own _sure_session cookie carries the
+    # Set-Cookie is an array and Rails' own _triton_finance_session cookie carries the
     # same flags, so a regex over the joined header matches across cookie
     # boundaries and passes even when session_token has neither. Isolate the
     # one cookie under test.
@@ -1563,7 +1563,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get "/auth/openid_connect/callback"
     assert_redirected_to verify_mfa_path
 
-    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances")
+    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance")
     post verify_mfa_path, params: { code: totp.now }
     assert_redirected_to root_path
 
@@ -1631,7 +1631,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     post sessions_path, params: { email: @user.email, password: user_password_test }
     assert_redirected_to verify_mfa_path
 
-    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Sure Finances")
+    totp = ROTP::TOTP.new(@user.otp_secret, issuer: "Triton Finance")
     post verify_mfa_path, params: { code: totp.now }
     assert_redirected_to root_path
 

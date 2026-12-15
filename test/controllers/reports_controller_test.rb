@@ -1159,7 +1159,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "export transactions with API key does not inherit web session impersonation" do
-    support_user = users(:sure_support_staff)
+    support_user = users(:triton_finance_support_staff)
     support_user.api_keys.active.destroy_all
     token_value = ApiKey.generate_secure_key
     export_credential = support_user.api_keys.build(

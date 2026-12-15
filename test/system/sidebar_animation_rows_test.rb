@@ -269,7 +269,7 @@ class SidebarAnimationRowsTest < ApplicationSystemTestCase
   test "a stored sidebar width applies on a visit without animating" do
     page.driver.browser.manage.window.resize_to(1400, 1000)
     visit account_path(accounts(:depository))
-    page.execute_script(%(localStorage.setItem("sure.sidebarWidth.left", "400")))
+    page.execute_script(%(localStorage.setItem("triton-finance.sidebarWidth.left", "400")))
 
     page.execute_script(<<~JS)
       window.__runs = [];
@@ -659,7 +659,7 @@ class SidebarAnimationRowsTest < ApplicationSystemTestCase
     users(:family_admin).update!(show_ai_sidebar: false)
     page.driver.browser.manage.window.resize_to(1100, 900)
     visit account_path(accounts(:depository))
-    page.execute_script(%(localStorage.setItem("sure.sidebarWidth.left", "480"); localStorage.setItem("sure.sidebarWidth.right", "240")))
+    page.execute_script(%(localStorage.setItem("triton-finance.sidebarWidth.left", "480"); localStorage.setItem("triton-finance.sidebarWidth.right", "240")))
     visit account_path(accounts(:depository))
     root = "[data-controller~='sidebar-resize']"
     assert_equal "480px", page.evaluate_script(%(document.querySelector(#{root.to_json}).style.getPropertyValue("--left-sidebar-width")))
@@ -685,7 +685,7 @@ class SidebarAnimationRowsTest < ApplicationSystemTestCase
           before,
           after: rendered(),
           variable: document.querySelector(#{root.to_json}).style.getPropertyValue("--left-sidebar-width"),
-          stored: localStorage.getItem("sure.sidebarWidth.left"),
+          stored: localStorage.getItem("triton-finance.sidebarWidth.left"),
         };
       })()
     JS

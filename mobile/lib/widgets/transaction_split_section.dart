@@ -11,15 +11,15 @@ import '../providers/privacy_provider.dart';
 import '../providers/transaction_splits_provider.dart';
 import '../providers/transactions_provider.dart';
 import '../screens/transaction_split_screen.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_spacing.dart';
-import '../theme/sure_tokens.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_spacing.dart';
+import '../theme/triton_finance_tokens.dart';
 import '../utils/amount_parser.dart';
 import '../utils/money_masker.dart';
 import '../utils/split_math.dart';
 import 'money_text.dart';
-import 'sure_button.dart';
-import 'sure_card.dart';
+import 'triton_finance_button.dart';
+import 'triton_finance_card.dart';
 
 /// Split details for the transaction detail/edit screen, mirroring the web
 /// transaction drawer:
@@ -214,7 +214,7 @@ class _TransactionSplitSectionState extends State<TransactionSplitSection> {
 
   Future<void> _confirmUnsplit(TransactionSplit split) async {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final messenger = ScaffoldMessenger.of(context);
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final splitsProvider = Provider.of<TransactionSplitsProvider>(
@@ -344,7 +344,7 @@ class _TransactionSplitSectionState extends State<TransactionSplitSection> {
       }
       if (loading) {
         return const Padding(
-          padding: EdgeInsets.all(SureSpacing.xl),
+          padding: EdgeInsets.all(TritonFinanceSpacing.xl),
           child: Center(child: CircularProgressIndicator()),
         );
       }
@@ -353,14 +353,14 @@ class _TransactionSplitSectionState extends State<TransactionSplitSection> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SplitNoticeBanner(text: l.splitLoadFailed),
-            const SizedBox(height: SureSpacing.md),
+            const SizedBox(height: TritonFinanceSpacing.md),
             Align(
               alignment: Alignment.centerLeft,
-              child: SureButton(
+              child: TritonFinanceButton(
                 key: const Key('split-retry'),
                 label: l.commonTryAgain,
-                variant: SureButtonVariant.outline,
-                size: SureButtonSize.sm,
+                variant: TritonFinanceButtonVariant.outline,
+                size: TritonFinanceButtonSize.sm,
                 leading: const Icon(Icons.refresh, size: 16),
                 onPressed: _load,
               ),
@@ -374,10 +374,10 @@ class _TransactionSplitSectionState extends State<TransactionSplitSection> {
         title: l.splitTransactionButton,
         description: l.splitTransactionDescription,
         actions: [
-          SureButton(
+          TritonFinanceButton(
             key: const Key('split-start'),
             label: l.splitTransactionButton,
-            variant: SureButtonVariant.outline,
+            variant: TritonFinanceButtonVariant.outline,
             leading: const Icon(Icons.call_split, size: 18),
             onPressed: target == null || _working
                 ? null
@@ -389,11 +389,11 @@ class _TransactionSplitSectionState extends State<TransactionSplitSection> {
 
     final isParent = split.transactionId == _id;
     final actions = [
-      SureButton(
+      TritonFinanceButton(
         key: const Key('split-edit'),
         label: l.splitEditButton,
-        variant: SureButtonVariant.outline,
-        size: SureButtonSize.sm,
+        variant: TritonFinanceButtonVariant.outline,
+        size: TritonFinanceButtonSize.sm,
         leading: const Icon(Icons.edit_outlined, size: 16),
         onPressed: isOnline && !_working
             ? () => _openEditor(
@@ -402,11 +402,11 @@ class _TransactionSplitSectionState extends State<TransactionSplitSection> {
                 )
             : null,
       ),
-      SureButton(
+      TritonFinanceButton(
         key: const Key('split-unsplit'),
         label: l.splitUnsplitButton,
-        variant: SureButtonVariant.ghost,
-        size: SureButtonSize.sm,
+        variant: TritonFinanceButtonVariant.ghost,
+        size: TritonFinanceButtonSize.sm,
         leading: const Icon(Icons.undo, size: 16),
         loading: _working,
         onPressed: isOnline && !_working ? () => _confirmUnsplit(split) : null,
@@ -421,7 +421,7 @@ class _TransactionSplitSectionState extends State<TransactionSplitSection> {
             text: l.splitOfflineNotice,
             icon: Icons.cloud_off,
           ),
-          const SizedBox(height: SureSpacing.lg),
+          const SizedBox(height: TritonFinanceSpacing.lg),
         ],
         _SectionCard(
           title: isParent ? l.splitSectionTitle : l.splitChildTitle,
@@ -459,9 +459,9 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
-    return SureCard(
+    return TritonFinanceCard(
       key: const Key('transaction-split-section'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -469,19 +469,19 @@ class _SectionCard extends StatelessWidget {
           Row(
             children: [
               Icon(Icons.call_split, size: 18, color: palette.textSecondary),
-              const SizedBox(width: SureSpacing.md),
+              const SizedBox(width: TritonFinanceSpacing.md),
               Expanded(
                 child: Text(
                   title,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: palette.textPrimary,
-                    fontWeight: SureTokens.weightSemibold,
+                    fontWeight: TritonFinanceTokens.weightSemibold,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: SureSpacing.sm),
+          const SizedBox(height: TritonFinanceSpacing.sm),
           Text(
             description,
             style: theme.textTheme.bodySmall?.copyWith(
@@ -489,16 +489,16 @@ class _SectionCard extends StatelessWidget {
             ),
           ),
           if (children.isNotEmpty) ...[
-            const SizedBox(height: SureSpacing.lg),
+            const SizedBox(height: TritonFinanceSpacing.lg),
             for (final child in children) ...[
               child,
-              const SizedBox(height: SureSpacing.md),
+              const SizedBox(height: TritonFinanceSpacing.md),
             ],
           ] else
-            const SizedBox(height: SureSpacing.lg),
+            const SizedBox(height: TritonFinanceSpacing.lg),
           Wrap(
-            spacing: SureSpacing.md,
-            runSpacing: SureSpacing.md,
+            spacing: TritonFinanceSpacing.md,
+            runSpacing: TritonFinanceSpacing.md,
             children: actions,
           ),
         ],
@@ -523,13 +523,13 @@ class _ChildRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
     return Container(
-      padding: const EdgeInsets.all(SureSpacing.lg),
+      padding: const EdgeInsets.all(TritonFinanceSpacing.lg),
       decoration: BoxDecoration(
         color: highlighted ? palette.containerInset : null,
-        borderRadius: BorderRadius.circular(SureTokens.radiusMd),
+        borderRadius: BorderRadius.circular(TritonFinanceTokens.radiusMd),
         border: Border.all(color: palette.borderSecondary),
       ),
       child: Row(
@@ -543,7 +543,7 @@ class _ChildRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: palette.textPrimary,
-                    fontWeight: SureTokens.weightMedium,
+                    fontWeight: TritonFinanceTokens.weightMedium,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -557,13 +557,13 @@ class _ChildRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: SureSpacing.lg),
+          const SizedBox(width: TritonFinanceSpacing.lg),
           Text(
             amount,
-            style: SureMoney.tabular(
+            style: TritonFinanceMoney.tabular(
               theme.textTheme.bodyMedium?.copyWith(
                 color: palette.textPrimary,
-                fontWeight: SureTokens.weightMedium,
+                fontWeight: TritonFinanceTokens.weightMedium,
               ),
             ),
           ),
@@ -587,18 +587,18 @@ class SplitNoticeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     return Container(
-      padding: const EdgeInsets.all(SureSpacing.lg),
+      padding: const EdgeInsets.all(TritonFinanceSpacing.lg),
       decoration: BoxDecoration(
         color: palette.warning.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(SureTokens.radiusLg),
+        borderRadius: BorderRadius.circular(TritonFinanceTokens.radiusLg),
         border: Border.all(color: palette.warning.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
           Icon(icon, size: 18, color: palette.warning),
-          const SizedBox(width: SureSpacing.md),
+          const SizedBox(width: TritonFinanceSpacing.md),
           Expanded(
             child: Text(
               text,
@@ -623,10 +623,10 @@ class SplitBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: SureSpacing.sm,
+        horizontal: TritonFinanceSpacing.sm,
         vertical: 2,
       ),
       decoration: BoxDecoration(
@@ -643,7 +643,7 @@ class SplitBadge extends StatelessWidget {
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: palette.textSecondary,
-                  fontWeight: SureTokens.weightMedium,
+                  fontWeight: TritonFinanceTokens.weightMedium,
                 ),
           ),
         ],

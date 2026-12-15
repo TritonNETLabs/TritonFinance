@@ -51,7 +51,7 @@ class BillsFeedsController < ApplicationController
 
         <<~EVENT
           BEGIN:VEVENT
-          UID:#{occurrence.id}@sure-bills
+          UID:#{occurrence.id}@triton-finance-bills
           DTSTAMP:#{Time.current.utc.strftime("%Y%m%dT%H%M%SZ")}
           DTSTART;VALUE=DATE:#{occurrence.effective_due_on.strftime("%Y%m%d")}
           SUMMARY:#{escape_ical(series.display_name)} (#{escape_ical(amount)})
@@ -62,7 +62,7 @@ class BillsFeedsController < ApplicationController
       <<~ICAL
         BEGIN:VCALENDAR
         VERSION:2.0
-        PRODID:-//Sure//Bills//EN
+        PRODID:-//Triton Finance//Bills//EN
         X-WR-CALNAME:#{escape_ical(I18n.t("bills.feed.calendar_name"))}
         #{events.join}
         END:VCALENDAR

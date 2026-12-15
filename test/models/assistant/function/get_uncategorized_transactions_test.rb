@@ -150,7 +150,7 @@ class Assistant::Function::GetUncategorizedTransactionsTest < ActiveSupport::Tes
   # through Entry.uncategorized_transactions. This tool used to carry a private
   # copy of that query, which went stale when upstream changed the shared kind
   # list (#3293), so the count is pinned to the shared scope.
-  test "counts exactly the rows of Sure's shared uncategorized definition" do
+  test "counts exactly the rows of Triton Finance's shared uncategorized definition" do
     Transaction.kinds.each_key.with_index do |kind, index|
       entry = create_uncategorized(name: "PRLV SEPA KIND#{index}", amount: 10 + index)
       entry.entryable.update!(kind: kind)

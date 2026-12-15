@@ -4,20 +4,20 @@ ru:
     create:
       trial_already_used: Вы уже начали или завершили пробный период. Пожалуйста,
         обновитесь, чтобы продолжить.
-      welcome: Добро пожаловать в Sure!
+      welcome: Добро пожаловать в Triton Finance!
     self_hosted_alert: "%{product_name} недоступен в режиме с собственным хостингом."
     success:
       contribution_failed: Произошла ошибка при обработке вашего взноса. Пожалуйста,
         попробуйте снова.
-      welcome_with_contribution: Добро пожаловать в Sure! Ваша поддержка очень ценна.
+      welcome_with_contribution: Добро пожаловать в Triton Finance! Ваша поддержка очень ценна.
     upgrade:
       account_settings: Настройки аккаунта
       already_contributing: Вы уже поддерживаете нас. Спасибо!
-      contribute_and_support_sure: Поддержите и помогите Sure
+      contribute_and_support_triton_finance: Поддержите и помогите Triton Finance
       cta: Продолжайте поддерживать разработку этого кода!
       header:
         support: Поддержка
-        sure: Sure
+        triton_finance: Triton Finance
         today: сегодня
       page_title: Обновление
       redirect_to_stripe: На следующем шаге вы будете перенаправлены на Stripe, который

@@ -18,7 +18,7 @@ class Settings::DebugsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admins can view debug log" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     get settings_debug_url
 
@@ -28,7 +28,7 @@ class Settings::DebugsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the log table can be expanded into a larger dialog" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     get settings_debug_url
 
@@ -42,7 +42,7 @@ class Settings::DebugsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "no expand trigger is rendered when there are no entries" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     DebugLogEntry.delete_all
 
     get settings_debug_url
@@ -61,7 +61,7 @@ class Settings::DebugsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "filters by provider key" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     DebugLogEntry.create!(
       category: "security_price_fetch",
@@ -83,7 +83,7 @@ class Settings::DebugsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "ignores invalid uuid filters" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     get settings_debug_url, params: { family_id: "not-a-uuid" }
 
@@ -92,7 +92,7 @@ class Settings::DebugsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "FinanceKit diagnostics are visible and filterable by provider and family" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
     DebugLogEntry.capture(category: "provider_sync", level: "error", message: "FinanceKit import requires repair",
       source: "Financekit::Processor", provider_key: "financekit", family: families(:dylan_family),
       metadata: { event: "import_failed", error_code: "predecessor_conflict" })

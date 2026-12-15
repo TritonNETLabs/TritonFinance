@@ -3,7 +3,7 @@ require "test_helper"
 class Admin::SsoProvidersControllerTest < ActionDispatch::IntegrationTest
   setup do
     ensure_tailwind_build
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     @provider = SsoProvider.create!(
       strategy: "google_oauth2",

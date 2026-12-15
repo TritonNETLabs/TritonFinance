@@ -199,19 +199,19 @@ class OmniauthProviderRegistry
       # Resolve an enabled provider once per request without retaining stale boot-time routes.
       def database_oidc_registration_for(env)
         return unless FeatureFlags.db_sso_providers?
-        return env["sure.omniauth.database_oidc_registration"] if env.key?("sure.omniauth.database_oidc_registration")
+        return env["triton-finance.omniauth.database_oidc_registration"] if env.key?("triton-finance.omniauth.database_oidc_registration")
 
         name = auth_path_provider_name(env)
-        return env["sure.omniauth.database_oidc_registration"] = nil if name.blank? || name == "failure" || name == "logout"
+        return env["triton-finance.omniauth.database_oidc_registration"] = nil if name.blank? || name == "failure" || name == "logout"
 
         ProviderLoader.load_providers.each do |raw_provider|
           provider = raw_provider.deep_symbolize_keys
           next unless provider[:strategy].to_s == "openid_connect" && provider_name(provider) == name
 
-          return env["sure.omniauth.database_oidc_registration"] = openid_connect_registration(provider)
+          return env["triton-finance.omniauth.database_oidc_registration"] = openid_connect_registration(provider)
         end
 
-        env["sure.omniauth.database_oidc_registration"] = nil
+        env["triton-finance.omniauth.database_oidc_registration"] = nil
       end
 
       # Extract a provider name only from a supported OmniAuth login or callback path.

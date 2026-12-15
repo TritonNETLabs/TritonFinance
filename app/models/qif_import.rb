@@ -498,7 +498,7 @@ class QifImport < Import
 
     # A QIF opening balance carries the same sign as the file's transactions
     # (money owed on a credit card or loan is negative), while a liability's
-    # balance in Sure is the amount owed.
+    # balance in Triton Finance is the amount owed.
     def opening_balance_amount(target_account, amount)
       target_account.liability? ? -amount : amount
     end

@@ -10,10 +10,10 @@ use url::Url;
 static POPUP_WINDOW_ID: AtomicUsize = AtomicUsize::new(0);
 
 /// Wait after a printable report loads before opening the print dialog. This
-/// matches the delay in Sure's print layout, which lets styles settle.
+/// matches the delay in Triton Finance's print layout, which lets styles settle.
 const PRINT_DELAY: Duration = Duration::from_millis(500);
 
-/// Ids of the toast templates Sure renders next to its notification tray, one
+/// Ids of the toast templates Triton Finance renders next to its notification tray, one
 /// per download outcome.
 const DOWNLOAD_COMPLETE_TOAST: &str = "desktop-download-complete";
 const DOWNLOAD_FAILED_TOAST: &str = "desktop-download-failed";
@@ -59,7 +59,7 @@ pub fn setup(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 /// `window.open`) should go.
 #[derive(Debug, PartialEq, Eq)]
 pub enum PopupAction {
-    /// A page of a saved server opens in a Sure window that keeps the session.
+    /// A page of a saved server opens in a Triton Finance window that keeps the session.
     ServerWindow,
     /// Any other website opens in the default browser, which has no session.
     Browser,
@@ -130,7 +130,7 @@ fn on_new_window(handle: &AppHandle, opener: &ShownPage, url: Url) -> NewWindowR
         PopupAction::ServerWindow => open_server_window(handle, url),
         PopupAction::Browser => {
             if let Err(error) = open::that(url.as_str()) {
-                eprintln!("[sure] failed to open link in the browser: {error}");
+                eprintln!("[triton-finance] failed to open link in the browser: {error}");
             }
         }
         PopupAction::Deny => {}
@@ -139,7 +139,7 @@ fn on_new_window(handle: &AppHandle, opener: &ShownPage, url: Url) -> NewWindowR
     NewWindowResponse::Deny
 }
 
-/// Open a page of a saved server in its own Sure window. It is a separate
+/// Open a page of a saved server in its own Triton Finance window. It is a separate
 /// webview rather than a WebKit popup, which would run on the main window's
 /// configuration and so reach Rust through the main window's IPC handlers. Both
 /// windows use the default website data store, so the session carries over.
@@ -154,7 +154,7 @@ fn open_server_window(handle: &AppHandle, url: Url) {
     let showed_page = Arc::new(AtomicBool::new(false));
     let popup_handle = handle.clone();
     let result = WebviewWindowBuilder::new(handle, label, WebviewUrl::External(url))
-        .title("Sure")
+        .title("Triton Finance")
         .inner_size(1000.0, 800.0)
         .on_page_load({
             let page = page.clone();
@@ -187,7 +187,7 @@ fn open_server_window(handle: &AppHandle, url: Url) {
         .build();
     match result {
         Ok(window) => crate::attachments::save_attachments(&window),
-        Err(error) => eprintln!("[sure] failed to open window: {error}"),
+        Err(error) => eprintln!("[triton-finance] failed to open window: {error}"),
     }
 }
 
@@ -198,10 +198,10 @@ fn open_server_window(handle: &AppHandle, url: Url) {
 fn dismiss_empty_popup(window: tauri::Window, download_finished: bool) {
     if download_finished {
         if let Err(error) = window.close() {
-            eprintln!("[sure] failed to close an empty window: {error}");
+            eprintln!("[triton-finance] failed to close an empty window: {error}");
         }
     } else if let Err(error) = window.hide() {
-        eprintln!("[sure] failed to hide an empty window: {error}");
+        eprintln!("[triton-finance] failed to hide an empty window: {error}");
     }
 }
 
@@ -218,7 +218,7 @@ fn print_loaded_report(window: WebviewWindow, payload: PageLoadPayload<'_>) {
     std::thread::spawn(move || {
         std::thread::sleep(PRINT_DELAY);
         if let Err(error) = window.print() {
-            eprintln!("[sure] failed to print report: {error}");
+            eprintln!("[triton-finance] failed to print report: {error}");
         }
     });
 }
@@ -264,14 +264,14 @@ fn on_download(
         DownloadEvent::Requested { url, .. } => {
             let allowed = page.is_saved_server();
             if !allowed {
-                eprintln!("[sure] blocked a download from a page outside saved servers");
+                eprintln!("[triton-finance] blocked a download from a page outside saved servers");
             }
             refused.remember(&url, allowed)
         }
         DownloadEvent::Finished { url, success, .. } => {
             if refused.should_report(&url, success) {
                 if !success {
-                    eprintln!("[sure] download failed");
+                    eprintln!("[triton-finance] download failed");
                 }
                 report_download(&webview, success);
             }
@@ -281,7 +281,7 @@ fn on_download(
     }
 }
 
-/// What the toast script reports: whether it showed Sure's toast, and the
+/// What the toast script reports: whether it showed Triton Finance's toast, and the
 /// toast's text in the page's language, for the native notification.
 #[derive(Debug, Default, PartialEq, serde::Deserialize)]
 pub struct DownloadToast {
@@ -309,21 +309,21 @@ pub fn download_notification(success: bool, toast: &DownloadToast) -> (String, S
     let description = toast.description.clone().filter(|text| !text.is_empty());
     match (message, description) {
         (Some(message), Some(description)) => (message, description),
-        (Some(message), None) => ("Sure".to_string(), message),
+        (Some(message), None) => ("Triton Finance".to_string(), message),
         // macOS does not return a path in Finished. Wry saves downloads to the
         // Downloads directory and adds a suffix when a filename already exists.
         (None, _) if success => (
-            "Sure".to_string(),
+            "Triton Finance".to_string(),
             "Download complete. The file is in your Downloads folder.".to_string(),
         ),
         (None, _) => (
-            "Sure".to_string(),
+            "Triton Finance".to_string(),
             "Download failed. Please try again.".to_string(),
         ),
     }
 }
 
-/// Confirm a finished download with Sure's own toast, cloned from a template the
+/// Confirm a finished download with Triton Finance's own toast, cloned from a template the
 /// page renders. A native notification replaces it when no visible window can
 /// show it or the page has no such template, as with an older server, and is
 /// sent as well when the window is not in front. It reuses the toast's text, so
@@ -378,6 +378,6 @@ fn report_download(webview: &tauri::Webview, success: bool) {
 fn notify_download(app: &AppHandle, success: bool, toast: &DownloadToast) {
     let (title, body) = download_notification(success, toast);
     if let Err(error) = app.notification().builder().title(title).body(body).show() {
-        eprintln!("[sure] failed to show download notification: {error}");
+        eprintln!("[triton-finance] failed to show download notification: {error}");
     }
 }

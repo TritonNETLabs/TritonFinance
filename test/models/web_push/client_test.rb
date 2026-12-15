@@ -11,7 +11,7 @@ class WebPushClientTest < ActiveSupport::TestCase
   end
 
   test "uses the web push library for standards based encryption and VAPID delivery" do
-    payload = { title: "Sure", body: "A new financial alert is available." }
+    payload = { title: "Triton Finance", body: "A new financial alert is available." }
     WebPush.expects(:payload_send).with do |options|
       options[:endpoint] == @subscription.endpoint && options[:p256dh] == @subscription.p256dh &&
         options[:auth] == @subscription.auth && JSON.parse(options[:message]) == payload.stringify_keys &&
@@ -68,10 +68,10 @@ class WebPushClientTest < ActiveSupport::TestCase
 
   test "valid_subject? accepts mailto and https contact URIs only" do
     assert WebPush::Client.valid_subject?("mailto:operator@example.test")
-    assert WebPush::Client.valid_subject?("https://sure.example.test")
+    assert WebPush::Client.valid_subject?("https://triton-finance.example.test")
 
-    [ nil, "", "operator@example.test", "mailto:", "http://sure.example.test",
-      "https://user:pass@sure.example.test", "not a uri" ].each do |invalid|
+    [ nil, "", "operator@example.test", "mailto:", "http://triton-finance.example.test",
+      "https://user:pass@triton-finance.example.test", "not a uri" ].each do |invalid|
       assert_not WebPush::Client.valid_subject?(invalid), "Expected #{invalid.inspect} to be rejected"
     end
   end

@@ -1,5 +1,5 @@
 # One Monarch account in a MonarchImport, and what to do with it: create a
-# Sure account of the chosen type, import into an existing manual account
+# Triton Finance account of the chosen type, import into an existing manual account
 # (mappable), or skip it. value holds the choices as JSON.
 class Import::MonarchAccountMapping < Import::Mapping
   DEFAULTS = { "name" => nil, "type" => "Depository", "closed" => false, "include" => true, "transactions" => true, "current_balance" => nil }.freeze
@@ -37,7 +37,7 @@ class Import::MonarchAccountMapping < Import::Mapping
     mappable if mappable_type == "Account"
   end
 
-  # The name a new account gets in Sure: the one chosen, or Monarch's.
+  # The name a new account gets in Triton Finance: the one chosen, or Monarch's.
   def account_name
     choices["name"].to_s.strip.presence || key
   end

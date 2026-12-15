@@ -11,12 +11,12 @@ import '../widgets/account_card.dart';
 import '../widgets/connectivity_banner.dart';
 import '../widgets/net_worth_card.dart';
 import '../widgets/currency_filter.dart';
-import '../widgets/sure_button.dart';
-import '../widgets/sure_icon.dart';
-import '../theme/sure_colors.dart';
-import '../theme/sure_spacing.dart';
-import '../theme/sure_tokens.dart';
-import '../theme/sure_typography.dart';
+import '../widgets/triton_finance_button.dart';
+import '../widgets/triton_finance_icon.dart';
+import '../theme/triton_finance_colors.dart';
+import '../theme/triton_finance_spacing.dart';
+import '../theme/triton_finance_tokens.dart';
+import '../theme/triton_finance_typography.dart';
 import 'transaction_form_screen.dart';
 import 'transactions_list_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -138,7 +138,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final transactionsProvider = Provider.of<TransactionsProvider>(context, listen: false);
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
     final accessToken = await authProvider.getValidAccessToken();
     if (accessToken == null) {
@@ -183,7 +183,7 @@ class DashboardScreenState extends State<DashboardScreen> {
             SnackBar(
               content: Row(
                 children: [
-                  SureIcon(SureIcons.circleAlert, color: palette.textInverse),
+                  TritonFinanceIcon(TritonFinanceIcons.circleAlert, color: palette.textInverse),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -209,7 +209,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           SnackBar(
             content: Row(
               children: [
-                SureIcon(SureIcons.circleAlert, color: palette.textInverse),
+                TritonFinanceIcon(TritonFinanceIcons.circleAlert, color: palette.textInverse),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -301,7 +301,7 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _handleAccountTap(Account account) async {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
     final result = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -345,7 +345,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           SnackBar(
             content: Row(
               children: [
-                SureIcon(SureIcons.circleCheck, color: palette.textInverse),
+                TritonFinanceIcon(TritonFinanceIcons.circleCheck, color: palette.textInverse),
                 const SizedBox(width: 12),
                 Text(
                   l.dashboardAccountsUpdated,
@@ -378,7 +378,7 @@ class DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
     return Scaffold(
       body: Column(
@@ -390,21 +390,21 @@ class DashboardScreenState extends State<DashboardScreen> {
               duration: const Duration(milliseconds: 300),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: SureSpacing.xl, vertical: SureSpacing.sm),
+                    horizontal: TritonFinanceSpacing.xl, vertical: TritonFinanceSpacing.sm),
                 color: palette.success.withValues(alpha: 0.1),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SureIcon(
-                      SureIcons.cloudCheck,
+                    TritonFinanceIcon(
+                      TritonFinanceIcons.cloudCheck,
                       color: palette.success,
                       size: 18,
                     ),
-                    const SizedBox(width: SureSpacing.md),
+                    const SizedBox(width: TritonFinanceSpacing.md),
                     Text(
                       l.dashboardSynced,
                       style: TextStyle(
-                          color: palette.success, fontSize: SureTypography.sm),
+                          color: palette.success, fontSize: TritonFinanceTypography.sm),
                     ),
                   ],
                 ),
@@ -429,27 +429,27 @@ class DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SureIcon(
-                      SureIcons.circleAlert,
+                    TritonFinanceIcon(
+                      TritonFinanceIcons.circleAlert,
                       size: 64,
                       color: palette.destructive,
                     ),
-                    const SizedBox(height: SureSpacing.xl),
+                    const SizedBox(height: TritonFinanceSpacing.xl),
                     Text(
                       l.dashboardErrorLoadingAccounts,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    const SizedBox(height: SureSpacing.md),
+                    const SizedBox(height: TritonFinanceSpacing.md),
                     Text(
                       accountsProvider.errorMessage!,
                       style: TextStyle(color: palette.textSecondary),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: SureSpacing.xxxl),
-                    SureButton(
+                    const SizedBox(height: TritonFinanceSpacing.xxxl),
+                    TritonFinanceButton(
                       label: l.commonTryAgain,
                       onPressed: _handleRefresh,
-                      leading: const SureIcon(SureIcons.refresh, size: 18),
+                      leading: const TritonFinanceIcon(TritonFinanceIcons.refresh, size: 18),
                     ),
                   ],
                 ),
@@ -465,27 +465,27 @@ class DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SureIcon(
-                      SureIcons.wallet,
+                    TritonFinanceIcon(
+                      TritonFinanceIcons.wallet,
                       size: 64,
                       color: palette.textSubdued,
                     ),
-                    const SizedBox(height: SureSpacing.xl),
+                    const SizedBox(height: TritonFinanceSpacing.xl),
                     Text(
                       l.dashboardNoAccounts,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    const SizedBox(height: SureSpacing.md),
+                    const SizedBox(height: TritonFinanceSpacing.md),
                     Text(
                       l.dashboardNoAccountsSubtitle,
                       style: TextStyle(color: palette.textSecondary),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: SureSpacing.xxxl),
-                    SureButton(
+                    const SizedBox(height: TritonFinanceSpacing.xxxl),
+                    TritonFinanceButton(
                       label: l.commonRefresh,
                       onPressed: _handleRefresh,
-                      leading: const SureIcon(SureIcons.refresh, size: 18),
+                      leading: const TritonFinanceIcon(TritonFinanceIcons.refresh, size: 18),
                     ),
                   ],
                 ),
@@ -555,22 +555,22 @@ class DashboardScreenState extends State<DashboardScreen> {
     final filteredAccounts = _getFilteredAccounts(accountsProvider);
     final l = AppLocalizations.of(context);
 
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
     if (filteredAccounts.isEmpty) {
       return [
         SliverToBoxAdapter(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(SureSpacing.huge),
+              padding: const EdgeInsets.all(TritonFinanceSpacing.huge),
               child: Column(
                 children: [
-                  SureIcon(
-                    SureIcons.wallet,
+                  TritonFinanceIcon(
+                    TritonFinanceIcons.wallet,
                     size: 48,
                     color: palette.textSubdued,
                   ),
-                  const SizedBox(height: SureSpacing.xl),
+                  const SizedBox(height: TritonFinanceSpacing.xl),
                   Text(
                     l.dashboardFilterEmpty,
                     style: TextStyle(
@@ -705,71 +705,71 @@ class _CollapsibleTypeHeader extends StatelessWidget {
   String _getTypeIconName() {
     switch (accountType) {
       case 'depository':
-        return SureIcons.landmark;
+        return TritonFinanceIcons.landmark;
       case 'credit_card':
-        return SureIcons.creditCard;
+        return TritonFinanceIcons.creditCard;
       case 'investment':
-        return SureIcons.trendingUp;
+        return TritonFinanceIcons.trendingUp;
       case 'loan':
-        return SureIcons.receipt;
+        return TritonFinanceIcons.receipt;
       case 'property':
-        return SureIcons.house;
+        return TritonFinanceIcons.house;
       case 'vehicle':
-        return SureIcons.car;
+        return TritonFinanceIcons.car;
       case 'crypto':
-        return SureIcons.bitcoin;
+        return TritonFinanceIcons.bitcoin;
       case 'other_asset':
-        return SureIcons.shapes;
+        return TritonFinanceIcons.shapes;
       case 'other_liability':
-        return SureIcons.handCoins;
+        return TritonFinanceIcons.handCoins;
       default:
-        return SureIcons.wallet;
+        return TritonFinanceIcons.wallet;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final palette = SureColors.of(context).palette;
+    final palette = TritonFinanceColors.of(context).palette;
 
     return InkWell(
       onTap: onToggle,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-            SureSpacing.xl, SureSpacing.xl, SureSpacing.xl, SureSpacing.md),
+            TritonFinanceSpacing.xl, TritonFinanceSpacing.xl, TritonFinanceSpacing.xl, TritonFinanceSpacing.md),
         child: Row(
           children: [
-            SureIcon(
+            TritonFinanceIcon(
               _getTypeIconName(),
               size: 18,
               color: palette.textSubdued,
             ),
-            const SizedBox(width: SureSpacing.lg),
+            const SizedBox(width: TritonFinanceSpacing.lg),
             Text(
               title,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: SureTokens.weightMedium,
+                    fontWeight: TritonFinanceTokens.weightMedium,
                   ),
             ),
-            const SizedBox(width: SureSpacing.md),
+            const SizedBox(width: TritonFinanceSpacing.md),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
               decoration: BoxDecoration(
                 color: palette.surfaceInset,
-                borderRadius: BorderRadius.circular(SureTokens.radiusLg),
+                borderRadius: BorderRadius.circular(TritonFinanceTokens.radiusLg),
               ),
               child: Text(
                 count.toString(),
                 style: TextStyle(
                   color: palette.textSecondary,
-                  fontWeight: SureTokens.weightMedium,
-                  fontSize: SureTypography.xs,
+                  fontWeight: TritonFinanceTokens.weightMedium,
+                  fontSize: TritonFinanceTypography.xs,
                 ),
               ),
             ),
             const Spacer(),
-            SureIcon(
-              isCollapsed ? SureIcons.chevronDown : SureIcons.chevronUp,
-              size: SureIconSize.md,
+            TritonFinanceIcon(
+              isCollapsed ? TritonFinanceIcons.chevronDown : TritonFinanceIcons.chevronUp,
+              size: TritonFinanceIconSize.md,
               color: palette.textSubdued,
             ),
           ],

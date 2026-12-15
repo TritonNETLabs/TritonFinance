@@ -59,7 +59,7 @@ class OidcIdentityTest < ActiveSupport::TestCase
 
   test "sync_user_attributes! preserves user-edited first and last name" do
     # Regression for #1103: every SSO login used to overwrite user.first_name
-    # with the IdP value, clobbering edits the user made inside Sure.
+    # with the IdP value, clobbering edits the user made inside Triton Finance.
     @user.update!(first_name: "Adam", last_name: "Smith")
     auth = OmniAuth::AuthHash.new(
       provider: @oidc_identity.provider,
@@ -99,7 +99,7 @@ class OidcIdentityTest < ActiveSupport::TestCase
         name: @oidc_identity.provider,
         settings: {
           role_mapping: {
-            guest: [ "sure-guests" ]
+            guest: [ "triton-finance-guests" ]
           }
         }
       }
@@ -110,7 +110,7 @@ class OidcIdentityTest < ActiveSupport::TestCase
       info: { email: @user.email },
       extra: {
         raw_info: {
-          groups: [ "sure-guests" ]
+          groups: [ "triton-finance-guests" ]
         }
       }
     )
@@ -127,8 +127,8 @@ class OidcIdentityTest < ActiveSupport::TestCase
         name: @oidc_identity.provider,
         settings: {
           role_mapping: {
-            member: [ "sure-members" ],
-            guest: [ "sure-guests" ]
+            member: [ "triton-finance-members" ],
+            guest: [ "triton-finance-guests" ]
           }
         }
       }
@@ -139,7 +139,7 @@ class OidcIdentityTest < ActiveSupport::TestCase
       info: { email: @user.email },
       extra: {
         raw_info: {
-          groups: [ "sure-members", "sure-guests" ]
+          groups: [ "triton-finance-members", "triton-finance-guests" ]
         }
       }
     )
@@ -156,8 +156,8 @@ class OidcIdentityTest < ActiveSupport::TestCase
         name: @oidc_identity.provider,
         settings: {
           role_mapping: {
-            admin: [ "sure-admins" ],
-            guest: [ "sure-guests" ]
+            admin: [ "triton-finance-admins" ],
+            guest: [ "triton-finance-guests" ]
           }
         }
       }

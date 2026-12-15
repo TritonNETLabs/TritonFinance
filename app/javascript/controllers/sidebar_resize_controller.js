@@ -21,8 +21,8 @@ export default class extends Controller {
   static targets = ["leftSidebar", "rightSidebar"];
 
   static STORAGE_KEYS = {
-    left: "sure.sidebarWidth.left",
-    right: "sure.sidebarWidth.right",
+    left: "triton-finance.sidebarWidth.left",
+    right: "triton-finance.sidebarWidth.right",
   };
   // Keyboard nudge step (px) for the focusable divider handles.
   static KEY_STEP = 16;

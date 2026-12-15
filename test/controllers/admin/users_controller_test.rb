@@ -4,7 +4,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   setup do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
   end
 
   test "index leaves the expiring trial summary to hosted system health" do
@@ -278,7 +278,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
 
   test "update allows super admin to change their own family" do
-    current_admin = users(:sure_support_staff)
+    current_admin = users(:triton_finance_support_staff)
     new_family = Family.create!(name: "Self Move Family")
 
     patch admin_user_url(current_admin), params: {
@@ -293,8 +293,8 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "update prevents demoting the last super admin in the system" do
-    User.where(role: :super_admin).where.not(id: users(:sure_support_staff).id).update_all(role: :member)
-    current_admin = users(:sure_support_staff)
+    User.where(role: :super_admin).where.not(id: users(:triton_finance_support_staff).id).update_all(role: :member)
+    current_admin = users(:triton_finance_support_staff)
 
     patch admin_user_url(current_admin), params: {
       user: {
@@ -337,7 +337,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a super admin setting their own password keeps their current session" do
-    admin = users(:sure_support_staff)
+    admin = users(:triton_finance_support_staff)
     current = admin.sessions.order(:created_at).last
     other = admin.sessions.create!
 
@@ -350,7 +350,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
   test "setting a user's password revokes that user's OAuth access tokens" do
     target = users(:family_member)
-    oauth_app = Doorkeeper::Application.create!(name: "Sure Mobile", redirect_uri: "https://client.example.com/callback", scopes: "read_write")
+    oauth_app = Doorkeeper::Application.create!(name: "Triton Finance Mobile", redirect_uri: "https://client.example.com/callback", scopes: "read_write")
     access_token = Doorkeeper::AccessToken.create!(application: oauth_app, resource_owner_id: target.id, expires_in: 2.hours, scopes: "read_write", use_refresh_token: true)
 
     patch admin_user_url(target), params: { user: { role: target.role, password: "Secure1!pass" } }
@@ -384,7 +384,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     log = SecurityAuditLog.last
     assert_equal "password_changed", log.event_type
     assert_equal target.id, log.user_id
-    assert_equal users(:sure_support_staff).id, log.metadata["actor_user_id"]
+    assert_equal users(:triton_finance_support_staff).id, log.metadata["actor_user_id"]
     assert_equal target.email, log.user_email
   end
 
@@ -676,7 +676,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
   test "update sets a super admin password under the local admin override" do
     AuthConfig.stubs(:local_login_enabled?).returns(false)
     AuthConfig.stubs(:local_admin_override_enabled?).returns(true)
-    target = users(:sure_support_staff)
+    target = users(:triton_finance_support_staff)
 
     patch admin_user_url(target), params: {
       user: { role: target.role, password: "Secure1!pass" }
@@ -755,11 +755,11 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     audit_log = SsoAuditLog.by_event("user_removed").order(:created_at).last
     assert_equal target.id, audit_log.metadata.fetch("target_user_id")
     assert_not audit_log.metadata.key?("target_email")
-    assert_equal users(:sure_support_staff).id, audit_log.metadata.fetch("actor_user_id")
+    assert_equal users(:triton_finance_support_staff).id, audit_log.metadata.fetch("actor_user_id")
   end
 
   test "super admin cannot remove themselves" do
-    me = users(:sure_support_staff)
+    me = users(:triton_finance_support_staff)
 
     assert_no_enqueued_jobs only: UserPurgeJob do
       delete admin_user_url(me)
@@ -800,7 +800,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "deletion page redirects instead of erroring when targeting yourself" do
-    me = users(:sure_support_staff)
+    me = users(:triton_finance_support_staff)
 
     get deletion_admin_user_url(me)
 

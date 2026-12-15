@@ -174,7 +174,7 @@ class ReleaseWorkflowTest < ActiveSupport::TestCase
       assert_includes output, "type=raw,value=#{version}\n"
       assert_includes output, "compatibility_version=\n"
       assert run_step(dir, "build", "version_file", "VERSION" => version).first
-      assert_equal "#{version}\n", File.read(File.join(dir, ".sure-version"))
+      assert_equal "#{version}\n", File.read(File.join(dir, ".triton-finance-version"))
 
       build_steps = workflow.fetch("jobs").fetch("build").fetch("steps")
       version_step = build_steps.find { |step| step["id"] == "version_file" }
@@ -211,9 +211,9 @@ class ReleaseWorkflowTest < ActiveSupport::TestCase
       success, output = resolve(dir, "2026.10.28", extra_env: { "BUILD_DATE" => "2026.11.1" })
       assert success
       assert_includes output, "version=2026.10.28"
-      assert_not File.exist?(File.join(dir, ".sure-version"))
+      assert_not File.exist?(File.join(dir, ".triton-finance-version"))
       assert run_step(dir, "build", "version_file", "VERSION" => "2026.10.28").first
-      assert_equal "2026.10.28\n", File.read(File.join(dir, ".sure-version"))
+      assert_equal "2026.10.28\n", File.read(File.join(dir, ".triton-finance-version"))
     end
   end
 
@@ -251,8 +251,8 @@ class ReleaseWorkflowTest < ActiveSupport::TestCase
 
   test "chart-only release requires an existing image instead of development defaults" do
     with_repo do |dir|
-      FileUtils.mkdir_p(File.join(dir, "charts/sure"))
-      FileUtils.cp(Rails.root.join("charts/sure/Chart.yaml"), File.join(dir, "charts/sure/Chart.yaml"))
+      FileUtils.mkdir_p(File.join(dir, "charts/triton-finance"))
+      FileUtils.cp(Rails.root.join("charts/triton-finance/Chart.yaml"), File.join(dir, "charts/triton-finance/Chart.yaml"))
       script = YAML.load_file(Rails.root.join(".github/workflows/chart-release.yml"))
         .fetch("jobs").fetch("prepare_release").fetch("steps").find { |step| step["id"] == "tag" }.fetch("run")
       output_file = File.join(dir, "output")

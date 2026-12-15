@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sure_mobile/models/custom_proxy_header.dart';
+import 'package:triton_finance_mobile/models/custom_proxy_header.dart';
 
 void main() {
   group('CustomProxyHeader', () {

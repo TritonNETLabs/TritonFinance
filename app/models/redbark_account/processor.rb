@@ -6,7 +6,7 @@ class RedbarkAccount::Processor
   attr_reader :redbark_account, :as_of
 
   # `as_of` is the sync's own date, injected by the caller rather than read
-  # here: a detected rate change is keyed by it (we-promise/sure#3891).
+  # here: a detected rate change is keyed by it.
   def initialize(redbark_account, as_of: Date.current)
     @redbark_account = redbark_account
     @as_of = as_of
@@ -16,7 +16,7 @@ class RedbarkAccount::Processor
     account = redbark_account.current_account
     return unless account
 
-    Rails.logger.info "RedbarkAccount::Processor - Processing account #{redbark_account.id} -> Sure account #{account.id}"
+    Rails.logger.info "RedbarkAccount::Processor - Processing account #{redbark_account.id} -> Triton Finance account #{account.id}"
 
     # Capture the reading's date before the import can cross midnight.
     date = Date.current

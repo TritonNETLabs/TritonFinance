@@ -6,7 +6,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "super admin can view the console" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     get settings_background_jobs_path
 
@@ -14,7 +14,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "console renders in-flight operations with actions" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     stuck = imports(:transaction)
     stuck.update_columns(status: "importing", updated_at: 1.hour.ago)
@@ -46,7 +46,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cancel marks a stuck import as failed and writes an audit entry" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     import = imports(:transaction)
     import.update_columns(status: "importing", updated_at: 1.hour.ago)
@@ -60,11 +60,11 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
 
     entry = DebugLogEntry.order(:created_at).last
     assert_equal "background_jobs", entry.category
-    assert_equal users(:sure_support_staff).id, entry.metadata["actor_user_id"]
+    assert_equal users(:triton_finance_support_staff).id, entry.metadata["actor_user_id"]
   end
 
   test "cancel releases a stuck PdfImport claim back to pending" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     pdf = imports(:pdf)
     pdf.update_columns(status: "importing", updated_at: 1.hour.ago)
@@ -75,7 +75,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cancel marks a stuck sync as stale" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     sync = Sync.create!(syncable: accounts(:depository), status: :syncing)
     sync.update_columns(updated_at: 1.hour.ago)
@@ -86,7 +86,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cancel refuses a record inside the stuck window" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     import = imports(:transaction)
     import.update_columns(status: "importing", updated_at: 1.minute.ago)
@@ -98,7 +98,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cancel refuses when the record's job is visibly running" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     import = imports(:transaction)
     import.update_columns(status: "importing", updated_at: 1.hour.ago)
@@ -113,7 +113,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cancel resolves STI subclass record types" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     import = imports(:transaction)
     import.update_columns(status: "importing", updated_at: 1.hour.ago)
@@ -125,7 +125,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cancel routes a stuck PdfImport revert to revert_failed, not pending" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     pdf = imports(:pdf)
     pdf.update_columns(status: "reverting", updated_at: 1.hour.ago)
@@ -136,7 +136,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cancel refuses when the record's job is waiting in a queue" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     import = imports(:transaction)
     import.update_columns(status: "importing", updated_at: 1.hour.ago)
@@ -153,7 +153,7 @@ class Settings::BackgroundJobsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cancel refuses unknown record types" do
-    sign_in users(:sure_support_staff)
+    sign_in users(:triton_finance_support_staff)
 
     post cancel_settings_background_jobs_path(record_type: "User", id: users(:family_admin).id)
 

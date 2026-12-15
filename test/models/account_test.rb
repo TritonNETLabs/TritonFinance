@@ -228,7 +228,7 @@ class AccountTest < ActiveSupport::TestCase
   test "default owner prefers a family admin before a super admin" do
     family = families(:empty)
     admin = users(:empty)
-    super_admin = users(:sure_support_staff)
+    super_admin = users(:triton_finance_support_staff)
 
     # Fixtures stamp every row with one `created_at`, and this family holds a
     # second admin (`sso_only`), so "the earliest admin" is only meaningful

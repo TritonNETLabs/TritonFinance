@@ -7,23 +7,23 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sure_mobile/l10n/app_localizations.dart';
-import 'package:sure_mobile/models/category.dart' as models;
-import 'package:sure_mobile/models/offline_transaction.dart';
-import 'package:sure_mobile/models/transaction_split.dart';
-import 'package:sure_mobile/providers/auth_provider.dart';
-import 'package:sure_mobile/providers/categories_provider.dart';
-import 'package:sure_mobile/providers/privacy_provider.dart';
-import 'package:sure_mobile/providers/transaction_splits_provider.dart';
-import 'package:sure_mobile/providers/transactions_provider.dart';
-import 'package:sure_mobile/screens/transaction_split_screen.dart';
-import 'package:sure_mobile/services/connectivity_service.dart';
-import 'package:sure_mobile/services/preferences_service.dart';
-import 'package:sure_mobile/services/transaction_splits_service.dart';
-import 'package:sure_mobile/theme/sure_theme.dart';
-import 'package:sure_mobile/utils/split_math.dart';
-import 'package:sure_mobile/widgets/sure_button.dart';
-import 'package:sure_mobile/widgets/transaction_split_section.dart';
+import 'package:triton_finance_mobile/l10n/app_localizations.dart';
+import 'package:triton_finance_mobile/models/category.dart' as models;
+import 'package:triton_finance_mobile/models/offline_transaction.dart';
+import 'package:triton_finance_mobile/models/transaction_split.dart';
+import 'package:triton_finance_mobile/providers/auth_provider.dart';
+import 'package:triton_finance_mobile/providers/categories_provider.dart';
+import 'package:triton_finance_mobile/providers/privacy_provider.dart';
+import 'package:triton_finance_mobile/providers/transaction_splits_provider.dart';
+import 'package:triton_finance_mobile/providers/transactions_provider.dart';
+import 'package:triton_finance_mobile/screens/transaction_split_screen.dart';
+import 'package:triton_finance_mobile/services/connectivity_service.dart';
+import 'package:triton_finance_mobile/services/preferences_service.dart';
+import 'package:triton_finance_mobile/services/transaction_splits_service.dart';
+import 'package:triton_finance_mobile/theme/triton_finance_theme.dart';
+import 'package:triton_finance_mobile/utils/split_math.dart';
+import 'package:triton_finance_mobile/widgets/triton_finance_button.dart';
+import 'package:triton_finance_mobile/widgets/transaction_split_section.dart';
 
 class _FakeAuthProvider extends ChangeNotifier implements AuthProvider {
   _FakeAuthProvider({this.token = 'token'});
@@ -162,7 +162,7 @@ class _Harness {
         ChangeNotifierProvider<TransactionSplitsProvider>.value(value: splits),
       ],
       child: MaterialApp(
-        theme: SureTheme.light,
+        theme: TritonFinanceTheme.light,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -218,7 +218,7 @@ String _remaining(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('split-remaining-amount'))).data!;
 
 bool _saveEnabled(WidgetTester tester) =>
-    tester.widget<SureButton>(find.byKey(const Key('split-save'))).onPressed !=
+    tester.widget<TritonFinanceButton>(find.byKey(const Key('split-save'))).onPressed !=
     null;
 
 void main() {
@@ -617,7 +617,7 @@ void main() {
       );
       expect(
         tester
-            .widget<SureButton>(find.byKey(const Key('split-edit')))
+            .widget<TritonFinanceButton>(find.byKey(const Key('split-edit')))
             .onPressed,
         isNull,
       );

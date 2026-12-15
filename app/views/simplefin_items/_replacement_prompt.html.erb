@@ -3,7 +3,7 @@
   detects a likely card-replacement pair (old card + new card, same
   institution, same type). "Relink" reuses the existing link_existing_account
   controller action to atomically swap the AccountProvider on the linked
-  Sure account. "Dismiss" persists a per-(dormant_sfa_id) dismissal on the
+  Triton Finance account. "Dismiss" persists a per-(dormant_sfa_id) dismissal on the
   latest sync's sync_stats so the banner stops showing for that pair.
   Suggestions are also auto-suppressed once the relink has already landed. %>
 <% latest_sync = simplefin_item.syncs.order(created_at: :desc).first %>
@@ -12,10 +12,10 @@
   <% suggestions.each do |suggestion| %>
     <% old_sfa = simplefin_item.simplefin_accounts.find_by(id: suggestion["dormant_sfa_id"]) %>
     <% new_sfa = simplefin_item.simplefin_accounts.find_by(id: suggestion["active_sfa_id"]) %>
-    <% sure_account = Current.family.accounts.find_by(id: suggestion["sure_account_id"]) %>
-    <% next unless old_sfa && new_sfa && sure_account %>
+    <% triton_finance_account = Current.family.accounts.find_by(id: suggestion["triton_finance_account_id"]) %>
+    <% next unless old_sfa && new_sfa && triton_finance_account %>
     <%# Hide once the relink has landed: new sfa already linked to the target account. %>
-    <% next if new_sfa.current_account&.id == sure_account.id %>
+    <% next if new_sfa.current_account&.id == triton_finance_account.id %>
     <%# Hide if the user has dismissed this specific pair. %>
     <% dismissal_key = "#{old_sfa.id}:#{new_sfa.id}" %>
     <% next if dismissed_ids.include?(dismissal_key) %>
@@ -40,7 +40,7 @@
           </div>
           <p class="text-xs text-secondary">
             <%= t("simplefin_items.replacement_prompt.description",
-                  account_name: sure_account.name,
+                  account_name: triton_finance_account.name,
                   old_name: old_sfa.name,
                   new_name: new_sfa.name) %>
           </p>
@@ -48,14 +48,14 @@
             <% confirm = CustomConfirm.new(
                  title: t("simplefin_items.replacement_prompt.confirm_title"),
                  body: t("simplefin_items.replacement_prompt.confirm_body",
-                         account_name: sure_account.name,
+                         account_name: triton_finance_account.name,
                          new_name: new_sfa.name),
                  btn_text: t("simplefin_items.replacement_prompt.relink")
                ) %>
             <%= render DS::Button.new(
               text: t("simplefin_items.replacement_prompt.relink"),
               href: link_existing_account_simplefin_items_path(
-                account_id: sure_account.id,
+                account_id: triton_finance_account.id,
                 simplefin_account_id: new_sfa.id
               ),
               variant: :primary,

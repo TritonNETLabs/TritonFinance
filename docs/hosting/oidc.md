@@ -1,6 +1,6 @@
 # Configuring OpenID Connect, SAML, and SSO Providers
 
-This guide shows how to enable OpenID Connect (OIDC), SAML 2.0, and other single sign-on (SSO) providers for Sure using Google, GitHub, or another identity provider (e.g. Keycloak, Authentik, Okta, Azure AD).
+This guide shows how to enable OpenID Connect (OIDC), SAML 2.0, and other single sign-on (SSO) providers for Triton Finance using Google, GitHub, or another identity provider (e.g. Keycloak, Authentik, Okta, Azure AD).
 
 It also documents the new `config/auth.yml` and environment variables that control:
 
@@ -44,7 +44,7 @@ and ensure that the `openid`, `email`, and `profile` scopes are available.
 
 ---
 
-## 2. Configure Sure: OIDC core settings
+## 2. Configure Triton Finance: OIDC core settings
 
 Set the following environment variables in your deployment (e.g. `.env`, `docker-compose`, or hosting platform):
 
@@ -111,7 +111,7 @@ production:
 - `AUTH_LOCAL_LOGIN_ENABLED` (default: `true`)
   - When `true`, the login page shows the email/password form and "Forgot password" link.
   - When `false`, local login is disabled for all users unless the admin override flag is enabled.
-  - When `false`, password reset via Sure is also disabled (users must reset via the IdP).
+  - When `false`, password reset via Triton Finance is also disabled (users must reset via the IdP).
 
 - `AUTH_LOCAL_ADMIN_OVERRIDE_ENABLED` (default: `false`)
   - When `true` and `AUTH_LOCAL_LOGIN_ENABLED=false`, super‑admin users can still log in with local passwords.
@@ -123,7 +123,7 @@ production:
 
 - `AUTH_JIT_MODE` (default: `create_and_link`)
   - `create_and_link`: the current behavior.
-    - If the SSO identity is new and the email does not match an existing user, Sure will offer to create a new account (subject to domain checks below).
+    - If the SSO identity is new and the email does not match an existing user, Triton Finance will offer to create a new account (subject to domain checks below).
   - `link_only`: stricter behavior.
     - New SSO identities can only be linked to existing users; JIT account creation is disabled.
     - Users without an existing account are sent back to the login page with an explanatory message.
@@ -142,7 +142,7 @@ Each provider entry in `providers` configures an SSO button on the login page:
 - `strategy`: the OmniAuth strategy (`openid_connect`, `google_oauth2`, `github`, ...).
 - `name`: the OmniAuth provider name, which determines the `/auth/:provider` path.
 - `label`: button text shown to users.
-- `icon`: optional icon name passed to the Sure `icon` helper (e.g. `key`, `google`, `github`).
+- `icon`: optional icon name passed to the Triton Finance `icon` helper (e.g. `key`, `google`, `github`).
 
 Special behavior:
 
@@ -161,7 +161,7 @@ To enable Google:
    - `GOOGLE_OAUTH_CLIENT_ID`
    - `GOOGLE_OAUTH_CLIENT_SECRET`
 
-   If either is missing, Sure will skip registering the Google provider and the Google button will not appear on the login page.
+   If either is missing, Triton Finance will skip registering the Google provider and the Google button will not appear on the login page.
 
 3. In your Google Cloud OAuth client configuration, add an authorized redirect URI that matches the host you use in dev.
 
@@ -258,13 +258,13 @@ ALLOWED_OIDC_DOMAINS="example.com,yourcorp.com"
 
 Behavior:
 
-- SSO sign‑ins with emails under `example.com` or `yourcorp.com` can be linked to existing Sure users.
+- SSO sign‑ins with emails under `example.com` or `yourcorp.com` can be linked to existing Triton Finance users.
 - New account creation via SSO is disabled; users without accounts see appropriate messaging and must contact an admin.
 - SSO sign‑ins from any other domain cannot JIT‑create accounts.
 
 ---
 
-With these settings, you can run Sure in:
+With these settings, you can run Triton Finance in:
 
 - Traditional local login mode
 - Hybrid local + SSO mode
@@ -277,7 +277,7 @@ Use the combination that best fits your self‑hosted environment and security p
 
 ## 5. Multiple OIDC Providers
 
-Sure supports configuring multiple OIDC providers simultaneously, allowing users to choose between different identity providers (e.g., Keycloak, Authentik, Okta) on the login page.
+Triton Finance supports configuring multiple OIDC providers simultaneously, allowing users to choose between different identity providers (e.g., Keycloak, Authentik, Okta) on the login page.
 
 ### 5.1 YAML-based multi-provider configuration
 
@@ -313,13 +313,13 @@ Set the corresponding environment variables:
 ```bash
 # Keycloak provider
 OIDC_KEYCLOAK_ISSUER="https://keycloak.example.com/realms/myrealm"
-OIDC_KEYCLOAK_CLIENT_ID="sure-client"
+OIDC_KEYCLOAK_CLIENT_ID="triton-finance-client"
 OIDC_KEYCLOAK_CLIENT_SECRET="your-keycloak-secret"
 OIDC_KEYCLOAK_REDIRECT_URI="https://yourdomain.com/auth/keycloak/callback"
 
 # Authentik provider
-OIDC_AUTHENTIK_ISSUER="https://authentik.example.com/application/o/sure/"
-OIDC_AUTHENTIK_CLIENT_ID="sure-authentik-client"
+OIDC_AUTHENTIK_ISSUER="https://authentik.example.com/application/o/triton-finance/"
+OIDC_AUTHENTIK_CLIENT_ID="triton-finance-authentik-client"
 OIDC_AUTHENTIK_CLIENT_SECRET="your-authentik-secret"
 OIDC_AUTHENTIK_REDIRECT_URI="https://yourdomain.com/auth/authentik/callback"
 ```
@@ -330,7 +330,7 @@ OIDC_AUTHENTIK_REDIRECT_URI="https://yourdomain.com/auth/authentik/callback"
 
 ## 6. Database-Backed Provider Management
 
-For more dynamic provider management, Sure supports storing SSO provider configurations in the database with a web-based admin interface.
+For more dynamic provider management, Triton Finance supports storing SSO provider configurations in the database with a web-based admin interface.
 
 ### 6.1 Enabling database providers
 
@@ -429,7 +429,7 @@ Recommended steps to migrate from YAML to database-backed providers:
    docker-compose restart app
 
    # Or your process manager
-   systemctl restart sure
+   systemctl restart triton-finance
    ```
 
 7. **Verify providers are loaded:**
@@ -450,7 +450,7 @@ Each provider has a **Default Role** field (defaults to `member`) that sets the 
 
 **Role mapping from IdP groups:**
 
-Expand **"Role Mapping"** in the admin UI to map IdP group names to Sure roles. Enter comma-separated group names for each role:
+Expand **"Role Mapping"** in the admin UI to map IdP group names to Triton Finance roles. Enter comma-separated group names for each role:
 
 - **Super Admin Groups**: `Platform-Admins, IdP-Superusers`
 - **Admin Groups**: `Team-Leads, Managers`
@@ -471,7 +471,7 @@ Mapping is case-sensitive and matches exact group claim values from the IdP. Whe
 
 ### Discovery endpoint validation fails
 
-When adding an OIDC provider, Sure validates the `.well-known/openid-configuration` endpoint:
+When adding an OIDC provider, Triton Finance validates the `.well-known/openid-configuration` endpoint:
 
 - Ensure the issuer URL is correct and accessible
 - Check firewall rules allow outbound HTTPS to the issuer
@@ -567,25 +567,25 @@ Each provider requires a callback URL configured in your identity provider:
 ### Issuer validation
 
 - OIDC identities store the issuer claim from the ID token
-- On subsequent logins, Sure verifies the issuer matches the configured provider
+- On subsequent logins, Triton Finance verifies the issuer matches the configured provider
 - This prevents issuer impersonation attacks
 
 ### Recover older identities without an issuer
 
 Check existing OIDC identities before deploying issuer-continuity enforcement.
 An identity with a blank `issuer` cannot establish which identity provider
-originally authenticated its account. Sure rejects automatic login for that
+originally authenticated its account. Triton Finance rejects automatic login for that
 identity instead of trusting the current provider name and subject alone.
 
-People with a local Sure password can complete the web relinking flow using
-that password. SSO-only accounts have no local password, and Sure intentionally
+People with a local Triton Finance password can complete the web relinking flow using
+that password. SSO-only accounts have no local password, and Triton Finance intentionally
 blocks password reset for them. These accounts need an instance operator's
 help; there is no self-service recovery for this case. Mobile and desktop
 clients return `issuer_relink_required`.
 
 For an SSO-only account, the instance operator must:
 
-1. Independently verify ownership of the existing Sure account and its original
+1. Independently verify ownership of the existing Triton Finance account and its original
    IdP identity using trusted historical or organizational identity records.
    A matching email address, provider name, or subject from a replacement IdP
    is insufficient.
@@ -616,7 +616,7 @@ the instance operator resolves account recovery.
 
 ## 9. SAML 2.0 Support
 
-Sure supports SAML 2.0 via database-backed providers. Select **"SAML 2.0"** as the strategy when adding a provider at `/admin/sso_providers`.
+Triton Finance supports SAML 2.0 via database-backed providers. Select **"SAML 2.0"** as the strategy when adding a provider at `/admin/sso_providers`.
 
 Configure with either:
 - **IdP Metadata URL** (recommended) - auto-fetches configuration
@@ -660,4 +660,4 @@ SSO-only users (no password) cannot unlink their last identity.
 
 ---
 
-For additional help, see the main [hosting documentation](../../README.md#hosting-sure) or open an issue on GitHub.
+For additional help, see the main [hosting documentation](../../README.md#hosting-triton-finance) or open an issue on GitHub.

@@ -7,7 +7,7 @@ class Provider::MonobankAdapter < Provider::Base
                       metadata: { region: "UA", kinds: %w[Bank], maturity: :alpha, logo_text: "MB", logo_color: "#111827", domain: "monobank.ua" },
                       lists: { settings_page: %i[active ordered], settings_panel: %i[active ordered] }
 
-  # Sure accountable types that can be created from Monobank accounts. Everything the
+  # Triton Finance accountable types that can be created from Monobank accounts. Everything the
   # personal API exposes — cards and jars alike — is a cash account (see
   # MonobankAccount::MONOBANK_ACCOUNT_TYPE_MAP).
   def self.supported_account_types

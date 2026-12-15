@@ -42,7 +42,7 @@ class McpController < ApplicationController
   end
 
   # MCP's Streamable HTTP transport also uses GET (SSE stream) and DELETE
-  # (session termination) on this endpoint. Sure serves neither, so answer
+  # (session termination) on this endpoint. Triton Finance serves neither, so answer
   # 405 Method Not Allowed: an unrouted 404 makes clients treat the session
   # as dropped. A supplied session id that is no longer in the cache is
   # answered 404 instead, so the client knows to initialize a new session.
@@ -91,7 +91,7 @@ class McpController < ApplicationController
       {
         protocolVersion: @mcp_protocol_version,
         capabilities: { tools: {} },
-        serverInfo: { name: "sure", version: "1.0" },
+        serverInfo: { name: "triton-finance", version: "1.0" },
         sessionId: @mcp_session_id
       }
     end

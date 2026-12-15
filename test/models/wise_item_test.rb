@@ -18,14 +18,14 @@ class WiseItemTest < ActiveSupport::TestCase
       currency: "EUR",
       raw_payload: { "type" => "STANDARD", "recipient_id" => 99999001 }
     )
-    @standard_sure_account = Account.create!(
+    @standard_triton_finance_account = Account.create!(
       family: @family,
       name: "Wise EUR",
       accountable: Depository.new(subtype: "checking"),
       balance: 0,
       currency: "EUR"
     )
-    AccountProvider.create!(account: @standard_sure_account, provider: @standard_account)
+    AccountProvider.create!(account: @standard_triton_finance_account, provider: @standard_account)
 
     @jar_account = WiseAccount.create!(
       wise_item: @wise_item,
@@ -34,14 +34,14 @@ class WiseItemTest < ActiveSupport::TestCase
       currency: "EUR",
       raw_payload: { "type" => "SAVINGS", "name" => "Jar" }
     )
-    @jar_sure_account = Account.create!(
+    @jar_triton_finance_account = Account.create!(
       family: @family,
       name: "Jar",
       accountable: Depository.new(subtype: "savings"),
       balance: 0,
       currency: "EUR"
     )
-    AccountProvider.create!(account: @jar_sure_account, provider: @jar_account)
+    AccountProvider.create!(account: @jar_triton_finance_account, provider: @jar_account)
   end
 
   # SCA keypair
@@ -438,7 +438,7 @@ class WiseItemTest < ActiveSupport::TestCase
   end
 
   test "does not link a copy on a balance in another currency than the conversion's source" do
-    inflow, = book(gbp_to_eur("9000000106"), @standard_account) # Wise GBP is not linked in Sure
+    inflow, = book(gbp_to_eur("9000000106"), @standard_account) # Wise GBP is not linked in Triton Finance
     book_pre_routing_copy(create_balance("USD", "10000004"), "9000000106", inflow.date)
 
     assert_difference "DebugLogEntry.count", 1 do
@@ -545,7 +545,7 @@ class WiseItemTest < ActiveSupport::TestCase
   # made before (a top-up "matching" a payout) would otherwise stay forever.
   test "discards pending suggestions between two balances of the connection" do
     usd = create_balance("USD", "10000004")
-    top_up = @standard_sure_account.entries.create!(external_id: "wise_transfer_9000000104", source: "wise", amount: -2465,
+    top_up = @standard_triton_finance_account.entries.create!(external_id: "wise_transfer_9000000104", source: "wise", amount: -2465,
                                                     currency: "EUR", date: Date.current, name: "Top-up", entryable: Transaction.new)
     payout = usd.current_account.entries.create!(external_id: "wise_transfer_9000000105", source: "wise", amount: 1618.42,
                                                  currency: "USD", date: Date.current, name: "Payout", entryable: Transaction.new)

@@ -10,7 +10,7 @@ class Settings::SystemHealthNavigationLocalizationTest < ActionDispatch::Integra
   end
 
   test "super admins see localized system health links in both navigation layouts" do
-    user = users(:sure_support_staff)
+    user = users(:triton_finance_support_staff)
     sign_in user
 
     { "de" => "Systemstatus", "en" => "System health" }.each do |locale, label|

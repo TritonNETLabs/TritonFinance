@@ -23,7 +23,7 @@ if ENV["SENTRY_DSN"].present?
     # We recommend adjusting this value in production.
     config.profiles_sample_rate = 0.25
 
-    config.release = Rails.root.join(".sure-version").read.strip rescue nil
+    config.release = Rails.root.join(".triton-finance-version").read.strip rescue nil
     config.profiler_class = Sentry::Vernier::Profiler
   end
 end

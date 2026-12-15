@@ -73,8 +73,8 @@ class OidcIdentity < ApplicationRecord
       groups: groups
     })
 
-    # Sync name to user only when Sure has nothing on file (first link, or an
-    # admin blanked the field). Edits made inside Sure must survive subsequent
+    # Sync name to user only when Triton Finance has nothing on file (first link, or an
+    # admin blanked the field). Edits made inside Triton Finance must survive subsequent
     # SSO logins — previously the IdP value won unconditionally and clobbered
     # any manually-edited name on every login (#1103).
     user.update!(
@@ -153,7 +153,7 @@ class OidcIdentity < ApplicationRecord
   end
 
   # Rebind a legacy OIDC identity only after the user proves ownership of the
-  # Sure account that already owns the provider/uid pair.
+  # Triton Finance account that already owns the provider/uid pair.
   def self.rebind_legacy_issuer_from_omniauth!(auth, user)
     SsoIdentityBlock.with_identity_lock(provider: auth.provider, uid: auth.uid) do
       if SsoIdentityBlock.blocked?(provider: auth.provider, uid: auth.uid)

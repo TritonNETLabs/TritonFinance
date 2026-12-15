@@ -12,8 +12,8 @@ class ExchangeRate < ApplicationRecord
   validate :rate_must_convert_amounts, if: -> { rate.present? }
 
   # A rate multiplies an amount into another currency, so only a finite,
-  # positive number is usable. A zero turns every converted balance into zero
-  # (we-promise/sure#1187); negative, NaN or infinite rates are just as wrong.
+  # positive number is usable. A zero turns every converted balance into zero;
+  # negative, NaN or infinite rates are just as wrong.
   #
   # The chk_exchange_rates_rate_positive database constraint enforces the same
   # rule for writes that skip validations, such as the importer's upsert_all.

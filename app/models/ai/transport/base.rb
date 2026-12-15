@@ -84,15 +84,15 @@ class Ai::Transport::Base
   # endpoint's `probe_check`; tools and embedding are their own probes.
   PROBE_CHECKS = %i[models chat tools embedding].freeze
   PROBE_PROMPT = "Reply with OK.".freeze
-  PROBE_TOOL_PROMPT = "Call the sure_health_check tool with status set to ok.".freeze
-  PROBE_TOOL_NAME = "sure_health_check".freeze
+  PROBE_TOOL_PROMPT = "Call the triton_finance_health_check tool with status set to ok.".freeze
+  PROBE_TOOL_NAME = "triton_finance_health_check".freeze
   PROBE_TOOL_SCHEMA = {
     type: "object",
     properties: { status: { type: "string", description: "Always the literal string \"ok\"." } },
     required: [ "status" ],
     additionalProperties: false
   }.freeze
-  PROBE_EMBEDDING_INPUT = "Sure AI health check".freeze
+  PROBE_EMBEDDING_INPUT = "Triton Finance AI health check".freeze
   PROBE_MAX_OUTPUT_TOKENS = 16
   PROBE_TOOL_MAX_OUTPUT_TOKENS = 256
   # What a provider may add to a model's name for a dated snapshot of it.
@@ -207,7 +207,7 @@ class Ai::Transport::Base
 
     # Tolerant parsing: fenced JSON (closed or not), prose
     # around the object, or a bare array. Chat Completions content arrives with any think block
-    # already split out (split_think_tags); those are the only protocols Sure sends here.
+    # already split out (split_think_tags); those are the only protocols Triton Finance sends here.
     # Returns a Hash or an Array, or nil when nothing parses.
     def parse_json(text)
       return if text.blank?
@@ -231,7 +231,7 @@ class Ai::Transport::Base
     # protocols, :max_tokens on Anthropic's.
     def cut_at_limit?(finish_reason) = %i[length max_tokens].include?(finish_reason&.to_sym)
 
-    # Sure retries, not RubyLLM: RubyLLM has no hook before a retry, so only here can a spent
+    # Triton Finance retries, not RubyLLM: RubyLLM has no hook before a retry, so only here can a spent
     # balance (OpenAI's 429 insufficient_quota) stop retrying and the attempt budget, wait
     # included, be checked between tries.
     #

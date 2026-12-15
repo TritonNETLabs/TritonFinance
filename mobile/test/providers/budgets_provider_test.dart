@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sure_mobile/providers/budgets_provider.dart';
-import 'package:sure_mobile/services/budgets_service.dart';
+import 'package:triton_finance_mobile/providers/budgets_provider.dart';
+import 'package:triton_finance_mobile/services/budgets_service.dart';
 
 import '../support/budget_fixtures.dart';
 

@@ -140,7 +140,7 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to import_upload_url(Import.all.ordered.first)
   end
 
-  test "dropping a Sure transactions.csv export presets the export sign convention" do
+  test "dropping a Triton Finance transactions.csv export presets the export sign convention" do
     exported_csv = "#{Family::DataExporter::TRANSACTIONS_CSV_HEADERS.join(",")}\n2024-05-15,Checking Account,42.5,Grocery,,,,USD\n"
 
     post imports_url, params: {
@@ -186,8 +186,8 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("imports.create.missing_upload"), flash[:alert]
   end
 
-  test "create with DocumentImport or SureImport type but no file redirects back with an alert" do
-    %w[DocumentImport SureImport].each do |type|
+  test "create with DocumentImport or TritonFinanceImport type but no file redirects back with an alert" do
+    %w[DocumentImport TritonFinanceImport].each do |type|
       assert_no_difference "Import.count" do
         post imports_url, params: { import: { type: type } }
       end
@@ -868,9 +868,9 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to imports_path
   end
 
-  test "respects SURE_IMPORT_MAX_NDJSON_SIZE_MB when creating Sure import (#3010)" do
+  test "respects TRITON_FINANCE_IMPORT_MAX_NDJSON_SIZE_MB when creating Triton Finance import (#3010)" do
     configured_limit = 2.megabytes
-    SureImport.stubs(:max_ndjson_size).returns(configured_limit)
+    TritonFinanceImport.stubs(:max_ndjson_size).returns(configured_limit)
 
     oversized_file = Rack::Test::UploadedFile.new(
       StringIO.new("x" * (configured_limit + 1)),
@@ -881,7 +881,7 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference "Import.count" do
       post imports_url, params: {
         import: {
-          type: "SureImport",
+          type: "TritonFinanceImport",
           import_file: oversized_file
         }
       }
@@ -891,8 +891,8 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("imports.create.file_too_large", max_size: configured_limit / 1.megabyte), flash[:alert]
   end
 
-  test "shows a friendly warning when a Sure import's transactions reference merchants missing from the export (#3113)" do
-    import = @user.family.imports.create!(type: "SureImport")
+  test "shows a friendly warning when a Triton Finance import's transactions reference merchants missing from the export (#3113)" do
+    import = @user.family.imports.create!(type: "TritonFinanceImport")
     ndjson = [
       { type: "Account", data: {
         id: "account-1", name: "Old Export Checking", balance: "1000.00", currency: "USD",
@@ -912,8 +912,8 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("imports.ready.missing_merchant_warning_title")
   end
 
-  test "does not show the missing merchant warning for a Sure import with no unresolved merchant references" do
-    import = @user.family.imports.create!(type: "SureImport")
+  test "does not show the missing merchant warning for a Triton Finance import with no unresolved merchant references" do
+    import = @user.family.imports.create!(type: "TritonFinanceImport")
     ndjson = [
       { type: "Account", data: {
         id: "account-1", name: "Clean Export Checking", balance: "1000.00", currency: "USD",
@@ -930,7 +930,7 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "explains that unnamed recurring transactions with a missing merchant will be skipped" do
-    import = @user.family.imports.create!(type: "SureImport")
+    import = @user.family.imports.create!(type: "TritonFinanceImport")
     ndjson = [
       { type: "Account", data: {
         id: "account-1", name: "Checking", balance: "1000.00", currency: "USD",
@@ -953,9 +953,9 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "merchant reference in this file"
   end
 
-  test "shows a friendly notice when a Sure import reuses existing categories, tags or merchants by name (#3113)" do
+  test "shows a friendly notice when a Triton Finance import reuses existing categories, tags or merchants by name (#3113)" do
     @user.family.categories.create!(name: "Groceries", color: "#407706", lucide_icon: "shopping-basket")
-    import = @user.family.imports.create!(type: "SureImport")
+    import = @user.family.imports.create!(type: "TritonFinanceImport")
     ndjson = [
       { type: "Category", data: { id: "category-1", name: "Groceries" } }
     ].map(&:to_json).join("\n")
@@ -968,8 +968,8 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("imports.ready.reused_taxonomy_notice_title")
   end
 
-  test "does not show the reused taxonomy notice for a Sure import with no name collisions" do
-    import = @user.family.imports.create!(type: "SureImport")
+  test "does not show the reused taxonomy notice for a Triton Finance import with no name collisions" do
+    import = @user.family.imports.create!(type: "TritonFinanceImport")
     ndjson = [
       { type: "Category", data: { id: "category-1", name: "A Brand New Category Name" } }
     ].map(&:to_json).join("\n")
@@ -982,9 +982,9 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, I18n.t("imports.ready.reused_taxonomy_notice_title")
   end
 
-  test "shows the differences when an existing provider merchant differs from the Sure import file" do
+  test "shows the differences when an existing provider merchant differs from the Triton Finance import file" do
     ProviderMerchant.create!(name: "AMZN MKTP", source: "plaid", website_url: "https://amazon.com")
-    import = @user.family.imports.create!(type: "SureImport")
+    import = @user.family.imports.create!(type: "TritonFinanceImport")
     ndjson = [
       { type: "Account", data: {
         id: "account-1", name: "Checking", balance: "1000.00", currency: "USD",
@@ -1004,7 +1004,7 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "does not show the provider merchant differences notice without a difference" do
-    import = @user.family.imports.create!(type: "SureImport")
+    import = @user.family.imports.create!(type: "TritonFinanceImport")
     ndjson = [
       { type: "Account", data: {
         id: "account-1", name: "Checking", balance: "1000.00", currency: "USD",

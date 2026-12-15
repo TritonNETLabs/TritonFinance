@@ -43,7 +43,7 @@
     <% end %>
 
     <%
-      financial_tool_types = %w[MintImport ActualImport YnabImport MonarchImport QifImport SureImport DocumentImport PdfImport]
+      financial_tool_types = %w[MintImport ActualImport YnabImport MonarchImport QifImport TritonFinanceImport DocumentImport PdfImport]
       import_type = params[:type].presence || @pending_import&.type
       active_tab = import_type.present? && !import_type.in?(financial_tool_types) ? "raw_data" : "financial_tools"
     %>
@@ -76,10 +76,10 @@
               </li>
             <% end %>
 
-            <% if (params[:type].nil? || params[:type] == "SureImport") && !Current.user&.guest? %>
+            <% if (params[:type].nil? || params[:type] == "TritonFinanceImport") && !Current.user&.guest? %>
               <li>
                 <%= styled_form_with url: imports_path, scope: :import, multipart: true, class: "w-full", data: { turbo_frame: "_top", controller: "auto-submit-form" } do |form| %>
-                  <%= form.hidden_field :type, value: "SureImport" %>
+                  <%= form.hidden_field :type, value: "TritonFinanceImport" %>
                   <label class="flex items-center justify-between p-4 group cursor-pointer w-full">
                     <div class="flex items-center gap-2">
                       <div class="bg-cyan-500/5 rounded-md w-8 h-8 flex items-center justify-center">
@@ -89,10 +89,10 @@
                       </div>
                       <div class="text-left">
                         <span class="text-sm text-primary group-hover:text-secondary block">
-                          <%= t(".import_sure") %>
+                          <%= t(".import_triton_finance") %>
                         </span>
                         <span class="text-xs text-secondary">
-                          <%= t(".import_sure_description") %>
+                          <%= t(".import_triton_finance_description") %>
                         </span>
                       </div>
                     </div>
