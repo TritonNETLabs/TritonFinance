@@ -48,7 +48,7 @@ jobs:
       image: ${{ steps.image.outputs.name }}
     steps:
       # Keeps the token, so the release step can push the version tag.
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Resolve image name
         id: image
         # Registry references must be lowercase; the repository owner may not be.
@@ -133,7 +133,7 @@ jobs:
 
     steps:
       - name: Check out the repo
-        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ needs.prepare.outputs.commit }}
@@ -441,7 +441,7 @@ jobs:
     steps:
       # The compose files the docs download, at the released commit.
       - name: Check out the compose files
-        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: |
             compose.example.yml
