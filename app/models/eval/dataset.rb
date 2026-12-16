@@ -60,7 +60,10 @@ class Eval::Dataset < ApplicationRecord
 
   # The same id for a dataset's nth sample on every import, so the ids sent to a model, the
   # batches and the train/test split match a recording (the recorded evals replay by them).
-  def self.sample_id(dataset_name, index) = Digest::UUID.uuid_v5(Digest::UUID::URL_NAMESPACE, "triton-finance:eval:#{dataset_name}:#{index}")
+  # The seed predates the product's current name and is frozen: the ids order the samples into
+  # batches, so changing it means re-recording every cassette in test/vcr_cassettes/ai/evals/.
+  SAMPLE_ID_SEED = "sure:eval"
+  def self.sample_id(dataset_name, index) = Digest::UUID.uuid_v5(Digest::UUID::URL_NAMESPACE, "#{SAMPLE_ID_SEED}:#{dataset_name}:#{index}")
 
   # Export dataset to YAML format
   def export_to_yaml

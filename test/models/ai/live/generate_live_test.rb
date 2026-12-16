@@ -2,7 +2,7 @@ require "test_helper"
 
 # `generate` against real providers: replayed from cassettes under
 # test/vcr_cassettes/ai/<preset>/, recorded with RECORD_CASSETTES=1 and the keys in ENV, or run
-# live with AI_LIVE=1 (the `ai-live` label). A test with no cassette and no key is skipped,
+# live with AI_LIVE=1. A test with no cassette and no key is skipped,
 # saying so, so a fresh checkout stays green.
 #
 # Anthropic's three models check that every current Claude model, the ones that refuse a

@@ -315,7 +315,8 @@ flowchart LR
   `app/models/ai/**` and controllers.
 - **Prompts change only with evals.** `test/architecture/ai_prompts_test.rb` renders each prompt
   folder against its golden text in `test/fixtures/files/ai_prompts/`; a change to the text is its
-  own PR, run with the `ai-live` label.
+  own PR, with the live tests and evals run locally (`AI_LIVE=1` and the keys in ENV) and the
+  cassettes re-recorded.
 
 **Tests**
 
@@ -328,8 +329,8 @@ flowchart LR
 - `test/models/ai/live/` replays cassettes with `with_ai_cassette(preset, name)` under
   `test/vcr_cassettes/ai/<preset>/`; record them
   with `RECORD_CASSETTES=1` and the keys in ENV, or run them live with `AI_LIVE=1`.
-- CI: `ai-evals.yml` runs the eval datasets against recorded answers on any AI change; the
-  `ai-live` label runs the live tests and evals with repository secrets.
+- CI: `ai-evals.yml` runs the eval datasets against recorded answers on any AI change. The paid
+  live tests and evals have no CI workflow; run them locally with `AI_LIVE=1` and the keys in ENV.
 - End to end: `test/e2e/ai/` drives categorize (Kilo, Jev and a Jev shadow run), merchant
   detection, bill setup, PDF import, documents and a browser chat round-trip through their jobs
   and pages, on free live models configured through the AI ENV (`AiE2eHelper#with_live_ai`:

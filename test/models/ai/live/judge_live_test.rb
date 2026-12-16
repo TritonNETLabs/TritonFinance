@@ -3,7 +3,7 @@ require "test_helper"
 # `judge` against a real System One server: OpenCode Zen's free Jev, reached at a
 # TypeSafe-style path with its anonymous key (`public`).
 # Replayed from test/vcr_cassettes/ai/jev/, recorded with RECORD_CASSETTES=1 and JEV_LIVE_API_KEY
-# set, or run live with AI_LIVE=1 (the `ai-live` label). With neither, it's skipped, saying so.
+# set, or run live with AI_LIVE=1. With neither, it's skipped, saying so.
 class AiJudgeLiveTest < ActiveSupport::TestCase
   ai_capsule!
   KEY = "JEV_LIVE_API_KEY".freeze

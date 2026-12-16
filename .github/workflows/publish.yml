@@ -37,7 +37,6 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
   # Select the release channel and legacy alias through December; no date pin.
   COMPATIBILITY_CHANNEL: 'alpha'
   COMPATIBILITY_VERSION: '0.7.8-alpha.4'
@@ -64,11 +63,17 @@ jobs:
       release_name: ${{ steps.release.outputs.release_name }}
       alias_note: ${{ steps.release.outputs.alias_note }}
       image_tags: ${{ steps.release.outputs.image_tags }}
+      image: ${{ steps.image.outputs.name }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
           persist-credentials: false
           ref: ${{ github.event.inputs.ref || github.sha }}
+      - name: Resolve image name
+        id: image
+        # Registry references must be lowercase; the repository owner may not be.
+        run: echo "name=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
       - name: Read original workflow date
         id: build_date
         env:
@@ -208,7 +213,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@030e881283bb7a6894de51c315a6bfe6a94e05cf # v6.0.0
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: ${{ needs.prepare.outputs.image }}
           flavor: latest=false
           tags: ${{ needs.prepare.outputs.image_tags }}
           labels: |
@@ -226,14 +231,14 @@ jobs:
           context: .
           build-args: BUILD_COMMIT_SHA=${{ needs.prepare.outputs.commit }}
           platforms: 'linux/${{ matrix.platform }}'
-          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:cache-${{ matrix.platform }}
-          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:cache-${{ matrix.platform }},mode=max
+          cache-from: type=registry,ref=${{ needs.prepare.outputs.image }}:cache-${{ matrix.platform }}
+          cache-to: type=registry,ref=${{ needs.prepare.outputs.image }}:cache-${{ matrix.platform }},mode=max
           labels: ${{ steps.meta.outputs.labels }}
           provenance: false
           push: true
           # DO NOT REMOVE `oci-mediatypes=true`, fixes annotation not showing up on job.merge.steps[-1]
           # ref: https://github.com/docker/build-push-action/discussions/1022
-          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},name-canonical=true,push-by-digest=true,oci-mediatypes=true
+          outputs: type=image,name=${{ needs.prepare.outputs.image }},name-canonical=true,push-by-digest=true,oci-mediatypes=true
 
       - name: Export the Docker image digest
         if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule' || github.event.inputs.push }}
@@ -320,7 +325,7 @@ jobs:
 
           image_args=()
           for PLATFORM in amd64 arm64; do
-            image_args+=("${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@sha256:$(<"${DIGESTS_DIR}/digest-${PLATFORM}")")
+            image_args+=("${{ needs.prepare.outputs.image }}@sha256:$(<"${DIGESTS_DIR}/digest-${PLATFORM}")")
           done
 
           annotations=(
@@ -355,212 +360,6 @@ jobs:
             echo "Push failed (attempt $attempts). Retrying in ${delay} seconds..."
             sleep ${delay}
           done
-
-
-  deploy_demo:
-    name: Deploy alpha or RC to Render demo
-    if: needs.prepare.outputs.release == 'true' && needs.prepare.outputs.alpha == 'true'
-    needs: [prepare, merge]
-
-    timeout-minutes: 15
-    runs-on: 'ubuntu-24.04'
-
-    environment:
-      name: latest
-      url: ${{ vars.RENDER_DEMO_URL }}
-
-    concurrency:
-      group: render-demo
-      cancel-in-progress: false
-
-    permissions:
-      contents: read
-      deployments: write
-
-    steps:
-      - name: Verify Render deployment configuration
-        id: render_config
-        env:
-          DEMO_URL: ${{ vars.RENDER_DEMO_URL }}
-          WEB_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEMO_WEB_DEPLOY_HOOK_URL }}
-          WORKER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEMO_WORKER_DEPLOY_HOOK_URL }}
-        shell: bash
-        run: |
-          missing=()
-          [[ -n "${DEMO_URL}" ]] || missing+=(RENDER_DEMO_URL)
-          [[ -n "${WEB_DEPLOY_HOOK_URL}" ]] || missing+=(RENDER_DEMO_WEB_DEPLOY_HOOK_URL)
-          [[ -n "${WORKER_DEPLOY_HOOK_URL}" ]] || missing+=(RENDER_DEMO_WORKER_DEPLOY_HOOK_URL)
-
-          if (( ${#missing[@]} > 0 )); then
-            printf '::notice::Skipping Render demo deployment; missing configuration: %s\n' "${missing[*]}"
-            exit 0
-          fi
-
-          echo "configured=true" >> "$GITHUB_OUTPUT"
-
-      - name: Deploy web service
-        if: steps.render_config.outputs.configured == 'true'
-        env:
-          WEB_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEMO_WEB_DEPLOY_HOOK_URL }}
-        shell: bash
-        run: |
-          image="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${GITHUB_REF_NAME#v}"
-          curl --fail-with-body --silent --show-error \
-            --get \
-            --data-urlencode "imgURL=${image}" \
-            "${WEB_DEPLOY_HOOK_URL}"
-
-      - name: Wait for web service
-        if: steps.render_config.outputs.configured == 'true'
-        env:
-          DEMO_URL: ${{ vars.RENDER_DEMO_URL }}
-        shell: bash
-        run: |
-          demo_url="${DEMO_URL%/}"
-
-          # Render deploy hooks are asynchronous. Give the deployment time to
-          # start before polling the public health endpoint.
-          sleep 60
-
-          for attempt in {1..24}; do
-            if curl --fail --silent --show-error --max-time 15 "${demo_url}/up" > /dev/null; then
-              echo "Demo web service is healthy."
-              exit 0
-            fi
-
-            echo "Health check attempt ${attempt}/24 failed; retrying in 15 seconds."
-            sleep 15
-          done
-
-          echo "Demo web service did not become healthy in time." >&2
-          exit 1
-
-      - name: Smoke test sign-in page
-        if: steps.render_config.outputs.configured == 'true'
-        env:
-          DEMO_URL: ${{ vars.RENDER_DEMO_URL }}
-        shell: bash
-        run: |
-          curl --fail --location --silent --show-error --max-time 30 \
-            "${DEMO_URL%/}/sessions/new" > /dev/null
-
-      - name: Deploy worker
-        if: steps.render_config.outputs.configured == 'true'
-        env:
-          WORKER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEMO_WORKER_DEPLOY_HOOK_URL }}
-        shell: bash
-        run: |
-          image="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${GITHUB_REF_NAME#v}"
-          curl --fail-with-body --silent --show-error \
-            --get \
-            --data-urlencode "imgURL=${image}" \
-            "${WORKER_DEPLOY_HOOK_URL}"
-
-
-  deploy_app:
-    name: Deploy stable to Render triton-finance-app
-    if: needs.prepare.outputs.release == 'true' && needs.prepare.outputs.stable == 'true'
-    needs: [prepare, merge]
-
-    timeout-minutes: 15
-    runs-on: 'ubuntu-24.04'
-
-    environment:
-      name: stable
-      url: https://triton-finance-web-6y53.onrender.com
-
-    concurrency:
-      group: render-triton-finance-app-stable
-      cancel-in-progress: false
-
-    permissions:
-      contents: read
-      deployments: write
-
-    steps:
-      - name: Verify Render deployment configuration
-        id: render_config
-        env:
-          APP_URL: https://triton-finance-web-6y53.onrender.com
-          WEB_DEPLOY_HOOK_URL: ${{ secrets.RENDER_APP_WEB_DEPLOY_HOOK_URL }}
-          WORKER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_APP_WORKER_DEPLOY_HOOK_URL }}
-        shell: bash
-        run: |
-          missing=()
-          [[ -n "${APP_URL}" ]] || missing+=(RENDER_APP_URL)
-          [[ -n "${WEB_DEPLOY_HOOK_URL}" ]] || missing+=(RENDER_APP_WEB_DEPLOY_HOOK_URL)
-          [[ -n "${WORKER_DEPLOY_HOOK_URL}" ]] || missing+=(RENDER_APP_WORKER_DEPLOY_HOOK_URL)
-
-          if (( ${#missing[@]} > 0 )); then
-            printf '::notice::Skipping Render stable deployment; missing configuration: %s\n' "${missing[*]}"
-            exit 0
-          fi
-
-          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "Expected a stable vMAJOR.MINOR.PATCH tag." >&2
-            exit 1
-          fi
-
-          echo "configured=true" >> "$GITHUB_OUTPUT"
-
-      - name: Deploy web service
-        if: steps.render_config.outputs.configured == 'true'
-        env:
-          WEB_DEPLOY_HOOK_URL: ${{ secrets.RENDER_APP_WEB_DEPLOY_HOOK_URL }}
-        shell: bash
-        run: |
-          image="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${GITHUB_REF_NAME#v}"
-          curl --fail-with-body --silent --show-error \
-            --get \
-            --data-urlencode "imgURL=${image}" \
-            "${WEB_DEPLOY_HOOK_URL}"
-
-      - name: Wait for web service
-        if: steps.render_config.outputs.configured == 'true'
-        env:
-          APP_URL: https://triton-finance-web-6y53.onrender.com
-        shell: bash
-        run: |
-          app_url="${APP_URL%/}"
-
-          # Render deploy hooks are asynchronous. Give the deployment time to
-          # start before polling the public health endpoint.
-          sleep 60
-
-          for attempt in {1..24}; do
-            if curl --fail --silent --show-error --max-time 15 "${app_url}/up" > /dev/null; then
-              echo "App web service is healthy."
-              exit 0
-            fi
-
-            echo "Health check attempt ${attempt}/24 failed; retrying in 15 seconds."
-            sleep 15
-          done
-
-          echo "App web service did not become healthy in time." >&2
-          exit 1
-
-      - name: Smoke test sign-in page
-        if: steps.render_config.outputs.configured == 'true'
-        env:
-          APP_URL: https://triton-finance-web-6y53.onrender.com
-        shell: bash
-        run: |
-          curl --fail --location --silent --show-error --max-time 30 \
-            "${APP_URL%/}/sessions/new" > /dev/null
-
-      - name: Deploy worker
-        if: steps.render_config.outputs.configured == 'true'
-        env:
-          WORKER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_APP_WORKER_DEPLOY_HOOK_URL }}
-        shell: bash
-        run: |
-          image="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${GITHUB_REF_NAME#v}"
-          curl --fail-with-body --silent --show-error \
-            --get \
-            --data-urlencode "imgURL=${image}" \
-            "${WORKER_DEPLOY_HOOK_URL}"
-
 
   helm:
     name: Package Helm chart

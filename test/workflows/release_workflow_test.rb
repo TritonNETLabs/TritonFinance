@@ -40,7 +40,7 @@ class ReleaseWorkflowTest < ActiveSupport::TestCase
     end
   end
 
-  test "RC uses alpha compatibility and deployment gates without floating channel promotion" do
+  test "RC uses alpha compatibility without floating channel promotion" do
     with_repo do |dir|
       success, output = resolve(dir, "2026.11.30-rc.1")
       assert success, output
@@ -51,11 +51,22 @@ class ReleaseWorkflowTest < ActiveSupport::TestCase
       assert success, output
       assert_includes output, "compatibility_version=\n"
     end
-    jobs = workflow.fetch("jobs")
-    assert_equal "needs.prepare.outputs.release == 'true' && needs.prepare.outputs.alpha == 'true'", jobs.fetch("deploy_demo").fetch("if")
-    assert_equal "needs.prepare.outputs.release == 'true' && needs.prepare.outputs.stable == 'true'", jobs.fetch("deploy_app").fetch("if")
-    release = jobs.fetch("release").fetch("steps").find { |step| step["name"] == "Create GitHub Release" }
+    release = workflow.fetch("jobs").fetch("release").fetch("steps").find { |step| step["name"] == "Create GitHub Release" }
     assert_equal "${{ needs.prepare.outputs.stable != 'true' }}", release.fetch("with").fetch("prerelease")
+  end
+
+  test "image references use the repository name in lowercase" do
+    Dir.mktmpdir do |dir|
+      output = File.join(dir, "output")
+      File.write(output, "")
+      env = { "REGISTRY" => "ghcr.io", "GITHUB_REPOSITORY" => "TritonNETLabs/TritonFinance", "GITHUB_OUTPUT" => output }
+      success, error = run_step(dir, "prepare", "image", env)
+      assert success, error
+      assert_equal "name=ghcr.io/tritonnetlabs/tritonfinance\n", File.read(output)
+    end
+
+    push = workflow.fetch("jobs").fetch("build").fetch("steps").find { |step| step["id"] == "build" }.fetch("with")
+    %w[cache-from cache-to outputs].each { |key| assert_includes push.fetch(key), "${{ needs.prepare.outputs.image }}" }
   end
 
   test "Docker metadata disables automatic latest tagging" do

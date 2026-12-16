@@ -1,12 +1,25 @@
 version: 2
+# Grouped so a weekly run opens a handful of pull requests rather than one per
+# dependency. Major gem upgrades stay separate: they are the ones that need review.
 updates:
   - package-ecosystem: bundler
     directory: "/"
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    groups:
+      gems:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    groups:
+      github-actions:
+        patterns:
+          - "*"

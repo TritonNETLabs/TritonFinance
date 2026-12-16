@@ -260,8 +260,7 @@ module AiTestHelper
   # test/vcr_cassettes/ai/<preset>/. Local servers listen on localhost, which Triton Finance's VCR setup
   # ignores, so localhost is recorded inside the block only. Keys are filtered.
   #
-  # With AI_LIVE=1 (the `ai-live` label's workflow) the block runs against the real provider
-  # instead, with VCR off.
+  # With AI_LIVE=1 the block runs against the real provider instead, with VCR off.
   # match: VCR matchers; :ai_model also compares the JSON body's `model`, so a replay can't pass
   # for a model the recording never asked for.
   def with_ai_cassette(preset, name, match: %i[method uri], &block)

@@ -55,9 +55,11 @@ The two schemes must stay distinct: the desktop app rejects the mobile scheme.
 - GitHub links, the changelog provider (`Provider::Github`, owner `tritonnetlabs`,
   repo `TritonFinance`) and workflow guards
   (`if: github.repository == 'tritonnetlabs/TritonFinance'`) all name this repository.
-- `.github/workflows/publish.yml` publishes `ghcr.io/${{ github.repository }}`,
-  which GHCR lowercases to `ghcr.io/tritonnetlabs/tritonfinance`. The compose
-  files, Helm `values.yaml` and `bin/triton-finance-backup` default to that image.
+- `.github/workflows/publish.yml` publishes `ghcr.io/` plus the repository name in
+  lowercase (its `prepare` job resolves it), so `TritonNETLabs/TritonFinance` becomes
+  `ghcr.io/tritonnetlabs/tritonfinance`. Registry references must be lowercase, so never
+  use `${{ github.repository }}` directly in an image reference. The compose files, Helm
+  `values.yaml` and `bin/triton-finance-backup` default to that image.
 - The Helm repository is served from `https://tritonnetlabs.github.io/TritonFinance`.
 - Community help and feedback go to GitHub Discussions
   (`https://github.com/tritonnetlabs/TritonFinance/discussions`); there is no
@@ -112,6 +114,12 @@ The migrations that create them were updated in place, so a database built
 from them, or loaded from `db/schema.rb`, already has these values. A database
 created before the rebrand still holds the previous names: recreate it
 (`bin/rails db:reset` in development) rather than running the app against it.
+
+One value deliberately keeps the previous name: `Eval::Dataset::SAMPLE_ID_SEED`
+(`"sure:eval"`). It seeds the eval sample ids, which order the samples into the
+batches the recorded answers in `test/vcr_cassettes/ai/evals/` were made from.
+Changing it breaks `ai-evals.yml` until every cassette is re-recorded with
+`RECORD_CASSETTES=1` and real provider keys. Users never see it.
 
 ## Logos and icons
 

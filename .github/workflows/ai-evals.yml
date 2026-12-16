@@ -2,8 +2,9 @@ name: AI evals (recorded)
 
 # The free gate on every AI change: the eval datasets run
 # against recorded model answers, which catches parsing, coercion and mapping regressions. A
-# changed prompt can't be judged this way, since the model never saw it; the `ai-live` label
-# runs the live evals for that.
+# changed prompt can't be judged this way, since the model never saw it: run the evals live
+# (bin/rails evals:ci_regression without EVAL_RECORDED, with the provider keys in ENV) or
+# re-record them with RECORD_CASSETTES=1.
 on:
   pull_request:
     paths:

@@ -64,9 +64,9 @@ release candidates (N is a nonnegative integer without leading zeroes), and
 
 Alpha releases publish their exact versioned Docker image and update `latest`,
 never `stable`. RC releases publish version-specific tags only: neither `latest`
-nor `stable` moves. Both use the alpha Render deployment path and are marked as
-GitHub prereleases. Stable releases update `stable` and use the stable deployment
-path. The GitHub prerelease checkbox does not override the tag-based workflow classification.
+nor `stable` moves. Both are marked as GitHub prereleases. Stable releases update
+`stable`. The GitHub prerelease checkbox does not override the tag-based workflow
+classification.
 
 During the compatibility window, RC releases also use `COMPATIBILITY_CHANNEL:
 alpha`. Advance `COMPATIBILITY_VERSION` to an unused legacy alias before each new

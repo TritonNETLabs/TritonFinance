@@ -66,6 +66,25 @@ existing additional requirement. Passing local checks does not replace the
 [contributor requirement](../../CONTRIBUTING.md#making-a-pull-request) for green
 GitHub checks and an up-to-date branch before requesting review.
 
+## GitHub workflows
+
+Workflows stay one file per concern. Each pull-request check has its own `paths`
+filter, so a change runs only the checks it can affect; folding them into one
+workflow would move that filtering into job conditions and merge every result
+into one status.
+
+| Kind | Workflows |
+|---|---|
+| Pull-request checks | `pr.yml` (calls `ci.yml`), `ai-evals.yml`, `backup-e2e.yml`, `chart-ci.yml`, `mobile-ci.yml`, `pipelock.yml` |
+| Image and release | `publish.yml` (every push to `main`, `v*` tags and a nightly image), `chart-release.yml`, `mobile-release.yml`, `mobile-build.yml`, `ios-testflight.yml` |
+| Release-tag extras | `ai-e2e.yml` (free models), `llm-evals.yml` (skips without `OPENAI_ACCESS_TOKEN`), `llm-pricing.yml` (opens a pricing pull request) |
+| Reusable, called by the others | `ci.yml`, `flutter-build.yml`, `desktop-release.yml`, `google-play-upload.yml`, `helm-publish.yml` |
+
+Signing secrets are optional: without them the mobile builds fall back to
+unsigned or debug artifacts and the store uploads skip. Dependabot
+(`.github/dependabot.yml`) groups its weekly updates, leaving major gem upgrades
+as separate pull requests.
+
 ## System tests in a devcontainer
 
 The [devcontainer configuration](../../.devcontainer/docker-compose.yml) includes
