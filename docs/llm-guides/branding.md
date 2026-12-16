@@ -123,24 +123,39 @@ Changing it breaks `ai-evals.yml` until every cassette is re-recorded with
 
 ## Logos and icons
 
-The artwork is still the inherited one. These files hold it:
+The mark is a wallet drawn as one rounded line: an outline, two bars and a
+clasp. It shares the TritonDrive logo's construction, so the products read as a
+family: a 6-unit stroke with round caps and joins, the mark filling a 94-unit
+square, and a top-to-bottom gradient from `#16e9d8` through `#3ab3e2` to
+`#5e76ec`. Below 28 px it drops one bar and uses an 8-unit stroke, so the bars
+and clasp stay apart.
 
-- Web app: `app/assets/images/logomark.svg`, `logomark-color.svg`,
-  `logo-color.png` (used by the layouts, onboarding, auth, Doorkeeper and
-  subscription views and `app/views/shared/_logo.html.erb`)
-- Web favicons and PWA: `public/favicon.ico`, `favicon-16x16.png`,
-  `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-*.png`,
-  `mstile-150x150.png`, `safari-pinned-tab.svg`, `logo-pwa.png`,
-  `logo-pwa-maskable.png`, `logo-offline.svg`
-- Desktop: `desktop/src-tauri/icons/*` (PNG, `icon.icns`, `icon.ico`) and
-  `desktop/src/assets/logomark.svg`
-- Mobile: `mobile/assets/icon/app_icon.png`, `app_icon_dark.png`, `app_icon_tinted.png`,
-  `mobile/assets/images/logomark.svg` (rendered by `TritonFinanceLogo`),
-  Android `mobile/android/app/src/main/res/mipmap-*/ic_launcher.png` and
-  `drawable-*/ic_launcher_foreground.png`, iOS
-  `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/*`, web
-  `mobile/web/favicon.png` and `mobile/web/icons/*`
-- Screenshots: `docs/screenshots/dashboard-{light,dark}.webp` (README)
+Where a page needs one solid brand colour behind white text (the reload button
+in `public/offline.html`), use `#4c63d9`: the gradient's indigo end darkened to
+pass 4.5:1 contrast.
+
+`design/logo/generate_icons.py` holds the drawing and writes every file below;
+change the mark there and rerun it rather than editing an output (the command
+is at the top of the script). `design/logo/triton-finance-mark.svg` and
+`triton-finance-mark-small.svg` are the masters, and the README shows the first.
+
+| Where | Files | Drawn as |
+|---|---|---|
+| Web app | `app/assets/images/logomark.svg`, `logomark-color.svg` (layouts, onboarding, auth, `shared/_logo`) | Gradient mark, transparent |
+| Web app | `app/assets/images/logo-color.png` (Doorkeeper, trial, upgrade) | Mark on a dark `#0E1525` rounded tile |
+| Favicons | `public/favicon.ico` (16, 32, 48, 256), `favicon-16x16.png`, `favicon-32x32.png` | Mark edge to edge, transparent |
+| PWA and home screen | `public/apple-touch-icon.png`, `android-chrome-*.png`, `logo-pwa.png`, `mstile-150x150.png` | Opaque `#F9F9F9` (the manifest's background), outline 62% wide |
+| PWA maskable | `public/logo-pwa-maskable.png` | Outline 56% wide, inside the 80% safe circle |
+| Other web | `public/safari-pinned-tab.svg` (solid black), `public/logo-offline.svg` (offline page) | — |
+| Desktop | `desktop/src-tauri/icons/*` (`icon.icns` is the one Tauri ships), `desktop/src/assets/logomark.svg` | Apple's grid: an 824-unit white rounded tile on a transparent 1024 canvas |
+| Mobile sources | `mobile/assets/icon/app_icon.png` and `app_icon_dark.png` (transparent), `app_icon_tinted.png` (white mark on black) | What `flutter_launcher_icons` reads |
+| iOS | `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/*` | Opaque white, outline 62% wide |
+| Android | `mipmap-*/ic_launcher.png` (legacy, transparent), `drawable-*/ic_launcher_foreground.png` (adaptive, on `@color/ic_launcher_background` white) | The foreground stays inside the launcher's 66 dp circle after `ic_launcher.xml`'s 16% inset |
+| Flutter web | `mobile/web/favicon.png`, `mobile/web/icons/*` | As iOS; maskable at 56% |
+| In-app mobile | `mobile/assets/images/logomark.svg`, rendered by `TritonFinanceLogo` | Gradient mark |
+
+`docs/screenshots/dashboard-{light,dark}.webp` (README) still show the previous
+sidebar logo; retake them from a running app.
 
 ## Attribution
 

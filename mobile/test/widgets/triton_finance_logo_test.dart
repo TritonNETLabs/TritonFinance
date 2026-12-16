@@ -7,9 +7,6 @@ import 'package:triton_finance_mobile/widgets/triton_finance_logo.dart';
 void main() {
   testWidgets('renders the logomark at the requested size under the Triton Finance theme',
       (tester) async {
-    // Building under TritonFinanceTheme.dark exercises the TritonFinanceColors lookup that themes
-    // the wordmark's `currentColor` strokes — the regression guard for routing
-    // every logomark consumer through TritonFinanceLogo rather than a bare SvgPicture.
     await tester.pumpWidget(
       MaterialApp(
         theme: TritonFinanceTheme.dark,

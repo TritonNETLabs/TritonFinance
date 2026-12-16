@@ -1,3 +1,5 @@
+<p align="center"><img src="design/logo/triton-finance-mark.svg" width="96" height="96" alt="Triton Finance logo"></p>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.webp">
   <img alt="The Triton Finance dashboard in two columns (cashflow, net worth, spending and outflows) beside the AI assistant answering a question about savings" src="docs/screenshots/dashboard-light.webp">
