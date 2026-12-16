@@ -193,7 +193,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
   test "rejects a mobile app token from a per-device client once the installation upgrades" do
     legacy_client = Doorkeeper::Application.create!(
       name: "Mobile App - test-device-#{SecureRandom.hex(4)}",
-      redirect_uri: MobileDevice::CALLBACK_URL,
+      redirect_uri: "sureapp://oauth/callback", # the app's URL scheme in those releases
       scopes: "read_write",
       confidential: false
     )

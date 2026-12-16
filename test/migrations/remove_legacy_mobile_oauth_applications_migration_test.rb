@@ -4,6 +4,9 @@ require "test_helper"
 require Rails.root.join("db/migrate/20261209100000_remove_legacy_mobile_oauth_applications")
 
 class RemoveLegacyMobileOauthApplicationsMigrationTest < ActiveSupport::TestCase
+  # The app's URL scheme when those releases shipped.
+  LEGACY_CALLBACK_URL = "sureapp://oauth/callback"
+
   setup do
     @user = users(:family_admin)
     MobileDevice.instance_variable_set(:@shared_oauth_application, nil)
@@ -17,7 +20,7 @@ class RemoveLegacyMobileOauthApplicationsMigrationTest < ActiveSupport::TestCase
     legacy_grant = Doorkeeper::AccessGrant.create!(
       application: legacy_client,
       resource_owner_id: @user.id,
-      redirect_uri: MobileDevice::CALLBACK_URL,
+      redirect_uri: LEGACY_CALLBACK_URL,
       expires_in: 10.minutes.to_i,
       scopes: "read_write"
     )
@@ -45,7 +48,7 @@ class RemoveLegacyMobileOauthApplicationsMigrationTest < ActiveSupport::TestCase
     def legacy_client_for(device_id)
       Doorkeeper::Application.create!(
         name: "Mobile App - #{device_id}",
-        redirect_uri: MobileDevice::CALLBACK_URL,
+        redirect_uri: LEGACY_CALLBACK_URL,
         scopes: "read_write",
         confidential: false
       )

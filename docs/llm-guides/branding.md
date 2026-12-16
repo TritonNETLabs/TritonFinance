@@ -109,13 +109,19 @@ These stored values carry the name:
   `import_sessions.import_type` default plus its check constraint
   `chk_import_sessions_import_type`
 - `financekit_conflicts.resolution` = `keep_triton_finance`
+- the shared mobile OAuth client, found by name and callback:
+  `Triton Finance Mobile` with `tritonfinanceapp://oauth/callback`
 - `ar_internal_metadata` key `triton_finance_installation_id`
   (`InstallationIdentity`)
 
-The migrations that create them were updated in place, so a database built
-from them, or loaded from `db/schema.rb`, already has these values. A database
-created before the rebrand still holds the previous names: recreate it
-(`bin/rails db:reset` in development) rather than running the app against it.
+`db/schema.rb` has these values. A database created before the rebrand (an
+upgraded install of the previous product) holds the previous names, and
+`RenameSureImportRecords` (`20261216090000`) renames the first three in place; on
+newer databases it changes nothing. Historical migrations keep the values they
+actually wrote (`SureImport`, the legacy `sureapp://` redirect) because they
+never run again on an existing database: change stored values only through a
+new migration. The installation id is not migrated. An upgraded install records
+a new one, which only changes its anonymous telemetry pseudonym.
 
 One value deliberately keeps the previous name: `Eval::Dataset::SAMPLE_ID_SEED`
 (`"sure:eval"`). It seeds the eval sample ids, which order the samples into the

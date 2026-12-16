@@ -5,11 +5,12 @@
 # mobile_device_id, so nothing recognises them as the mobile app's: /mcp
 # accepts them and signing in again on the device does not revoke them. The
 # app now signs in through the shared client, so those clients go, with their
-# grants and tokens, and a phone still holding one signs in once more.
+# grants and tokens, and a phone still holding one signs in once more. They
+# were created under the app's former URL scheme, sureapp://.
 class RemoveLegacyMobileOauthApplications < ActiveRecord::Migration[8.1]
   LEGACY_CLIENTS = <<~SQL.squish
     SELECT id FROM oauth_applications
-    WHERE name LIKE 'Mobile App - %' AND redirect_uri = 'tritonfinanceapp://oauth/callback'
+    WHERE name LIKE 'Mobile App - %' AND redirect_uri = 'sureapp://oauth/callback'
   SQL
 
   def up
