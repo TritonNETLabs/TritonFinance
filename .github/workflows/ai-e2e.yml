@@ -1,6 +1,6 @@
 name: AI e2e
 
-# On every release tag (alphas and stable): the AI features end to end against free live models,
+# Weekly, and by hand: the AI features end to end against free live models,
 # configured through the AI ENV a self-hoster sets — Kilo's free router (`kilo-auto/free`) as the
 # LLM and OpenCode Zen's free Jev as the judge:
 # - test/e2e/ai: categorize (Kilo, Jev, and a Jev shadow run), merchant detection, bill setup,
@@ -9,10 +9,10 @@ name: AI e2e
 # Kilo's free router and Zen's Jev answer without a key; KILO_API_KEY and KILO_ORG_ID, when set as
 # repository secrets, are sent for higher rate limits. Documents (embedding into pgvector and
 # search) and Cohere's OCR run on a free Cohere trial key, COHERE_LIVE_API_KEY, and skip without it.
+# Weekly rather than per release: every push to main is a release.
 on:
-  push:
-    tags:
-      - 'v*'
+  schedule:
+    - cron: '0 3 * * 1'
   workflow_dispatch:
 
 permissions:

@@ -71,15 +71,6 @@ class ReleaseNotesWorkflowTest < ActiveSupport::TestCase
     end
   end
 
-  test "preserves and deduplicates compatibility aliases" do
-    alias_note = "Compatibility alias: v0.7.7 (same commit and image)."
-    result = compose("Intro\n\n## What's Changed\n* Change", alias_note: alias_note)
-    assert_equal 1, result.scan(alias_note).size
-    assert_equal result, compose(result, alias_note: alias_note)
-    existing = "#{alias_note}\n\nIntro\n\n## What's Changed\n"
-    assert compose(existing, alias_note: alias_note).start_with?("#{alias_note}\n\nIntro\n\n")
-  end
-
   test "generates notes only for missing releases and fails closed on API errors" do
     result = compose(nil, status: 404)
     assert result.end_with?("## What's Changed\n* Generated\n")
@@ -103,7 +94,7 @@ class ReleaseNotesWorkflowTest < ActiveSupport::TestCase
       YAML.load_file(Rails.root.join(".github/workflows/publish.yml")).fetch("jobs").fetch("release").fetch("steps")
     end
 
-    def compose(body, status: nil, alias_note: "")
+    def compose(body, status: nil)
       script = steps.find { |step| step["name"] == "Prepare release notes" }.fetch("with").fetch("script")
       Dir.mktmpdir do |dir|
         harness = <<~JS
@@ -112,13 +103,13 @@ class ReleaseNotesWorkflowTest < ActiveSupport::TestCase
           let generated = 0;
           const github = { rest: { repos: {
             getReleaseByTag: async (args) => {
-              assert.equal(args.tag, 'v2026.11.4');
+              assert.equal(args.tag, 'v1.0.4');
               if (#{status.to_json}) throw Object.assign(new Error('API failure'), { status: #{status.to_json} });
               return { data: { body: #{body.to_json} } };
             },
             generateReleaseNotes: async (args) => {
               generated++;
-              assert.equal(args.tag_name, 'v2026.11.4');
+              assert.equal(args.tag_name, 'v1.0.4');
               return { data: { body: "## What's Changed\\n* Generated\\n" } };
             }
           } } };
@@ -127,7 +118,7 @@ class ReleaseNotesWorkflowTest < ActiveSupport::TestCase
             assert.equal(generated, #{status == 404 ? 1 : 0});
           })().catch(error => { console.error(error); process.exitCode = 1; });
         JS
-        output, result = Open3.capture2e({ "RUNNER_TEMP" => dir, "RELEASE_TAG" => "v2026.11.4", "ALIAS_NOTE" => alias_note }, "node", "-e", harness)
+        output, result = Open3.capture2e({ "RUNNER_TEMP" => dir, "RELEASE_TAG" => "v1.0.4" }, "node", "-e", harness)
         if status && status != 404
           assert_not result.success?
           assert_not File.exist?(File.join(dir, "release-notes.md"))

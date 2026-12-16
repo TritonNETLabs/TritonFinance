@@ -1,9 +1,14 @@
 name: Desktop Build
 
 # Build the macOS desktop app as part of the normal Triton Finance release. The caller
-# supplies the v* release ref, so desktop versions cannot diverge independently.
+# passes the release version, so desktop versions cannot diverge independently.
 on:
   workflow_call:
+    inputs:
+      version:
+        description: Release version, without the v prefix
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -21,13 +26,13 @@ jobs:
       - name: Resolve and verify release version
         id: ver
         shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" == v* ]] || exit 1
-          VERSION="${GITHUB_REF_NAME#v}"
-          printf '%s\n' "$VERSION" > .triton-finance-version
           echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$' \
             || { echo "::error::invalid version '$VERSION'"; exit 1; }
+          printf '%s\n' "$VERSION" > .triton-finance-version
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Stamp desktop version for the build

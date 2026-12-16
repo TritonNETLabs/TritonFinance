@@ -59,7 +59,9 @@ The two schemes must stay distinct: the desktop app rejects the mobile scheme.
   lowercase (its `prepare` job resolves it), so `TritonNETLabs/TritonFinance` becomes
   `ghcr.io/tritonnetlabs/tritonfinance`. Registry references must be lowercase, so never
   use `${{ github.repository }}` directly in an image reference. The compose files, Helm
-  `values.yaml` and `bin/triton-finance-backup` default to that image.
+  `values.yaml` and `bin/triton-finance-backup` default to that image. Releases also
+  copy it to Docker Hub as `tritonnetlabs/tritonfinance` (the `DOCKERHUB_IMAGE`
+  Actions variable overrides the name).
 - The Helm repository is served from `https://tritonnetlabs.github.io/TritonFinance`.
 - Community help and feedback go to GitHub Discussions
   (`https://github.com/tritonnetlabs/TritonFinance/discussions`); there is no

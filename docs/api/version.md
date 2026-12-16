@@ -3,7 +3,7 @@
 `GET /api/v1/version` returns only the running Triton Finance version and build commit:
 
 ```json
-{"version":"2026.11.2","commit_sha":"0123456789abcdef0123456789abcdef01234567"}
+{"version":"1.0.3","commit_sha":"0123456789abcdef0123456789abcdef01234567"}
 ```
 
 By default, supply an `X-Api-Key` or OAuth bearer token with `read` or

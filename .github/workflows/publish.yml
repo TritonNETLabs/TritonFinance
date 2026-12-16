@@ -1,45 +1,35 @@
-# Reference: https://docs.docker.com/build/ci/github-actions/multi-platform/#distribute-build-across-multiple-runners
-
-# Conditions for pushing the image to GHCR:
-#   - Triggered by push to default branch (`main`)
-#   - Triggered by push to a version tag (`v*`)
-#   - Triggered by a scheduled run
-#   - Triggered manually via `workflow_dispatch` with `push: true`
+# Every push to `main` is a release. Its version is VERSION_SERIES (MAJOR.MINOR,
+# below) plus the next patch number after the highest vMAJOR.MINOR.PATCH git tag:
+# 1.0.0, 1.0.1, and so on. Raising VERSION_SERIES restarts the patch count at 0.
 #
-# Conditional expression:
-#   github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule' || github.event.inputs.push
+# A release tags its commit, publishes the image to GHCR (and to Docker Hub when
+# its secrets are set), packages the Helm chart, builds the mobile and desktop
+# apps and creates the GitHub Release. Rerunning a release, or running this
+# workflow on a commit that already has a version, keeps that version.
+#
+# Reference: https://docs.docker.com/build/ci/github-actions/multi-platform/#distribute-build-across-multiple-runners
 
 name: Publish Docker image
 
 on:
   workflow_dispatch:
-    inputs:
-      ref:
-        description: 'Git ref (tag or commit SHA) to build'
-        required: true
-        type: string 
-        default: 'main'
-      push:
-        description: 'Push the image to container registry'
-        required: false
-        type: boolean
-        default: false
   push:
-    tags:
-      - 'v*'
     branches:
       - main
     paths-ignore:
       - 'charts/**'
       - 'mobile/**'
-  schedule:
-    - cron: '30 1 * * *'
+
+# One release at a time, never cancelled midway. A newer push replaces a run
+# still waiting, so a burst of pushes ships as one release.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
-  # Select the release channel and legacy alias through December; no date pin.
-  COMPATIBILITY_CHANNEL: 'alpha'
-  COMPATIBILITY_VERSION: '0.7.8-alpha.4'
+  # MAJOR.MINOR of every release; patch numbers count up on their own.
+  VERSION_SERIES: '1.0'
 
 permissions:
   contents: write
@@ -47,113 +37,75 @@ permissions:
 
 jobs:
   prepare:
-    name: Resolve canonical release
+    name: Resolve release version
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      actions: read
+      contents: write
     outputs:
+      release: ${{ steps.release.outputs.release }}
       version: ${{ steps.release.outputs.version }}
       commit: ${{ steps.release.outputs.commit }}
-      publish: ${{ steps.release.outputs.publish }}
-      release: ${{ steps.release.outputs.release }}
-      stable: ${{ steps.release.outputs.stable }}
-      alpha: ${{ steps.release.outputs.alpha }}
-      compatibility_version: ${{ steps.release.outputs.compatibility_version }}
-      release_name: ${{ steps.release.outputs.release_name }}
-      alias_note: ${{ steps.release.outputs.alias_note }}
-      image_tags: ${{ steps.release.outputs.image_tags }}
       image: ${{ steps.image.outputs.name }}
     steps:
+      # Keeps the token, so the release step can push the version tag.
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ github.event.inputs.ref || github.sha }}
       - name: Resolve image name
         id: image
         # Registry references must be lowercase; the repository owner may not be.
         run: echo "name=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
-      - name: Read original workflow date
-        id: build_date
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
-          echo "BUILD_DATE=$(date -u -d "$created" +%Y.%-m.%-d)" >> "$GITHUB_ENV"
-
-      - name: Resolve release tags
+      - name: Resolve release version
         id: release
-        env:
-          SELECTED_REF: ${{ github.event.inputs.ref || github.ref }}
         shell: bash
         run: |
           set -euo pipefail
-          # Legacy tags are aliases only; they must never start another release.
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/v0.* ]]; then
-            printf '%s\n' 'publish=false' 'release=false' >> "$GITHUB_OUTPUT"
-            exit 0
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Releases are made from main, not $GITHUB_REF." >&2
+            exit 1
           fi
-          version="${BUILD_DATE}-alpha"
-          # Scheduled image tags, OCI metadata and embedded identity must agree.
-          [[ "$GITHUB_EVENT_NAME" != schedule ]] || version="${BUILD_DATE}-nightly"
-          # Selected tags determine identity; only tag pushes publish releases.
-          selected_tag=""
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/* ]]; then
-            selected_tag="$GITHUB_REF"
-          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            if [[ "$SELECTED_REF" == refs/tags/* ]]; then
-              selected_tag="$SELECTED_REF"
-            elif git show-ref --verify --quiet "refs/tags/$SELECTED_REF"; then
-              selected_tag="refs/tags/$SELECTED_REF"
+          if [[ ! "$VERSION_SERIES" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::VERSION_SERIES must be MAJOR.MINOR, such as 1.0, not '$VERSION_SERIES'." >&2
+            exit 1
+          fi
+          commit=$(git rev-parse HEAD)
+          version=""
+          for attempt in 1 2 3 4 5; do
+            tags=$(git ls-remote --tags origin "refs/tags/v$VERSION_SERIES.*")
+            next=0
+            while read -r sha ref; do
+              name=${ref#refs/tags/v}
+              name=${name%"^{}"}
+              patch=${name#"$VERSION_SERIES".}
+              [[ "$name" == "$VERSION_SERIES.$patch" && "$patch" =~ ^(0|[1-9][0-9]*)$ ]] || continue
+              (( patch < next )) || next=$(( patch + 1 ))
+              # A commit that already has a version keeps it.
+              [[ "$sha" != "$commit" ]] || version="$name"
+            done <<< "$tags"
+            [[ -z "$version" ]] || break
+            # Versions follow history: once main has moved on, the newer run releases this commit too.
+            tip=$(git ls-remote origin refs/heads/main | cut -f1)
+            if [[ "$tip" != "$commit" ]]; then
+              echo "::notice::main has moved on to ${tip:-nothing}; its release includes $commit."
+              echo "release=false" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
-          fi
-          if [[ -n "$selected_tag" ]]; then
-            version="${selected_tag#refs/tags/v}"
-            [[ "$version" =~ ^[2-9][0-9]{3}\.[1-9][0-9]?\.[1-9][0-9]?(-alpha|-rc\.(0|[1-9][0-9]*))?$ ]] || exit 1
-            base="${version%%-*}"
-            [[ "$(date -u -d "${base//./-}" +%Y.%-m.%-d)" == "$base" ]] || exit 1
-          fi
-          stable=false; alpha=false; compatibility=""
-          [[ "$version" == *-* ]] || stable=true
-          # Release candidates share alpha deployment/compatibility, not floating tags.
-          [[ "$version" != *-alpha && "$version" != *-rc.* ]] || alpha=true
-          channel=stable
-          [[ "$alpha" != true ]] || channel=alpha
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/* && "$version" == 2026.* && "$channel" == "$COMPATIBILITY_CHANNEL" ]]; then
-            compatibility="$COMPATIBILITY_VERSION"
-            [[ -z "$compatibility" || "$compatibility" =~ ^0\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.(0|[1-9][0-9]*))?$ ]] || exit 1
-          fi
-          publish=true; release=false
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/* ]]; then
-            release=true
-          fi
-          {
-            echo "version=$version"
-            echo "commit=$(git rev-parse HEAD)"
-            printf '%s\n' "publish=$publish" "release=$release" "stable=$stable" "alpha=$alpha"
-            printf '%s\n' "compatibility_version=$compatibility"
-            echo "release_name=v${version}${compatibility:+ — compatibility: v${compatibility}}"
-            echo "alias_note=${compatibility:+Compatibility alias: v${compatibility} (same commit and image).}"
-            echo 'image_tags<<RELEASE_TAGS'
-            if [[ "$release" == true ]]; then
-              echo "type=raw,value=$version"
-              [[ -z "$compatibility" ]] || echo "type=raw,value=$compatibility"
-              [[ "$stable" != true ]] || echo 'type=raw,value=stable'
-              [[ "$version" != *-alpha ]] || echo 'type=raw,value=latest'
-            else
-              echo "type=raw,value=sha-$(git rev-parse HEAD)"
-              if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-                echo 'type=schedule,pattern=nightly'
-                echo "type=raw,value=$version"
-              fi
+            # Pushing the tag reserves the number; it fails if another run took it first.
+            if git push origin "$commit:refs/tags/v$VERSION_SERIES.$next"; then
+              version="$VERSION_SERIES.$next"
+              break
             fi
-            echo 'RELEASE_TAGS'
-          } >> "$GITHUB_OUTPUT"
+            sleep "$attempt"
+          done
+          if [[ -z "$version" ]]; then
+            echo "::error::Could not reserve a release tag after 5 attempts." >&2
+            exit 1
+          fi
+          printf '%s\n' "release=true" "version=$version" "commit=$commit" >> "$GITHUB_OUTPUT"
 
+  # Every later job needs this one, so a skipped release skips them all.
   ci:
     needs: [prepare]
-    if: needs.prepare.outputs.publish == 'true'
+    if: needs.prepare.outputs.release == 'true'
     uses: ./.github/workflows/ci.yml
     with:
       require_js_dependency_audit: false
@@ -174,9 +126,6 @@ jobs:
 
     timeout-minutes: 60
     runs-on: ${{ matrix.runs-on }}
-
-    outputs:
-      tags: ${{ steps.meta.outputs.tags }}
 
     permissions:
       contents: read
@@ -215,11 +164,11 @@ jobs:
         with:
           images: ${{ needs.prepare.outputs.image }}
           flavor: latest=false
-          tags: ${{ needs.prepare.outputs.image_tags }}
+          tags: type=raw,value=${{ needs.prepare.outputs.version }}
           labels: |
             org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
             org.opencontainers.image.created=${{ steps.date.outputs.date }}
-            org.opencontainers.image.ref.name=${{ github.ref_name }}
+            org.opencontainers.image.ref.name=v${{ needs.prepare.outputs.version }}
             org.opencontainers.image.vendor=tritonnetlabs
             org.opencontainers.image.title=Triton Finance
             org.opencontainers.image.description=A multi-arch Docker image for the Triton Finance Rails app
@@ -241,7 +190,6 @@ jobs:
           outputs: type=image,name=${{ needs.prepare.outputs.image }},name-canonical=true,push-by-digest=true,oci-mediatypes=true
 
       - name: Export the Docker image digest
-        if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule' || github.event.inputs.push }}
         run: |
           mkdir -p "${RUNNER_TEMP}"/digests
           echo "${DIGEST#sha256:}" > "${RUNNER_TEMP}/digests/digest-${PLATFORM}"
@@ -250,7 +198,6 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
 
       - name: Upload the Docker image digest
-        if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule' || github.event.inputs.push }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: digest-${{ matrix.platform }}
@@ -260,36 +207,39 @@ jobs:
 
   merge:
     name: Merge multi-arch manifest & push multi-arch tag
-    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule' || github.event.inputs.push }}
     needs: [prepare, build]
 
     timeout-minutes: 60
     runs-on: 'ubuntu-24.04'
 
     permissions:
-      contents: write
+      contents: read
       packages: write
 
+    outputs:
+      tags: ${{ steps.tags.outputs.tags }}
+
     steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-        if: needs.prepare.outputs.release == 'true' && needs.prepare.outputs.compatibility_version != ''
-      - name: Create or verify compatibility tag
-        id: compatibility
-        if: needs.prepare.outputs.release == 'true' && needs.prepare.outputs.compatibility_version != ''
+      - name: Choose image tags
+        id: tags
         env:
-          COMPATIBILITY_VERSION: ${{ needs.prepare.outputs.compatibility_version }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$COMPATIBILITY_VERSION" =~ ^0\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.(0|[1-9][0-9]*))?$ ]] || exit 1
-          # A non-force push either creates the alias or leaves the existing tag intact.
-          if ! git push origin "HEAD:refs/tags/v${COMPATIBILITY_VERSION}"; then
-            git fetch --no-tags origin "refs/tags/v${COMPATIBILITY_VERSION}"
-            if [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" != "$(git rev-parse HEAD)" ]]; then
-              echo "Compatibility tag points to another commit; refusing to move it." >&2
-              exit 1
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --jq '.[].ref')
+          newest=$(sed -n -E 's#^refs/tags/v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))$#\1#p' <<< "$releases" | sort -V | tail -n 1)
+          {
+            echo 'tags<<IMAGE_TAGS'
+            printf '%s\n' "$VERSION" "sha-$COMMIT"
+            # Rerunning an older release must not move these back to it.
+            if [[ "$newest" == "$VERSION" ]]; then
+              printf '%s\n' "${VERSION%.*}" "${VERSION%%.*}" latest stable
             fi
-          fi
+            echo 'IMAGE_TAGS'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
@@ -310,9 +260,9 @@ jobs:
 
       - name: Merge and push Docker image
         env:
-          TAGS: ${{ needs.build.outputs.tags }}
+          IMAGE: ${{ needs.prepare.outputs.image }}
+          TAGS: ${{ steps.tags.outputs.tags }}
           DIGESTS_DIR: ${{ runner.temp }}/digests
-          REF_NAME: ${{ github.ref_name }}
           VERSION: ${{ needs.prepare.outputs.version }}
           COMMIT: ${{ needs.prepare.outputs.commit }}
         shell: bash -xeuo pipefail {0}
@@ -320,19 +270,19 @@ jobs:
           tag_args=()
           while IFS=$'\n' read -r tag; do
             [[ -n "${tag}" ]] || continue
-            tag_args+=("--tag=${tag}")
+            tag_args+=("--tag=${IMAGE}:${tag}")
           done <<< "${TAGS}"
 
           image_args=()
           for PLATFORM in amd64 arm64; do
-            image_args+=("${{ needs.prepare.outputs.image }}@sha256:$(<"${DIGESTS_DIR}/digest-${PLATFORM}")")
+            image_args+=("${IMAGE}@sha256:$(<"${DIGESTS_DIR}/digest-${PLATFORM}")")
           done
 
           annotations=(
             "index:org.opencontainers.image.created=$(date -Iseconds)"
             'index:org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}'
             "index:org.opencontainers.image.revision=${COMMIT}"
-            "index:org.opencontainers.image.ref.name=${REF_NAME}"
+            "index:org.opencontainers.image.ref.name=v${VERSION}"
             'index:org.opencontainers.image.vendor=tritonnetlabs'
             'index:org.opencontainers.image.licenses=AGPL-3.0'
             'index:org.opencontainers.image.title=Triton Finance'
@@ -361,35 +311,126 @@ jobs:
             sleep ${delay}
           done
 
+  dockerhub:
+    name: Copy the image to Docker Hub
+    needs: [prepare, merge]
+    runs-on: 'ubuntu-24.04'
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Check Docker Hub credentials
+        id: credentials
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -n "$DOCKERHUB_USERNAME" && -n "$DOCKERHUB_TOKEN" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::DOCKERHUB_USERNAME and DOCKERHUB_TOKEN are not both set; skipping Docker Hub."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve Docker Hub image
+        id: image
+        if: steps.credentials.outputs.enabled == 'true'
+        env:
+          DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_IMAGE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Defaults to the repository name in lowercase, like the GHCR image.
+          name="${DOCKERHUB_IMAGE:-${GITHUB_REPOSITORY,,}}"
+          if [[ ! "$name" =~ ^[a-z0-9]+([._-][a-z0-9]+)*/[a-z0-9]+([._-][a-z0-9]+)*$ ]]; then
+            echo "::error::DOCKERHUB_IMAGE must be namespace/name in lowercase, not '$name'." >&2
+            exit 1
+          fi
+          echo "name=docker.io/$name" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        if: steps.credentials.outputs.enabled == 'true'
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Log in to the container registry
+        if: steps.credentials.outputs.enabled == 'true'
+        uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121 # v4.1.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Docker Hub
+        if: steps.credentials.outputs.enabled == 'true'
+        uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121 # v4.1.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Copy the image tags to Docker Hub
+        if: steps.credentials.outputs.enabled == 'true'
+        env:
+          SOURCE: ${{ needs.prepare.outputs.image }}:${{ needs.prepare.outputs.version }}
+          TARGET: ${{ steps.image.outputs.name }}
+          TAGS: ${{ needs.merge.outputs.tags }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag_args=()
+          while IFS= read -r tag; do
+            [[ -n "$tag" ]] || continue
+            tag_args+=("--tag=${TARGET}:${tag}")
+          done <<< "$TAGS"
+          # Copies the multi-arch index and its layers; the build cache stays on GHCR.
+          for attempt in 1 2 3; do
+            docker buildx imagetools create "${tag_args[@]}" "$SOURCE" && exit 0
+            echo "Copy failed (attempt $attempt); retrying in $(( attempt * 5 )) seconds..."
+            sleep $(( attempt * 5 ))
+          done
+          echo "::error::Could not copy the image to Docker Hub after 3 attempts." >&2
+          exit 1
+
   helm:
     name: Package Helm chart
     needs: [prepare, merge]
-    if: needs.prepare.outputs.release == 'true'
     uses: ./.github/workflows/helm-publish.yml
     with:
-      chart_version: ${{ github.ref_name }}
-      app_version: ${{ github.ref_name }}
+      chart_version: ${{ needs.prepare.outputs.version }}
+      app_version: ${{ needs.prepare.outputs.version }}
       update_gh_pages: true
-      compatibility_version: ${{ needs.prepare.outputs.compatibility_version }}
     secrets: inherit
 
   mobile:
     name: Build Mobile Apps
     needs: [prepare, merge]
-    if: needs.prepare.outputs.release == 'true'
     uses: ./.github/workflows/flutter-build.yml
+    with:
+      app_version: ${{ needs.prepare.outputs.version }}
     secrets: inherit
 
   desktop:
     name: Build macOS Desktop App
     needs: [prepare, merge]
-    if: needs.prepare.outputs.release == 'true'
     uses: ./.github/workflows/desktop-release.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+    secrets: inherit
+
+  # Uploads only when the Apple signing secrets are set; the release does not wait for it.
+  testflight:
+    name: Upload iOS build to TestFlight
+    needs: [prepare, merge]
+    uses: ./.github/workflows/ios-testflight.yml
+    with:
+      app_version: ${{ needs.prepare.outputs.version }}
     secrets: inherit
 
   release:
     name: Create GitHub Release
-    if: needs.prepare.outputs.release == 'true'
     needs: [prepare, merge, mobile, desktop, helm]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -436,7 +477,7 @@ jobs:
 
       - name: Prepare release assets
         env:
-          REF_NAME: ${{ github.ref_name }}
+          REF_NAME: v${{ needs.prepare.outputs.version }}
         run: |
           mkdir -p ${{ runner.temp }}/release-assets
 
@@ -496,8 +537,7 @@ jobs:
       - name: Prepare release notes
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
-          ALIAS_NOTE: ${{ needs.prepare.outputs.alias_note }}
+          RELEASE_TAG: v${{ needs.prepare.outputs.version }}
         with:
           script: |
             const fs = require('node:fs');
@@ -535,9 +575,6 @@ jobs:
                 body = body.split(matchingNotice + lineEnding + lineEnding).join('').split(matchingNotice).join('');
               }
             }
-            const alias = process.env.ALIAS_NOTE || '';
-            const additions = alias && !body.split(/\r?\n/).includes(alias)
-              ? alias + '\n\n' + mobile : mobile;
             // Track fenced examples without rewriting any authored line endings.
             let fence = null;
             let index = body.length;
@@ -559,16 +596,16 @@ jobs:
             }
             const before = body.slice(0, index);
             const separator = !before || /(?:\r?\n){2}$/.test(before) ? '' : before.endsWith('\n') ? '\n' : '\n\n';
-            body = before + separator + additions + '\n\n' + body.slice(index);
+            body = before + separator + mobile + '\n\n' + body.slice(index);
             fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'release-notes.md'), body);
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
         with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ needs.prepare.outputs.release_name }}
+          tag_name: v${{ needs.prepare.outputs.version }}
+          name: v${{ needs.prepare.outputs.version }}
           draft: false
-          prerelease: ${{ needs.prepare.outputs.stable != 'true' }}
+          prerelease: false
           generate_release_notes: false
           body_path: ${{ runner.temp }}/release-notes.md
           files: |

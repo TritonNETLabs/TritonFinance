@@ -337,8 +337,8 @@ flowchart LR
   Kilo's `kilo-auto/free`, OpenCode Zen's free Jev, and for documents Cohere's `embed-v5.0-fast`
   into pgvector on a free trial key, `COHERE_LIVE_API_KEY`). The assertions check shape, not
   accuracy. They skip unless `AI_E2E=1`, and the documents leg without the Cohere key;
-  `ai-e2e.yml` runs them, and the free legs of `test/models/ai/live/` (Cohere's OCR included), on
-  every `v*` tag.
+  `ai-e2e.yml` runs them, and the free legs of `test/models/ai/live/` (Cohere's OCR included), every
+  Monday and by hand.
 
 ## Judgements and shadow runs
 

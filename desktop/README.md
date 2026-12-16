@@ -30,8 +30,8 @@ npm run tauri build -- --target universal-apple-darwin
 ```
 
 ## Publishing a release
-The desktop build runs automatically as part of the normal Triton Finance `v*` release.
-The version comes from the release tag and is written to generated `.triton-finance-version`; it is
+The desktop build runs automatically as part of every Triton Finance release.
+The release workflow passes in the version, which is written to generated `.triton-finance-version`; it is
 stamped into `desktop/package.json` and `desktop/src-tauri/tauri.conf.json`
 only while building. The universal `.dmg` is attached to that same GitHub
 Release—there is no separate desktop action, tag, or version.

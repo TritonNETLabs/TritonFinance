@@ -3,10 +3,10 @@ name: Refresh LLM pricing
 # Opens a pull request that refreshes config/llm_pricing.yml from LiteLLM's
 # price list, unless one is still open. A maintainer checks the changes against
 # the providers' pricing pages before merging.
+# Weekly rather than per release: every push to main is a release.
 on:
-  push:
-    tags:
-      - 'v*'
+  schedule:
+    - cron: '0 4 * * 1'
   workflow_dispatch:
 
 concurrency:

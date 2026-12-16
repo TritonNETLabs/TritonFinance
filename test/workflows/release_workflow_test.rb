@@ -5,54 +5,104 @@ require "yaml"
 
 class ReleaseWorkflowTest < ActiveSupport::TestCase
   setup do
-    skip "Release shell steps target Linux runners with GNU date" unless RUBY_PLATFORM.include?("linux")
+    skip "Release shell steps target Linux runners" unless RUBY_PLATFORM.include?("linux")
   end
 
-  test "canonical tag publishes while its compatibility alias is a no-op" do
-    with_repo do |dir|
-      success, output = resolve(dir, "2026.10.30-alpha")
-      assert success
-      %w[release=true compatibility_version=0.7.7-alpha.3 type=raw,value=2026.10.30-alpha type=raw,value=0.7.7-alpha.3].each { |line| assert_includes output, line }
-      success, output = resolve(dir, "2026.10.28", ref: "refs/tags/v0.7.7-alpha.3")
-      assert success
-      assert_includes output, "publish=false"
-      assert_includes output, "release=false"
-      assert_not resolve(dir, "2026.10.28", ref: "refs/tags/vgarbage").first
+  test "the first release of a series is patch 0 and later commits count up" do
+    with_remote do |dir, remote|
+      assert_equal "1.0.0", release!(dir)
+      git!(dir, "commit", "--allow-empty", "-m", "next")
+      assert_equal "1.0.1", release!(dir)
+      assert_equal git!(dir, "rev-parse", "HEAD").strip, git!(remote, "rev-parse", "v1.0.1^{commit}").strip
+      assert_equal %w[v1.0.0 v1.0.1], remote_tags(remote)
     end
   end
 
-  test "alpha and stable promote their channel while RCs publish only versioned tags" do
-    with_repo do |dir|
-      %w[2026.11.2-alpha 2026.11.2-rc.0 2026.11.2-rc.1 2026.11.2-rc.10 2026.11.2].each do |version|
-        success, output = resolve(dir, version)
-        assert success, version
-        assert_includes output, "release=true"
-        assert_includes output, "type=raw,value=#{version}"
-        tags = output.split("image_tags<<RELEASE_TAGS\n", 2).last.split("RELEASE_TAGS", 2).first.lines.map(&:strip)
-        if version.include?("-rc.")
-          assert_equal [ "type=raw,value=#{version}", "type=raw,value=0.7.7-alpha.3" ], tags
-        else
-          channel, other_channel = version.end_with?("-alpha") ? %w[latest stable] : %w[stable latest]
-          assert_includes tags, "type=raw,value=#{channel}"
-          assert_not_includes tags, "type=raw,value=#{other_channel}"
-        end
+  test "a commit that already has a version keeps it" do
+    with_remote do |dir, remote|
+      assert_equal "1.0.0", release!(dir)
+      assert_equal "1.0.0", release!(dir)
+      git!(dir, "commit", "--allow-empty", "-m", "tagged by hand")
+      git!(dir, "tag", "-a", "v1.0.4", "-m", "annotated")
+      git!(dir, "push", "origin", "v1.0.4")
+      assert_equal "1.0.4", release!(dir)
+      assert_equal %w[v1.0.0 v1.0.4], remote_tags(remote)
+    end
+  end
+
+  test "patch numbers follow only well-formed tags of the configured series" do
+    with_remote do |dir|
+      git!(dir, "commit", "--allow-empty", "-m", "older")
+      %w[v1.0.7 v1.0.08 v1.0.9-rc.1 v1.00.12 v1.1.3 v10.0.20 v2026.11.2].each { |tag| git!(dir, "tag", tag) }
+      git!(dir, "push", "origin", "--tags")
+      git!(dir, "commit", "--allow-empty", "-m", "candidate")
+      assert_equal "1.0.8", release!(dir)
+      git!(dir, "commit", "--allow-empty", "-m", "new series")
+      assert_equal "1.1.4", release!(dir, series: "1.1")
+      git!(dir, "commit", "--allow-empty", "-m", "next major")
+      assert_equal "2.0.0", release!(dir, series: "2.0")
+    end
+  end
+
+  test "a number another run took moves the release to the next one" do
+    with_remote do |dir, remote|
+      git!(dir, "commit", "--allow-empty", "-m", "raced")
+      git!(dir, "push", "origin", "HEAD:refs/tags/v1.0.0")
+      git!(dir, "commit", "--allow-empty", "-m", "candidate")
+      bin = File.join(dir, "bin")
+      FileUtils.mkdir_p(bin)
+      # The first tag listing misses the other run's tag, as if it landed just after.
+      File.write(File.join(bin, "git"), <<~SH)
+        #!/bin/sh
+        if [ "$1" = ls-remote ] && [ ! -e "#{dir}/listed" ]; then touch "#{dir}/listed"; exit 0; fi
+        exec #{real_git} "$@"
+      SH
+      File.chmod(0755, File.join(bin, "git"))
+      assert_equal "1.0.1", release!(dir, extra_env: { "PATH" => "#{bin}:#{ENV.fetch('PATH')}" })
+      assert File.exist?(File.join(dir, "listed"))
+      assert_equal git!(dir, "rev-parse", "HEAD").strip, git!(remote, "rev-parse", "v1.0.1^{commit}").strip
+    end
+  end
+
+  test "a commit main has moved past is left to the newer release" do
+    with_remote do |dir, remote|
+      git!(dir, "commit", "--allow-empty", "-m", "newer")
+      git!(dir, "push", "origin", "HEAD:refs/heads/main")
+      git!(dir, "checkout", "--quiet", "HEAD~1")
+      success, outputs, log = release(dir, push_main: false)
+      assert success, log
+      assert_equal "release=false\n", outputs
+      assert_includes log, "main has moved on"
+      assert_empty remote_tags(remote)
+      git!(dir, "checkout", "--quiet", "-")
+      assert_equal "1.0.0", release!(dir)
+    end
+  end
+
+  test "releases need a MAJOR.MINOR series and the main branch" do
+    with_remote do |dir, remote|
+      %w[1 1.0.0 01.0 1.01 v1.0 1.x].each do |series|
+        success, _, output = release(dir, series: series)
+        assert_not success, series
+        assert_includes output, "VERSION_SERIES must be MAJOR.MINOR"
       end
+      success, _, output = release(dir, ref: "refs/heads/feature")
+      assert_not success
+      assert_includes output, "Releases are made from main"
+      assert_empty remote_tags(remote)
     end
   end
 
-  test "RC uses alpha compatibility without floating channel promotion" do
-    with_repo do |dir|
-      success, output = resolve(dir, "2026.11.30-rc.1")
-      assert success, output
-      assert_includes output, "alpha=true\n"
-      assert_includes output, "stable=false\n"
-      assert_includes output, "compatibility_version=0.7.7-alpha.3\n"
-      success, output = resolve(dir, "2026.11.30-rc.1", extra_env: { "COMPATIBILITY_CHANNEL" => "stable", "COMPATIBILITY_VERSION" => "0.7.7" })
-      assert success, output
-      assert_includes output, "compatibility_version=\n"
-    end
-    release = workflow.fetch("jobs").fetch("release").fetch("steps").find { |step| step["name"] == "Create GitHub Release" }
-    assert_equal "${{ needs.prepare.outputs.stable != 'true' }}", release.fetch("with").fetch("prerelease")
+  test "floating tags move only for the newest release" do
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    refs = %w[refs/tags/v1.0.2 refs/tags/v1.0.10 refs/tags/v0.9.4 refs/tags/v2.0.0-beta refs/tags/mobile-v3.0.0].join("\n")
+    assert_equal [ "1.0.10", "sha-#{commit}", "1.0", "1", "latest", "stable" ], image_tags("1.0.10", commit, refs)
+    assert_equal [ "1.0.2", "sha-#{commit}" ], image_tags("1.0.2", commit, refs)
+
+    push = job_step("merge", "Merge and push Docker image")
+    assert_equal "${{ steps.tags.outputs.tags }}", push.fetch("env").fetch("TAGS")
+    assert_includes push.fetch("run"), "--tag=${IMAGE}:${tag}"
+    assert_equal "${{ steps.tags.outputs.tags }}", workflow.dig("jobs", "merge", "outputs", "tags")
   end
 
   test "image references use the repository name in lowercase" do
@@ -69,194 +119,67 @@ class ReleaseWorkflowTest < ActiveSupport::TestCase
     %w[cache-from cache-to outputs].each { |key| assert_includes push.fetch(key), "${{ needs.prepare.outputs.image }}" }
   end
 
-  test "Docker metadata disables automatic latest tagging" do
-    metadata = workflow.fetch("jobs").fetch("build").fetch("steps").find { |step| step["id"] == "meta" }.fetch("with")
+  test "Docker Hub copies every image tag, and skips without its secrets" do
+    Dir.mktmpdir do |dir|
+      output = File.join(dir, "output")
+      { "" => "docker.io/tritonnetlabs/tritonfinance", "someone/triton-finance" => "docker.io/someone/triton-finance" }.each do |configured, expected|
+        File.write(output, "")
+        success, error = run_step(dir, "dockerhub", "image",
+          "GITHUB_REPOSITORY" => "TritonNETLabs/TritonFinance", "DOCKERHUB_IMAGE" => configured, "GITHUB_OUTPUT" => output)
+        assert success, error
+        assert_equal "name=#{expected}\n", File.read(output)
+      end
+      [ "Someone/Name", "no-namespace", "a/b/c" ].each do |configured|
+        assert_not run_step(dir, "dockerhub", "image", "GITHUB_REPOSITORY" => "x/y", "DOCKERHUB_IMAGE" => configured, "GITHUB_OUTPUT" => output).first, configured
+      end
+      [ [ "user", "token", "enabled=true" ], [ "user", "", "enabled=false" ], [ "", "", "enabled=false" ] ].each do |username, token, expected|
+        File.write(output, "")
+        assert run_step(dir, "dockerhub", "credentials", "DOCKERHUB_USERNAME" => username, "DOCKERHUB_TOKEN" => token, "GITHUB_OUTPUT" => output).first
+        assert_equal "#{expected}\n", File.read(output)
+      end
+    end
+
+    copy = job_step("dockerhub", "Copy the image tags to Docker Hub").fetch("env")
+    assert_equal "${{ needs.merge.outputs.tags }}", copy.fetch("TAGS")
+    assert_equal "${{ needs.prepare.outputs.image }}:${{ needs.prepare.outputs.version }}", copy.fetch("SOURCE")
+    assert_not_includes workflow.dig("jobs", "release", "needs"), "dockerhub"
+  end
+
+  test "every release artifact receives the resolved version" do
+    version = "${{ needs.prepare.outputs.version }}"
+    jobs = workflow.fetch("jobs")
+    assert_equal({ "chart_version" => version, "app_version" => version, "update_gh_pages" => true }, jobs.dig("helm", "with"))
+    assert_equal({ "app_version" => version }, jobs.dig("mobile", "with"))
+    assert_equal({ "version" => version }, jobs.dig("desktop", "with"))
+    assert_equal({ "app_version" => version }, jobs.dig("testflight", "with"))
+
+    metadata = job_step("build", "Extract metadata for Docker").fetch("with")
     assert_equal "latest=false", metadata.fetch("flavor")
-    assert_equal "${{ needs.prepare.outputs.image_tags }}", metadata.fetch("tags")
+    assert_equal "type=raw,value=#{version}", metadata.fetch("tags")
+    assert_includes metadata.fetch("labels"), "org.opencontainers.image.version=#{version}"
+
+    published = job_step("release", "Create GitHub Release").fetch("with")
+    assert_equal "v#{version}", published.fetch("tag_name")
+    assert_equal "v#{version}", published.fetch("name")
+    assert_equal false, published.fetch("prerelease")
+    %w[mobile desktop helm].each { |job| assert_includes jobs.dig("release", "needs"), job }
   end
 
-  test "compatibility channel follows release dates without matching other channels" do
-    with_repo do |dir|
-      %w[alpha stable].each do |phase|
-        suffix = phase == "stable" ? "" : "-#{phase}"
-        version = "2026.11.2#{suffix}"
-        legacy = phase == "stable" ? "0.7.7" : "0.7.7-alpha.4"
-        success, output = resolve(dir, version, extra_env: { "COMPATIBILITY_CHANNEL" => phase, "COMPATIBILITY_VERSION" => legacy })
-        assert success
-        assert_includes output, "compatibility_version=#{legacy}"
-      end
-      %w[2026.10.31-alpha 2026.11.2-alpha 2026.12.31-alpha].each do |version|
-        success, output = resolve(dir, version, extra_env: { "BUILD_DATE" => "2027.1.2" })
-        assert success
-        assert_includes output, "version=#{version}"
-        assert_includes output, "compatibility_version=0.7.7-alpha.3"
-      end
-      %w[2026.10.30 2026.10.31].each do |version|
-        success, output = resolve(dir, version)
-        assert success
-        assert_not_includes output, "type=raw,value=0.7.7"
-      end
-      success, output = resolve(dir, "2026.10.30-alpha", ref: "refs/heads/main",
-        extra_env: { "BUILD_DATE" => "2026.10.30", "GITHUB_RUN_NUMBER" => "2" })
-      assert success
-      assert_not_includes output, "compatibility_version=0.7.7"
-    end
+  test "pushes to main trigger releases one at a time" do
+    triggers = workflow.fetch(true)
+    assert_equal [ "main" ], triggers.dig("push", "branches")
+    assert_not triggers.fetch("push").key?("tags")
+    assert_not triggers.key?("schedule")
+    assert_equal({ "group" => "release", "cancel-in-progress" => false }, workflow.fetch("concurrency"))
+    assert_equal "needs.prepare.outputs.release == 'true'", workflow.dig("jobs", "ci", "if")
+    assert_match(/\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z/, workflow.dig("env", "VERSION_SERIES"))
   end
 
-  test "invalid dates and unsupported canonical suffixes are rejected" do
-    with_repo do |dir|
-      %w[2026.11.02 2026.11.0 2026.2.29 2026.4.31 2026.10.28-hotfix.1 2026.10.28-1 2026.10.30-alpha.2 2026.10.30-alpha.0 2026.10.30-beta 2026.10.30-rc 2026.10.30-rc.01 2026.10.30-rc.-1 2026.10.30-rc.x 2026.10.30-daily 2026.10.30-nightly].each do |version|
-        assert_not resolve(dir, version).first, version
-      end
-    end
-  end
-
-  test "non-release builds and January do not emit compatibility tags" do
-    with_repo do |dir|
-      [ "push", "schedule", "workflow_dispatch" ].each do |event|
-        success, output = resolve(dir, "2026.10.28", event: event, ref: "refs/heads/main")
-        assert success
-        assert_includes output, "release=false"
-        expected_version = event == "schedule" ? "2026.10.28-nightly" : "2026.10.28-alpha"
-        assert_includes output, "version=#{expected_version}\n"
-        assert_not_includes output, "type=raw,value=latest"
-        assert_not_includes output, "type=raw,value=stable"
-        assert_not_includes output, "compatibility_version=0.7.7"
-        if event == "schedule"
-          assert_includes output, "type=schedule,pattern=nightly"
-          assert_includes output, "type=raw,value=2026.10.28-nightly"
-          assert_not_includes output, "pattern=nightly-"
-        else
-          assert_includes output, "type=raw,value=sha-#{git!(dir, 'rev-parse', 'HEAD').strip}"
-        end
-      end
-      success, output = resolve(dir, "2027.1.1", extra_env: { "COMPATIBILITY_CHANNEL" => "stable" })
-      assert success
-      assert_not_includes output, "type=raw,value=0.7.7"
-      assert_includes output, "type=raw,value=2027.1.1"
-      assert_includes output, "type=raw,value=stable"
-      assert_not_includes output, "type=raw,value=latest"
-    end
-  end
-
-  test "manual tag builds preserve selected identity without publishing a release" do
-    with_repo do |dir|
-      workflow_sha = git!(dir, "rev-parse", "HEAD").strip
-      git!(dir, "commit", "--allow-empty", "-m", "selected commit")
-      selected_sha = git!(dir, "rev-parse", "HEAD").strip
-      %w[2026.11.2 2026.11.2-alpha 2026.11.2-rc.1].each do |version|
-        git!(dir, "tag", "-a", "v#{version}", "-m", "release")
-        [ "v#{version}", "refs/tags/v#{version}" ].each do |selected_ref|
-          success, output = resolve(dir, version, event: "workflow_dispatch", ref: "refs/heads/main",
-            extra_env: { "SELECTED_REF" => selected_ref, "GITHUB_SHA" => workflow_sha })
-          assert success, output
-          assert_includes output, "version=#{version}\n"
-          assert_includes output, "release=false"
-          assert_includes output, "compatibility_version=\n"
-          assert_includes output, "type=raw,value=sha-#{selected_sha}"
-          assert_not_includes output, "type=raw,value=sha-#{workflow_sha}"
-          assert_not_includes output, "type=raw,value=#{version}"
-          assert_not_includes output, "type=raw,value=stable"
-          assert_not_includes output, "type=raw,value=latest"
-        end
-      end
-      [ "main", "refs/heads/main", selected_sha ].each do |selected_ref|
-        success, output = resolve(dir, "unused", event: "workflow_dispatch", ref: "refs/tags/v2026.11.2",
-          extra_env: { "SELECTED_REF" => selected_ref })
-        assert success, output
-        assert_includes output, "version=2026.10.28-alpha"
-        assert_includes output, "release=false"
-      end
-      %w[v2026.11.31 v2026.11.2-beta v0.7.7].each do |tag|
-        git!(dir, "tag", tag)
-        assert_not resolve(dir, "unused", event: "workflow_dispatch", ref: "refs/heads/main",
-          extra_env: { "SELECTED_REF" => tag }).first
-      end
-    end
-  end
-
-  test "nightly identity is shared by the dated tag embedded version and OCI metadata" do
-    with_repo do |dir|
-      success, output = resolve(dir, "unused", event: "schedule", ref: "refs/heads/main",
-        extra_env: { "BUILD_DATE" => "2026.11.3" })
-      assert success, output
-      version = output.lines.find { |line| line.start_with?("version=") }.strip.delete_prefix("version=")
-      assert_equal "2026.11.3-nightly", version
-      assert_includes output, "type=raw,value=#{version}\n"
-      assert_includes output, "compatibility_version=\n"
-      assert run_step(dir, "build", "version_file", "VERSION" => version).first
-      assert_equal "#{version}\n", File.read(File.join(dir, ".triton-finance-version"))
-
-      build_steps = workflow.fetch("jobs").fetch("build").fetch("steps")
-      version_step = build_steps.find { |step| step["id"] == "version_file" }
-      metadata = build_steps.find { |step| step["id"] == "meta" }.fetch("with")
-      assert_equal "${{ needs.prepare.outputs.version }}", version_step.fetch("env").fetch("VERSION")
-      assert_includes metadata.fetch("labels"), "org.opencontainers.image.version=${{ needs.prepare.outputs.version }}"
-
-      merge_step = workflow.fetch("jobs").fetch("merge").fetch("steps").find { |step| step["name"] == "Merge and push Docker image" }
-      assert_equal "${{ needs.prepare.outputs.version }}", merge_step.fetch("env").fetch("VERSION")
-      assert_includes merge_step.fetch("run"), "--annotation=index:org.opencontainers.image.version=$VERSION"
-    end
-  end
-
-  test "non-force alias step accepts retries and annotated tags but not other commits" do
-    with_repo do |dir|
-      remote = File.join(dir, "remote.git")
-      git!(dir, "init", "--bare", remote)
-      git!(dir, "remote", "add", "origin", remote)
-      2.times { assert run_step(dir, "merge", "compatibility", "COMPATIBILITY_VERSION" => "0.7.7-alpha.3").first }
-      git!(dir, "tag", "-a", "v0.7.7", "-m", "annotated")
-      git!(dir, "push", "origin", "v0.7.7")
-      assert run_step(dir, "merge", "compatibility", "COMPATIBILITY_VERSION" => "0.7.7").first
-      original = git!(remote, "rev-parse", "v0.7.7-alpha.3")
-      git!(dir, "commit", "--allow-empty", "-m", "different")
-      success, output = run_step(dir, "merge", "compatibility", "COMPATIBILITY_VERSION" => "0.7.7-alpha.3")
-      assert_not success
-      assert_includes output, "refusing to move"
-      assert_equal original, git!(remote, "rev-parse", "v0.7.7-alpha.3")
-    end
-  end
-
-  test "release tag wins over build date and is embedded without a tracked file" do
-    with_repo do |dir|
-      success, output = resolve(dir, "2026.10.28", extra_env: { "BUILD_DATE" => "2026.11.1" })
-      assert success
-      assert_includes output, "version=2026.10.28"
+  test "the release version is embedded without a tracked file" do
+    Dir.mktmpdir do |dir|
       assert_not File.exist?(File.join(dir, ".triton-finance-version"))
-      assert run_step(dir, "build", "version_file", "VERSION" => "2026.10.28").first
-      assert_equal "2026.10.28\n", File.read(File.join(dir, ".triton-finance-version"))
-    end
-  end
-
-  test "workflow creation date drives branch builds across month and year boundaries" do
-    with_repo do |dir|
-      gh = File.join(dir, "gh")
-      File.write(gh, "#!/bin/sh\nprintf '%s\\n' \"$CREATED_AT\"\n")
-      File.chmod(0755, gh)
-      env_file = File.join(dir, "env")
-      { "2026-11-01T00:00:01Z" => "2026.11.1", "2027-01-01T00:00:01Z" => "2027.1.1" }.each do |created, date|
-        File.write(env_file, "")
-        env = { "PATH" => "#{dir}:#{ENV.fetch('PATH')}", "CREATED_AT" => created,
-          "GITHUB_REPOSITORY" => "test/repo", "GITHUB_RUN_ID" => "42", "GITHUB_ENV" => env_file }
-        2.times { assert run_step(dir, "prepare", "build_date", env).first }
-        assert_equal [ "BUILD_DATE=#{date}", "BUILD_DATE=#{date}" ], File.readlines(env_file, chomp: true)
-        success, output = resolve(dir, date, ref: "refs/heads/main", extra_env: { "BUILD_DATE" => date })
-        assert success
-        assert_includes output, "version=#{date}-alpha"
-        assert_not_includes output, "compatibility_version=0.7.7"
-        2.times do
-          success, output = resolve(dir, date, event: "schedule", ref: "refs/heads/main", extra_env: { "BUILD_DATE" => date })
-          assert success
-          assert_includes output, "version=#{date}-nightly\n"
-          assert_includes output, "release=false\n"
-          assert_includes output, "stable=false\n"
-          assert_includes output, "alpha=false\n"
-          assert_includes output, "type=raw,value=#{date}-nightly"
-          assert_includes output, "type=raw,value=sha-#{git!(dir, 'rev-parse', 'HEAD').strip}"
-          assert_includes output, "type=schedule,pattern=nightly"
-          assert_not_includes output, "pattern=nightly-"
-        end
-      end
+      assert run_step(dir, "build", "version_file", "VERSION" => "1.0.3").first
+      assert_equal "1.0.3\n", File.read(File.join(dir, ".triton-finance-version"))
     end
   end
 
@@ -267,16 +190,16 @@ class ReleaseWorkflowTest < ActiveSupport::TestCase
       script = YAML.load_file(Rails.root.join(".github/workflows/chart-release.yml"))
         .fetch("jobs").fetch("prepare_release").fetch("steps").find { |step| step["id"] == "tag" }.fetch("run")
       output_file = File.join(dir, "output")
-      env = { "GITHUB_EVENT_NAME" => "push", "GITHUB_REF_NAME" => "chart-v2026.11.2",
+      env = { "GITHUB_EVENT_NAME" => "push", "GITHUB_REF_NAME" => "chart-v1.0.4",
         "GITHUB_OUTPUT" => output_file, "APP_VERSION_INPUT" => "" }
       output, status = Open3.capture2e(env, "bash", "-c", script, chdir: dir)
       assert_not status.success?
       assert_includes output, "Select an existing immutable"
-      env["APP_VERSION_INPUT"] = "2026.11.1-alpha"
+      env["APP_VERSION_INPUT"] = "1.0.3"
       output, status = Open3.capture2e(env, "bash", "-c", script, chdir: dir)
       assert status.success?, output
-      assert_includes File.read(output_file), "app_version=2026.11.1-alpha"
-      assert_includes File.read(output_file), "chart_version=2026.11.2"
+      assert_includes File.read(output_file), "app_version=1.0.3"
+      assert_includes File.read(output_file), "chart_version=1.0.4"
     end
   end
 
@@ -285,21 +208,62 @@ class ReleaseWorkflowTest < ActiveSupport::TestCase
       @workflow ||= YAML.load_file(Rails.root.join(".github/workflows/publish.yml"))
     end
 
+    def job_step(job, name)
+      workflow.fetch("jobs").fetch(job).fetch("steps").find { |step| step["name"] == name }
+    end
+
     def run_step(dir, job, id, env)
       script = workflow.fetch("jobs").fetch(job).fetch("steps").find { |step| step["id"] == id }.fetch("run")
       output, status = Open3.capture2e(env, "bash", "-c", script, chdir: dir)
       [ status.success?, output ]
     end
 
-    def resolve(dir, version, event: "push", ref: "refs/tags/v#{version}", extra_env: {})
+    def release(dir, series: "1.0", ref: "refs/heads/main", push_main: true, extra_env: {})
+      git!(dir, "push", "--quiet", "--force", "origin", "HEAD:refs/heads/main") if push_main
       path = File.join(dir, "output")
       File.write(path, "")
-      env = { "COMPATIBILITY_CHANNEL" => "alpha", "COMPATIBILITY_VERSION" => "0.7.7-alpha.3",
-        "BUILD_DATE" => "2026.10.28", "GITHUB_RUN_NUMBER" => "42",
-        "GITHUB_EVENT_NAME" => event,
-        "SELECTED_REF" => ref, "GITHUB_REF" => ref, "GITHUB_OUTPUT" => path }.merge(extra_env)
-      success, error = run_step(dir, "prepare", "release", env)
-      [ success, File.read(path) + error ]
+      env = { "VERSION_SERIES" => series, "GITHUB_REF" => ref, "GITHUB_OUTPUT" => path }.merge(extra_env)
+      success, output = run_step(dir, "prepare", "release", env)
+      [ success, File.read(path), output ]
+    end
+
+    def release!(dir, **options)
+      success, outputs, log = release(dir, **options)
+      assert success, log
+      assert_includes outputs, "release=true\n"
+      assert_includes outputs, "commit=#{git!(dir, 'rev-parse', 'HEAD').strip}\n"
+      outputs[/^version=(.*)$/, 1]
+    end
+
+    def image_tags(version, commit, refs)
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, "gh"), "#!/bin/sh\nprintf '%s\\n' \"$REFS\"\n")
+        File.chmod(0755, File.join(dir, "gh"))
+        output = File.join(dir, "output")
+        File.write(output, "")
+        env = { "PATH" => "#{dir}:#{ENV.fetch('PATH')}", "REFS" => refs, "GITHUB_REPOSITORY" => "test/repo",
+          "VERSION" => version, "COMMIT" => commit, "GITHUB_OUTPUT" => output }
+        success, error = run_step(dir, "merge", "tags", env)
+        assert success, error
+        File.read(output).split("tags<<IMAGE_TAGS\n", 2).last.split("IMAGE_TAGS", 2).first.lines.map(&:strip)
+      end
+    end
+
+    def remote_tags(remote)
+      git!(remote, "tag", "--list").lines.map(&:strip).sort
+    end
+
+    def real_git
+      @real_git ||= Open3.capture2("sh", "-c", "command -v git").first.strip
+    end
+
+    def with_remote
+      with_repo do |dir|
+        remote = File.join(dir, "remote.git")
+        git!(dir, "init", "--bare", remote)
+        git!(dir, "remote", "add", "origin", remote)
+        yield dir, remote
+      end
     end
 
     def with_repo

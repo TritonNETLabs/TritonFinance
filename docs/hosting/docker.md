@@ -517,13 +517,13 @@ The mechanism that updates your self-hosted Triton Finance app is the GHCR (Gith
 image: ghcr.io/tritonnetlabs/tritonfinance:${TRITON_FINANCE_IMAGE_TAG:-stable}
 ```
 
-We recommend using one of the following images, but you can pin your app to whatever version you'd like (see [packages](https://github.com/tritonnetlabs/TritonFinance/pkgs/container/tritonfinance)):
+We recommend `stable`, but you can pin your app to any version (see [packages](https://github.com/tritonnetlabs/TritonFinance/pkgs/container/tritonfinance)):
 
-- `ghcr.io/tritonnetlabs/tritonfinance:latest` (latest `alpha`)
-- `ghcr.io/tritonnetlabs/tritonfinance:stable` (latest release)
+- `ghcr.io/tritonnetlabs/tritonfinance:stable` (the newest release; `latest` is the same image)
+- `ghcr.io/tritonnetlabs/tritonfinance:1.0` (the newest `1.0.x` release)
+- `ghcr.io/tritonnetlabs/tritonfinance:1.0.3` (exactly that release)
 
-Release candidates require an explicit version tag such as `2026.11.30-rc.1`;
-they do not update either `latest` or `stable`.
+Every push to `main` is a release, so `stable` moves often; pin a version to update on your own schedule. The same tags are published to Docker Hub as `tritonnetlabs/tritonfinance`; to pull from there, change the `image:` lines in `compose.yml`.
 
 By default, your app _will NOT_ automatically update. Take a backup first (see below), then run:
 
@@ -621,10 +621,10 @@ After that, you can promote other users at `/admin/users`. See section 3.5 of th
 
 ## How to change which updates your app receives
 
-Set `TRITON_FINANCE_IMAGE_TAG` in your `.env` file to a channel (`stable`, `latest`) or a specific version (for example `0.7.4`):
+Set `TRITON_FINANCE_IMAGE_TAG` in your `.env` file to a channel (`stable`, `latest`) or a specific version (for example `1.0.3`):
 
 ```bash
-TRITON_FINANCE_IMAGE_TAG=0.7.4
+TRITON_FINANCE_IMAGE_TAG=1.0.3
 ```
 
 After doing this, pull and restart the app:
@@ -709,8 +709,8 @@ docker compose --profile backup-offsite up -d backup-offsite
 
 ```bash
 docker compose stop web worker
-docker compose run --rm backup restore 0.7.4/2026-10-01_080524-manual   # or "latest"
-# Set TRITON_FINANCE_IMAGE_TAG=0.7.4 in .env
+docker compose run --rm backup restore 1.0.3/2026-10-01_080524-manual   # or "latest"
+# Set TRITON_FINANCE_IMAGE_TAG=1.0.3 in .env
 docker compose up -d
 ```
 
@@ -916,7 +916,7 @@ Older versions of Triton Finance stored this data unencrypted when no keys were 
 
 Update Triton Finance to a version that includes this guide first and let it start once, so its database migrations have run. Older versions convert only some of the tables. Then:
 
-1. Take a backup and note the folder name it prints (for example `0.7.6/2026-10-27_111135-manual`):
+1. Take a backup and note the folder name it prints (for example `1.0.3/2026-10-27_111135-manual`):
 
    ```bash
    docker compose run --rm backup create
@@ -955,7 +955,7 @@ Data an instance has already encrypted with the derived keys can't be read with 
 
 Update Triton Finance to a version that includes this guide first and let it start once, so its database migrations have run. Don't combine the switch with a version update. Then:
 
-1. Take a backup and note the folder name it prints (for example `0.7.6/2026-10-27_111135-manual`):
+1. Take a backup and note the folder name it prints (for example `1.0.3/2026-10-27_111135-manual`):
 
    ```bash
    docker compose run --rm backup create
@@ -998,7 +998,7 @@ To undo the switch, stop `web` and `worker`, restore the backup from step 1 by i
 
 ```bash
 docker compose stop web worker
-docker compose run --rm backup restore 0.7.6/2026-10-27_111135-manual
+docker compose run --rm backup restore 1.0.3/2026-10-27_111135-manual
 ```
 
 ## Troubleshooting

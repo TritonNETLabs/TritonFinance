@@ -206,7 +206,7 @@ This app provides a foundation for additional features:
 ## Android release version codes
 
 Release CI leaves `pubspec.yaml` unchanged and supplies Flutter's `--build-name`
-(CalVer for canonical releases) and `--build-number` (Android `versionCode`).
+(the release version) and `--build-number` (Android `versionCode`).
 The shared `flutter-build.yml` allocates UTC seconds since 2020-01-01 once per
 Android build attempt, using the same code for its APK and AAB. Android builds
 are serialized across callers to avoid simultaneous allocations. A later rebuild,

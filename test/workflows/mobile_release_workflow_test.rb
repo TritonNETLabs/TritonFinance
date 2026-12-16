@@ -45,26 +45,17 @@ class MobileReleaseWorkflowTest < ActiveSupport::TestCase
     end
   end
 
-  test "automatic TestFlight accepts only canonical calendar tags" do
-    %w[v2026.10.31 v2026.10.31-alpha v2028.2.29-alpha v2026.11.30-rc.1 v2026.11.30-rc.10].each do |ref|
-      assert eligible?("push", "refs/tags/#{ref}"), ref
-    end
-    %w[v0.7.7-alpha.2 v2026.10.31-beta v2026.10.31-rc.01 v2026.10.31-rc v2026.10.31-alpha.2
-      v2026.02.1 v2026.2.29 v2026.4.31 v2026.13.1 vgarbage].each do |ref|
-      assert_not eligible?("push", "refs/tags/#{ref}"), ref
-    end
+  test "TestFlight uploads what release callers name and runs by hand" do
+    assert eligible?("push", "refs/heads/main", "1.0.4")
+    assert eligible?("push", "refs/tags/mobile-v2026.11.1-alpha", "v2026.11.1-alpha")
     assert_not eligible?("push", "refs/heads/main")
+    assert_not eligible?("push", "refs/tags/mobile-v2026.11.1-alpha")
+    assert eligible?("workflow_dispatch", "refs/heads/main")
+    assert eligible?("workflow_dispatch", "refs/heads/main", "v2026.11.1-p202611011234")
+    assert_not workflow("ios-testflight").fetch(true).key?("push")
     job = workflow("ios-testflight").fetch("jobs").fetch("build-and-upload")
     assert_includes job.fetch("needs"), "validate-release"
     assert_equal "needs.validate-release.outputs.eligible == 'true'", job.fetch("if")
-  end
-
-  test "TestFlight preserves explicit mobile callers and non-push events" do
-    assert eligible?("push", "refs/tags/mobile-v2026.11.1-alpha", "v2026.11.1-alpha")
-    assert_not eligible?("push", "refs/tags/mobile-v2026.11.1-alpha")
-    assert_not eligible?("push", "refs/tags/v2026.11.1-beta", "v2026.11.1")
-    assert eligible?("workflow_dispatch", "refs/heads/main")
-    assert eligible?("workflow_dispatch", "refs/heads/main", "v2026.11.1-p202611011234")
   end
 
   test "Android build numbers advance across days years and retries of the same tag" do
@@ -176,7 +167,7 @@ class MobileReleaseWorkflowTest < ActiveSupport::TestCase
     end
 
     def eligible?(event, ref, selected = "")
-      execute("ios-testflight", "validate-release", "Validate automatic release tag",
+      execute("ios-testflight", "validate-release", "Require a release version",
         "GITHUB_EVENT_NAME" => event, "GITHUB_REF" => ref, "APP_VERSION_INPUT" => selected)[:output].include?("eligible=true\n")
     end
 end

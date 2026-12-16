@@ -1,5 +1,5 @@
-# Wraps Gem::Version for CalVer release tags, while accepting legacy tags and
-# development versions. Numeric version ordering does not validate calendar dates.
+# Wraps Gem::Version for release tags: current MAJOR.MINOR.PATCH versions, the
+# dated and 0.x versions inherited from upstream, and development versions.
 class Calver
   attr_reader :version
 

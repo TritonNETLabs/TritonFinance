@@ -3,7 +3,7 @@
 All notable changes to the Triton Finance Helm chart will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and chart releases follow Triton Finance’s [calendar versioning](../../docs/releases/versioning.md).
+and chart releases follow Triton Finance’s [versioning](../../docs/releases/versioning.md).
 
 ## [Unreleased]
 

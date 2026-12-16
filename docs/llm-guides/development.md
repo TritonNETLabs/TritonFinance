@@ -76,12 +76,13 @@ into one status.
 | Kind | Workflows |
 |---|---|
 | Pull-request checks | `pr.yml` (calls `ci.yml`), `ai-evals.yml`, `backup-e2e.yml`, `chart-ci.yml`, `mobile-ci.yml`, `pipelock.yml` |
-| Image and release | `publish.yml` (every push to `main`, `v*` tags and a nightly image), `chart-release.yml`, `mobile-release.yml`, `mobile-build.yml`, `ios-testflight.yml` |
-| Release-tag extras | `ai-e2e.yml` (free models), `llm-evals.yml` (skips without `OPENAI_ACCESS_TOKEN`), `llm-pricing.yml` (opens a pricing pull request) |
-| Reusable, called by the others | `ci.yml`, `flutter-build.yml`, `desktop-release.yml`, `google-play-upload.yml`, `helm-publish.yml` |
+| Image and release | `publish.yml` (every push to `main` is a release; see [versioning](../releases/versioning.md)), `chart-release.yml`, `mobile-release.yml`, `mobile-build.yml` |
+| Weekly, and by hand | `ai-e2e.yml` (free models), `llm-evals.yml` (skips without `OPENAI_ACCESS_TOKEN`), `llm-pricing.yml` (opens a pricing pull request) |
+| Reusable, called by the others | `ci.yml`, `flutter-build.yml`, `desktop-release.yml`, `google-play-upload.yml`, `helm-publish.yml`, `ios-testflight.yml` (also runs by hand) |
 
 Signing secrets are optional: without them the mobile builds fall back to
-unsigned or debug artifacts and the store uploads skip. Dependabot
+unsigned or debug artifacts and the store uploads skip. The Docker Hub copy
+likewise needs `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` and skips without them. Dependabot
 (`.github/dependabot.yml`) groups its weekly updates, leaving major gem upgrades
 as separate pull requests.
 
