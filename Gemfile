@@ -6,11 +6,11 @@ ruby file: ".ruby-version"
 gem "rails", "~> 8.1.0"
 
 # Drivers
-gem "pg", "~> 1.5"
+gem "pg", "~> 1.7"
 gem "redis", "~> 5.4"
 
 # Bech32/Bech32m encoding for watch-only Bitcoin addresses.
-gem "bech32", "1.5.1"
+gem "bech32", "1.8.0"
 
 # Deployment
 gem "puma", ">= 7.2.1"
@@ -29,7 +29,7 @@ gem "view_component"
 
 # https://github.com/lookbook-hq/lookbook/issues/712
 # TODO: Remove max version constraint when fixed
-gem "lookbook", "2.3.11"
+gem "lookbook", "2.3.17"
 
 gem "hotwire_combobox"
 
@@ -48,7 +48,7 @@ gem "rack-mini-profiler"
 gem "sentry-ruby"
 gem "sentry-rails"
 gem "sentry-sidekiq"
-gem "posthog-rails", "~> 3.26.0", require: false
+gem "posthog-rails", "~> 3.28.5", require: false
 gem "logtail-rails"
 if ENV["SKYLIGHT_ENABLED"] == "true"
   gem "skylight", group: :development, require: false
@@ -57,8 +57,8 @@ else
 end
 
 # Active Storage
-gem "aws-sdk-s3", "~> 1.208.0", require: false
-gem "google-cloud-storage", "~> 1.59", require: false
+gem "aws-sdk-s3", "~> 1.247.0", require: false
+gem "google-cloud-storage", "~> 1.63", require: false
 gem "image_processing", ">= 2.2.1"
 # ImageProcessing 2 makes its backends optional; Active Storage uses Vips.
 gem "ruby-vips", "~> 2.2"
@@ -73,7 +73,7 @@ gem "countries"
 
 # OAuth & API Security
 gem "doorkeeper"
-gem "rack-attack", "~> 6.6"
+gem "rack-attack", "~> 6.8"
 gem "rack-cors"
 gem "pundit"
 gem "faraday"
@@ -91,21 +91,21 @@ gem "redcarpet"
 gem "stripe"
 gem "plaid"
 gem "httparty"
-gem "rotp", "~> 6.3"
-gem "rqrcode", "~> 3.0"
+gem "rotp", "~> 6.4"
+gem "rqrcode", "~> 3.2"
 gem "webauthn", "~> 3.4"
 gem "websocket-driver", "~> 0.9"
 gem "activerecord-import"
-gem "rubyzip", "~> 3.4"
-gem "pdf-reader", "~> 2.12"
+gem "rubyzip", "~> 3.7"
+gem "pdf-reader", "~> 2.16"
 
 # OpenID Connect, OAuth & SAML authentication
-gem "omniauth", "~> 2.2"
+gem "omniauth", "~> 2.4"
 gem "omniauth-rails_csrf_protection", ">= 2.0"
 gem "omniauth_openid_connect"
 gem "omniauth-google-oauth2"
 gem "omniauth-github"
-gem "omniauth-saml", "~> 2.1"
+gem "omniauth-saml", "~> 2.2"
 
 # State machines
 gem "aasm"
@@ -117,8 +117,8 @@ gem "anthropic", "~> 1.0"
 # AI transports (app/models/ai/transport). RubyLLM's API changes between minor releases, so
 # Gemfile.lock holds the version the AI tests run against; a contract test checks the API Triton Finance uses.
 gem "ruby_llm", "~> 2.2", ">= 2.2.3"
-gem "opentelemetry-sdk", "~> 1.13"
-gem "opentelemetry-exporter-otlp", "~> 0.36"
+gem "opentelemetry-sdk", "~> 1.14"
+gem "opentelemetry-exporter-otlp", "~> 0.37"
 
 group :development, :test do
   gem "debug", platforms: %i[mri mswin mswin64 mingw x64_mingw]
