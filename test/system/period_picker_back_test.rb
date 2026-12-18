@@ -44,12 +44,13 @@ class PeriodPickerBackTest < ApplicationSystemTestCase
     assert_current_path root_path
   end
 
-  test "Back after leaving before a pick loads stays on the page left for" do
+  test "Back after leaving before a pick loads returns to the page it was picked on" do
     execute_script(<<~JS)
       document.addEventListener("turbo:before-fetch-request", function hold(event) {
         if (event.target.id !== "dashboard_sections") return;
         document.removeEventListener("turbo:before-fetch-request", hold);
         event.preventDefault();
+        window.pickSignal = event.detail.fetchOptions.signal;
         window.releasePick = event.detail.resume;
       });
     JS
@@ -58,13 +59,14 @@ class PeriodPickerBackTest < ApplicationSystemTestCase
     click_link "Transactions"
     assert_selector "main h1", text: "Transactions"
 
-    # Turbo 8.0.13 still renders the frame the page left behind, then pushes
-    # its URL and promotes it to a visit.
-    wait_for_turbo_load { execute_script("window.releasePick()") }
+    # Turbo cancels a frame's request when the frame leaves the page, so the
+    # held pick can neither render nor push its URL once it is let go.
+    assert evaluate_script("window.pickSignal.aborted"), "expected leaving to cancel the pick"
+    execute_script("window.releasePick()")
     page.go_back
 
-    assert_not has_selector?(any_period_button, wait: 1)
-    assert_current_path transactions_path
+    assert_selector any_period_button
+    assert_current_path root_path
   end
 
   private

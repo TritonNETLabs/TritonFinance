@@ -239,8 +239,9 @@ class Account < ApplicationRecord
 
   accepts_nested_attributes_for :accountable, update_only: true
 
-  # Account state machine
-  aasm column: :status, timestamps: true do
+  # Account state machine. A bang event returns false when the save fails
+  # validation; aasm 6 would raise instead.
+  aasm column: :status, timestamps: true, whiny_persistence: false do
     state :active, initial: true
     state :draft
     state :disabled

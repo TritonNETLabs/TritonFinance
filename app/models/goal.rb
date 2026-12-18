@@ -466,7 +466,9 @@ class Goal < ApplicationRecord
     }
   end
 
-  aasm column: :state do
+  # A bang event returns false when the save fails validation, and
+  # GoalsController#perform_transition! shows those errors. aasm 6 raises by default.
+  aasm column: :state, whiny_persistence: false do
     after_all_transitions :reset_state_dependent_caches!
 
     state :active, initial: true

@@ -715,17 +715,19 @@ class Rule::ActionTest < ActiveSupport::TestCase
   end
 
   test "split_transaction rejects a split name that the database cannot store" do
-    # A NUL byte, and a lone surrogate escape that JSON.parse turns into broken UTF-8.
-    [ "Bad\\u0000Name", "Bad\\udc00Name" ].each do |name|
-      action = Rule::Action.new(
-        rule: @transaction_rule,
-        action_type: "split_transaction",
-        value: %({"splits":[{"type":"percentage","name":"#{name}","share":"50"},{"type":"percentage","name":"B","share":"50"}]})
-      )
+    # JSON.parse decodes the escape into a NUL byte, which Postgres text cannot hold.
+    action = split_action_named("Bad\\u0000Name")
 
-      assert_not action.valid?, name.inspect
-      assert_includes action.errors[:value], "split #1 name contains invalid characters"
-    end
+    assert_not action.valid?
+    assert_includes action.errors[:value], "split #1 name contains invalid characters"
+  end
+
+  test "split_transaction rejects a split name with a lone surrogate escape" do
+    # The json gem refuses an unpaired surrogate, so the whole value fails to parse.
+    action = split_action_named("Bad\\udc00Name")
+
+    assert_not action.valid?
+    assert_includes action.errors[:value], "must be a valid split configuration"
   end
 
   test "split_transaction rejects rows that are not objects without raising" do
@@ -930,4 +932,14 @@ class Rule::ActionTest < ActiveSupport::TestCase
 
     assert action.valid?, action.errors.full_messages.to_sentence
   end
+
+  private
+    # The name goes into the JSON text as written, so escapes reach JSON.parse.
+    def split_action_named(name)
+      Rule::Action.new(
+        rule: @transaction_rule,
+        action_type: "split_transaction",
+        value: %({"splits":[{"type":"percentage","name":"#{name}","share":"50"},{"type":"percentage","name":"B","share":"50"}]})
+      )
+    end
 end

@@ -8,9 +8,8 @@ if ENV["SENTRY_DSN"].present?
     # Send what Rails.error reports: off by default in sentry-rails, so handled errors reached no one.
     config.rails.register_error_subscriber = true
 
-    # Enable sending logs to Sentry
-    config.enable_logs = true
-    # Patch Ruby logger to forward logs
+    # Forward Ruby Logger output as Sentry logs. sentry-ruby 7 sends logs with no
+    # separate switch, so the patch is all it takes.
     config.enabled_patches = [ :logger ]
 
     # Set traces_sample_rate to 1.0 to capture 100%

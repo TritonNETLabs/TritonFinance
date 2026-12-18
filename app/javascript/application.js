@@ -51,9 +51,9 @@ HwComboboxController.prototype._filterAsync = async function(inputType) {
 // records the new URL as rendered. Back to the old URL is then a same-page
 // no-op, and navigating away caches this page under the old URL. Record it on
 // turbo:load, after the promoted visit has cached the previous page under the
-// old URL, and only when a frame on the page now shows that URL: Turbo 8.0.13
-// also promotes a frame that loads after the page it was on has gone. Drop
-// this once hotwired/turbo#1569 ships.
+// old URL, and only when a frame on the page now shows that URL, so other
+// visits are left to Turbo. Turbo 8.0.23 still needs this; drop it once
+// hotwired/turbo#1569 ships.
 document.addEventListener("turbo:load", ({ detail: { url } }) => {
   const frames = document.querySelectorAll("turbo-frame[src]");
   const frameShowsUrl = [...frames].some(

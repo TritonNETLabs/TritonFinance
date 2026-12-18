@@ -51,8 +51,9 @@ class Sync < ApplicationRecord
 
   validate :window_valid
 
-  # Sync state machine
-  aasm column: :status, timestamps: true do
+  # Sync state machine. A bang event returns false when the save fails
+  # validation; aasm 6 would raise instead.
+  aasm column: :status, timestamps: true, whiny_persistence: false do
     state :pending, initial: true
     state :syncing
     state :completed

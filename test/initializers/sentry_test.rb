@@ -10,5 +10,6 @@ class SentryTest < ActiveSupport::TestCase
     end
 
     assert config.rails.register_error_subscriber
+    assert_includes config.enabled_patches, :logger
   end
 end
