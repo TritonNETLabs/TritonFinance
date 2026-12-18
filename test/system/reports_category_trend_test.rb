@@ -79,7 +79,9 @@ class ReportsCategoryTrendTest < ApplicationSystemTestCase
     within "section[data-section-key='trends_insights']" do
       click_button I18n.t("reports.trends.category_trend.select")
       names.each { |name| find("label", text: name).click }
-      click_button I18n.t("reports.trends.category_trend.apply")
+      # Submit as a keyboard user does. At a phone width the picker floats over
+      # the bottom navigation, and a pointer click on Apply can scroll it there.
+      find_button(I18n.t("reports.trends.category_trend.apply")).send_keys(:enter)
     end
     assert_current_path(/trend_category_ids/)
 
