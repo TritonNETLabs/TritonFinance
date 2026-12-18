@@ -37,7 +37,7 @@ gem "hotwire_combobox"
 gem "web-push", "~> 3.1", require: "web_push"
 
 # Background Jobs
-gem "connection_pool", "~> 2.5" # pin to 2.x; 3.0 breaks sidekiq 8.x
+gem "connection_pool", "~> 3.0" # pin to 2.x; 3.0 breaks sidekiq 8.x
 gem "sidekiq"
 gem "sidekiq-cron"
 gem "sidekiq-unique-jobs"
@@ -48,7 +48,7 @@ gem "rack-mini-profiler"
 gem "sentry-ruby"
 gem "sentry-rails"
 gem "sentry-sidekiq"
-gem "posthog-rails", "~> 3.28.5", require: false
+gem "posthog-rails", "~> 3.28.10", require: false
 gem "logtail-rails"
 if ENV["SKYLIGHT_ENABLED"] == "true"
   gem "skylight", group: :development, require: false
@@ -57,7 +57,7 @@ else
 end
 
 # Active Storage
-gem "aws-sdk-s3", "~> 1.247.0", require: false
+gem "aws-sdk-s3", "~> 1.248.0", require: false
 gem "google-cloud-storage", "~> 1.63", require: false
 gem "image_processing", ">= 2.2.1"
 # ImageProcessing 2 makes its backends optional; Active Storage uses Vips.
