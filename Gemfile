@@ -113,7 +113,7 @@ gem "after_commit_everywhere", "~> 1.0"
 
 # AI
 gem "ruby-openai"
-gem "anthropic", "~> 1.0"
+gem "anthropic", "~> 2.21"
 # AI transports (app/models/ai/transport). RubyLLM's API changes between minor releases, so
 # Gemfile.lock holds the version the AI tests run against; a contract test checks the API Triton Finance uses.
 gem "ruby_llm", "~> 2.2", ">= 2.2.3"

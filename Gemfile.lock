@@ -90,10 +90,11 @@ GEM
     android_key_attestation (0.3.0)
     anonymous_loader (0.1.6)
       version_gem (~> 1.1, >= 1.1.18)
-    anthropic (1.43.0)
-      cgi
-      connection_pool
-      standardwebhooks
+    anthropic (2.21.0)
+      base64 (~> 0.1)
+      connection_pool (>= 2, < 4)
+      opentelemetry-api (>= 1.2.4, < 2)
+      standardwebhooks (~> 1.0)
     apnotic (1.8.0)
       base64
       connection_pool (>= 2, < 4)
@@ -155,7 +156,6 @@ GEM
       regexp_parser (>= 1.5, < 3.0)
       xpath (~> 3.2)
     cbor (0.6.2.2)
-    cgi (0.5.1)
     childprocess (5.1.0)
       logger (~> 1.5)
     chunky_png (1.4.0)
@@ -843,7 +843,8 @@ GEM
       version_gem (~> 1.1, >= 1.1.18)
     ssrf_filter (1.6.0)
     stackprof (0.2.28)
-    standardwebhooks (1.1.0)
+    standardwebhooks (1.4.2)
+      base64 (~> 0.3.0)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
     stripe (15.3.0)
@@ -946,7 +947,7 @@ DEPENDENCIES
   aasm
   activerecord-import
   after_commit_everywhere (~> 1.0)
-  anthropic (~> 1.0)
+  anthropic (~> 2.21)
   apnotic (~> 1.8)
   aws-sdk-s3 (~> 1.248.0)
   bcrypt (~> 3.1)
