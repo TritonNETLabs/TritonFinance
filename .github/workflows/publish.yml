@@ -432,6 +432,10 @@ jobs:
   release:
     name: Create GitHub Release
     needs: [prepare, merge, mobile, desktop, helm]
+    # GitHub sometimes has no macOS runner for the desktop build and cancels it.
+    # The release waits for that build but goes ahead without the DMG if it
+    # didn't succeed; the image, chart and mobile builds are still required.
+    if: ${{ !cancelled() && needs.merge.result == 'success' && needs.mobile.result == 'success' && needs.helm.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -470,10 +474,17 @@ jobs:
           path: ${{ runner.temp }}/helm-artifacts
 
       - name: Download desktop DMG artifact
+        if: needs.desktop.result == 'success'
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: desktop-release-dmg
           path: ${{ runner.temp }}/desktop-artifacts
+
+      - name: Note the missing desktop DMG
+        if: needs.desktop.result != 'success'
+        env:
+          DESKTOP_RESULT: ${{ needs.desktop.result }}
+        run: echo "::warning title=No desktop DMG::The macOS desktop build ended as '${DESKTOP_RESULT}', so this release has no DMG. Re-run failed jobs to add it."
 
       - name: Prepare release assets
         env:

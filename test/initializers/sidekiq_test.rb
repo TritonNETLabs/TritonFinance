@@ -44,7 +44,10 @@ class SidekiqInitializerTest < ActiveSupport::TestCase
   end
 
   private
+    # Reloading would assign Sidekiq's Redis config again, which Sidekiq refuses
+    # once its connection pool exists. These tests only read the cron settings.
     def load_initializer(**overrides)
+      Sidekiq.default_configuration.stubs(:redis=)
       with_env_overrides({ SIDEKIQ_CRON_GRACE_PERIOD_SECONDS: nil, SIDEKIQ_WEB_USERNAME: nil, SIDEKIQ_WEB_PASSWORD: nil }.merge(overrides)) do
         load Rails.root.join("config/initializers/sidekiq.rb")
       end

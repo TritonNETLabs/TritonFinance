@@ -41,7 +41,10 @@ mobile apps also have their own release workflows (`chart-release.yml`,
    the Apple signing secrets are set.
 6. **GitHub Release.** `vX.Y.Z`, with generated notes and the APK, iOS archive,
    Helm chart, DMG and compose files attached. The hosting docs download the
-   compose files from `releases/latest/download/`, so they match `stable`.
+   compose files from `releases/latest/download/`, so they match `stable`. A
+   desktop build that does not succeed, such as one GitHub cancels for want of a
+   macOS runner, does not hold up the release: it is published without the DMG
+   and a warning, and "Re-run failed jobs" adds it.
 
 Releases run one at a time, in push order, and a running release is never
 cancelled.
