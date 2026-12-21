@@ -2,8 +2,42 @@ apiVersion: v1
 entries:
   triton-finance:
   - apiVersion: v2
+    appVersion: 1.0.4
+    created: "2026-12-21T11:25:42.09460953Z"
+    dependencies:
+    - condition: cnpg.enabled
+      name: cloudnative-pg
+      repository: https://cloudnative-pg.github.io/charts
+      version: ~0.27
+    - alias: redisOperator
+      condition: redisOperator.enabled
+      name: redis-operator
+      repository: https://ot-container-kit.github.io/helm-charts
+      version: ~0.23.0
+    description: Official Helm chart for deploying the Triton Finance Rails app (web
+      + Sidekiq) on Kubernetes with optional HA PostgreSQL (CloudNativePG) and Redis.
+    digest: a70c1bdd8f6516cbc7eb90004a2527e88030937fc6d87330c35f98acd8d430b0
+    home: https://github.com/tritonnetlabs/TritonFinance
+    keywords:
+    - rails
+    - sidekiq
+    - personal-finance
+    - cloudnativepg
+    - redis
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: Triton Finance maintainers
+      url: https://github.com/tritonnetlabs/TritonFinance
+    name: triton-finance
+    sources:
+    - https://github.com/tritonnetlabs/TritonFinance
+    type: application
+    urls:
+    - https://tritonnetlabs.github.io/TritonFinance/triton-finance-1.0.4.tgz
+    version: 1.0.4
+  - apiVersion: v2
     appVersion: 1.0.3
-    created: "2026-12-19T00:28:55.182327066Z"
+    created: "2026-12-21T11:25:42.078769392Z"
     dependencies:
     - condition: cnpg.enabled
       name: cloudnative-pg
@@ -37,7 +71,7 @@ entries:
     version: 1.0.3
   - apiVersion: v2
     appVersion: 1.0.2
-    created: "2026-12-19T00:28:55.170905745Z"
+    created: "2026-12-21T11:25:42.065829759Z"
     dependencies:
     - condition: cnpg.enabled
       name: cloudnative-pg
@@ -71,7 +105,7 @@ entries:
     version: 1.0.2
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-19T00:28:55.158622539Z"
+    created: "2026-12-21T11:25:42.048814007Z"
     dependencies:
     - condition: cnpg.enabled
       name: cloudnative-pg
@@ -103,4 +137,4 @@ entries:
     urls:
     - https://tritonnetlabs.github.io/TritonFinance/triton-finance-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-19T00:28:55.145274573Z"
+generated: "2026-12-21T11:25:42.032619588Z"
