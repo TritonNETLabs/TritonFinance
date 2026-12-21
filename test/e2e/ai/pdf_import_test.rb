@@ -12,13 +12,9 @@ class AiE2ePdfImportTest < ActiveSupport::TestCase
   # free model may not have.
   test "Kilo reads a bank statement's rows through ProcessPdfJob" do
     import = with_live_ai do
-      upload = uploaded_file(filename: "bac_ocr.pdf", content_type: "application/pdf",
-                             content: file_fixture("statements/bac_ocr.pdf").binread)
-      PdfImport.create_from_upload!(family: @family, file: upload, user: @user, read_as: "text").tap do
-        ProcessPdfJob.perform_now(_1)
-      end
+      first = read_statement
+      timed_out?(first) ? read_statement : first
     end
-    import.reload
 
     assert_includes %w[pending complete], import.status, import.error
     assert import.statement_with_transactions?, "read as #{import.document_type.inspect}"
@@ -29,4 +25,20 @@ class AiE2ePdfImportTest < ActiveSupport::TestCase
     # A timed-out request that a retry recovered leaves a failed row beside the successful one.
     assert @family.llm_usages.where(operation: "extract_pdf", status: "succeeded").exists?, "no successful extract_pdf call"
   end
+
+  private
+    # A failed import isn't reused, so reading again uploads to a fresh one, as "Read again" would.
+    def read_statement
+      upload = uploaded_file(filename: "bac_ocr.pdf", content_type: "application/pdf",
+                             content: file_fixture("statements/bac_ocr.pdf").binread)
+      PdfImport.create_from_upload!(family: @family, file: upload, user: @user, read_as: "text").tap do
+        ProcessPdfJob.perform_now(_1)
+      end.reload
+    end
+
+    # Kilo's anonymous free router can take longer than the whole request budget, which says
+    # nothing about the app, so a timed-out read gets one more try. A second timeout still fails.
+    def timed_out?(import)
+      import.failed? && import.error == I18n.t("imports.pdf_import.processing_failed_generic", error: "Timeout")
+    end
 end
