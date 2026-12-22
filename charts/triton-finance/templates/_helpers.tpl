@@ -2,15 +2,37 @@
 Common template helpers for the Triton Finance chart
 */}}
 
+{{/*
+"true" when this release was installed with the Sure chart, the app Triton Finance
+is based on. Its names have to stay: Kubernetes refuses to change a Deployment's
+selector, and Helm would delete the database cluster and create an empty one
+under the new name. The answer is kept in .Values, so the cluster is asked once.
+*/}}
+{{- define "triton-finance.upgradesSure" -}}
+{{- if eq (toString .Values.upgradeFromSure) "" -}}
+{{- $fullname := .Values.fullnameOverride | default (contains "sure" .Release.Name | ternary .Release.Name (printf "%s-sure" .Release.Name)) | trunc 63 | trimSuffix "-" -}}
+{{- $web := lookup "apps/v1" "Deployment" .Release.Namespace (printf "%s-web" $fullname) -}}
+{{- $selector := dig "spec" "selector" "matchLabels" dict $web -}}
+{{- $found := and (eq (get $selector "app.kubernetes.io/name") "sure") (eq (get $selector "app.kubernetes.io/instance") .Release.Name) -}}
+{{- if and (not $found) (.Capabilities.APIVersions.Has "postgresql.cnpg.io/v1") -}}
+{{- $cluster := lookup "postgresql.cnpg.io/v1" "Cluster" .Release.Namespace "sure-db" -}}
+{{- $found = eq (dig "metadata" "labels" "app.kubernetes.io/instance" "" $cluster) .Release.Name -}}
+{{- end -}}
+{{- $_ := set .Values "upgradeFromSure" $found -}}
+{{- end -}}
+{{- .Values.upgradeFromSure -}}
+{{- end -}}
+
 {{- define "triton-finance.name" -}}
-{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
+{{- $default := eq (include "triton-finance.upgradesSure" .) "true" | ternary "sure" .Chart.Name -}}
+{{- default $default .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
 {{- define "triton-finance.fullname" -}}
 {{- if .Values.fullnameOverride -}}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" -}}
 {{- else -}}
-{{- $name := default .Chart.Name .Values.nameOverride -}}
+{{- $name := include "triton-finance.name" . -}}
 {{- if contains $name .Release.Name -}}
 {{- .Release.Name | trunc 63 | trimSuffix "-" -}}
 {{- else -}}
@@ -40,6 +62,22 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- include "triton-finance.fullname" . -}}
 {{- end -}}
 
+{{/* The CNPG cluster's name, user and database; a release that came from Sure keeps the old defaults */}}
+{{- define "triton-finance.cnpgClusterName" -}}
+{{- $name := .Values.cnpg.cluster.name | default (printf "%s-db" (include "triton-finance.fullname" .)) -}}
+{{- and (eq $name "triton-finance-db") (eq (include "triton-finance.upgradesSure" .) "true") | ternary "sure-db" $name -}}
+{{- end -}}
+
+{{- define "triton-finance.cnpgAppUser" -}}
+{{- $user := .Values.cnpg.cluster.appUser | default "triton_finance" -}}
+{{- and (eq $user "triton_finance") (eq (include "triton-finance.upgradesSure" .) "true") | ternary "sure" $user -}}
+{{- end -}}
+
+{{- define "triton-finance.cnpgAppDatabase" -}}
+{{- $database := .Values.cnpg.cluster.appDatabase | default "triton_finance" -}}
+{{- and (eq $database "triton_finance") (eq (include "triton-finance.upgradesSure" .) "true") | ternary "sure" $database -}}
+{{- end -}}
+
 {{/* Compute Rails DATABASE_URL if CNPG cluster is enabled and no override provided */}}
 {{- define "triton-finance.databaseUrl" -}}
 {{- $explicit := (index .Values.rails.extraEnv "DATABASE_URL") -}}
@@ -47,9 +85,9 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- $explicit -}}
 {{- else -}}
 {{- if .Values.cnpg.cluster.enabled -}}
-{{- $cluster := .Values.cnpg.cluster.name | default (printf "%s-db" (include "triton-finance.fullname" .)) -}}
-{{- $user := .Values.cnpg.cluster.appUser | default "triton_finance" -}}
-{{- $db := .Values.cnpg.cluster.appDatabase | default "triton_finance" -}}
+{{- $cluster := include "triton-finance.cnpgClusterName" . -}}
+{{- $user := include "triton-finance.cnpgAppUser" . -}}
+{{- $db := include "triton-finance.cnpgAppDatabase" . -}}
 {{- printf "postgresql://%s:$(DB_PASSWORD)@%s-rw.%s.svc.cluster.local:5432/%s?sslmode=prefer" $user $cluster .Release.Namespace $db -}}
 {{- else -}}
 {{- "" -}}

@@ -12,6 +12,7 @@ fi
 
 # If running the rails server then create or migrate existing database
 if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
+  sh bin/adopt-sure-database
   ./bin/rails db:prepare
 
   # Record which version migrated the database so the backup sidecar
@@ -19,6 +20,7 @@ if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
   # A stale stamp would make the sidecar reject --version, so on any failure
   # remove it rather than leave the previous boot's values behind.
   stamp="storage/.triton-finance-runtime"
+  rm -f storage/.sure-runtime 2>/dev/null || true # left by Sure, and stale from here on
   triton_finance_version=$(tr -d '[:space:]' 2>/dev/null < .triton-finance-version || true)
   triton_finance_schema=$(sed -n 's/.*define(version: \([0-9_]*\)).*/\1/p' db/schema.rb 2>/dev/null | tr -d _ || true)
   if [ -z "${triton_finance_version}" ] || [ -z "${triton_finance_schema}" ] || ! {

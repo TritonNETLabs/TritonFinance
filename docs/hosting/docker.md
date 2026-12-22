@@ -534,6 +534,22 @@ docker compose pull web worker # Pull the newest image for your tag
 docker compose up -d # Restart on the new version; database migrations run automatically
 ```
 
+### Moving from Sure
+
+Triton Finance opens the data of an existing [Sure](https://github.com/we-promise/sure) install and upgrades it when it starts. Stay in the folder you run Sure from, because its name decides which data volumes Compose uses.
+
+1. Take a backup while Sure still runs, as described in [Without the backup service](#without-the-backup-service-any-version-including-075-and-older).
+2. Keep your `.env`. It must hold the `SECRET_KEY_BASE` Sure runs with; if it doesn't, follow the next section first.
+3. Replace `compose.yml` with the [current example](#copy-our-sample-docker-compose-file), copy over any changes you made to yours, and run `docker compose up -d --remove-orphans`.
+
+On the first start, `web` renames Sure's default database (`sure_production`) and creates the new default database user, then migrates the data. Values you set in `.env` for `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` are kept, and so are other `SURE_` settings. If `db-version-check` reports an older PostgreSQL version, run the `upgrade-postgres` command it prints.
+
+`SURE_IMAGE_TAG` no longer has an effect; pin a version with `TRITON_FINANCE_IMAGE_TAG`. Sure's phone and desktop apps don't sign in to Triton Finance, so install the Triton Finance ones. Scripts that call the import API must send `TritonFinanceImport` instead of `SureImport`.
+
+To go back to Sure, restore the backup from step 1 into a new folder with its `restore.sh`.
+
+For Helm, run `helm upgrade` with the Triton Finance chart on the existing release; see the [chart README](../../charts/triton-finance/README.md#upgrading-a-release-of-the-sure-chart).
+
 ### Upgrading an install that is already running: keep your `SECRET_KEY_BASE`
 
 Older example compose files shipped a built-in `SECRET_KEY_BASE` default. Current ones don't, so after refreshing `compose.yml` from the example, `docker compose up` stops with "Set SECRET_KEY_BASE in your .env file". **Do not generate a new value for an existing install.** Put the value your install already runs with into `.env` first (if you never set one, it is the old built-in default shown below).

@@ -50,6 +50,12 @@ helm upgrade --install triton-finance charts/triton-finance \
 
 Expose the app via an Ingress (see values) or `kubectl port-forward svc/triton-finance 8080:80 -n triton-finance`.
 
+## Upgrading a release of the Sure chart
+
+Take a database backup, then run `helm upgrade` with this chart on the existing release, with the same release name, namespace and values. The chart finds the Sure deployment in the cluster and keeps its resource, database and user names, so the data stays in place.
+
+`helm template` and Argo CD can't look into the cluster. Set `upgradeFromSure: true` there; without it, the database cluster would be replaced by an empty one.
+
 ## Using external Postgres/Redis
 
 Disable the bundled CNPG/Redis resources and set URLs explicitly.

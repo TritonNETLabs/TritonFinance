@@ -117,11 +117,24 @@ These stored values carry the name:
 `db/schema.rb` has these values. A database created before the rebrand (an
 upgraded install of the previous product) holds the previous names, and
 `RenameSureImportRecords` (`20261216090000`) renames the first three in place; on
-newer databases it changes nothing. Historical migrations keep the values they
+newer databases it changes nothing. `RenameSureImportSessionSources`
+(`20261222090000`) does the same for the `triton_finance_import_session:` prefix
+in `entries.source`. Historical migrations keep the values they
 actually wrote (`SureImport`, the legacy `sureapp://` redirect) because they
 never run again on an existing database: change stored values only through a
 new migration. The installation id is not migrated. An upgraded install records
 a new one, which only changes its anonymous telemetry pseudonym.
+
+An upgraded install also holds the previous name outside its rows. Each of these is
+recognised in one place, so an upgrade needs no manual steps:
+
+- the compose defaults for the database user, password and name
+  (`bin/adopt-sure-database`, run by `bin/docker-entrypoint`)
+- `SURE_` environment variables (`config/initializers/legacy_env.rb`)
+- the version stamp, version file and backup manifests
+  (`bin/triton-finance-backup`)
+- Helm resource, database and user names (`triton-finance.upgradesSure` in
+  `charts/triton-finance/templates/_helpers.tpl`)
 
 One value deliberately keeps the previous name: `Eval::Dataset::SAMPLE_ID_SEED`
 (`"sure:eval"`). It seeds the eval sample ids, which order the samples into the
@@ -162,8 +175,8 @@ is at the top of the script). `design/logo/triton-finance-mark.svg` and
 | Flutter web | `mobile/web/favicon.png`, `mobile/web/icons/*` | As iOS; maskable at 56% |
 | In-app mobile | `mobile/assets/images/logomark.svg`, rendered by `TritonFinanceLogo` | Gradient mark |
 
-`docs/screenshots/dashboard-{light,dark}.webp` (README) still show the previous
-sidebar logo; retake them from a running app.
+The README screenshots (`docs/screenshots/`) and the onboarding guide's
+(`docs/onboarding/assets/`) show the logo too, so update them when it changes.
 
 ## Attribution
 

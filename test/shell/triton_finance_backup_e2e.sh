@@ -17,6 +17,7 @@ SB="${REPO}/bin/triton-finance-backup"
 RUN="sbe2e$$"
 WORK=$(mktemp -d)
 SEED="${RUN}-seed"
+SURE_IMAGE="ghcr.io/we-promise/sure:0.0.0-${RUN}" # built here, never pulled
 SCHEMA=20260101000000
 failures=0
 
@@ -27,6 +28,7 @@ cleanup() {
   docker ps -aq --filter "name=${RUN}" | xargs -r docker rm -f >/dev/null 2>&1
   docker network ls -q --filter "name=${RUN}" | xargs -r docker network rm >/dev/null 2>&1
   docker volume rm "$SEED" >/dev/null 2>&1
+  docker image rm "$SURE_IMAGE" >/dev/null 2>&1
   rm -rf "$WORK"
 }
 trap cleanup EXIT
@@ -363,6 +365,66 @@ check_has "a network it can't recreate is named" "cannot create the network ${pr
 check_has "and the run says Triton Finance is stopped and how to go on" "Triton Finance is stopped" "$out"
 docker rm -f "${RUN}-netbusy" >/dev/null 2>&1
 docker network rm "${project}_pg-upgrade" >/dev/null 2>&1
+
+section "7. Moving from Sure: its image, stamp and database settings, then PostgreSQL 18"
+docker build -q -t "$SURE_IMAGE" - >/dev/null <<EOF
+FROM postgres:18
+RUN mkdir -p /rails/db && echo ${SURE_IMAGE##*:} > /rails/.sure-version && echo "define(version: ${SCHEMA})" > /rails/db/schema.rb
+EOF
+dir="${WORK}/sure"
+project="${RUN}-sure"
+volume="${project}_postgres-data"
+mkdir -p "$dir" && cd "$dir" || exit 1
+cp "${REPO}/compose.example.yml" compose.yml
+printf 'COMPOSE_PROJECT_NAME=%s\nSECRET_KEY_BASE=test\nOPENAI_ACCESS_TOKEN=\n' "$project" > .env
+write_override "$dir"
+sed "s#image: postgres:18#image: ${SURE_IMAGE}#" compose.override.yml > sure.yml
+# The web container Sure's compose file left behind.
+POSTGRES_USER=sure_user POSTGRES_PASSWORD=sure_password POSTGRES_DB=sure_production \
+  docker compose -f compose.yml -f sure.yml create web >/dev/null 2>&1 || fail "create the sure project"
+vol "${project}_app-storage" \
+  "printf 'SURE_VERSION=${SURE_IMAGE##*:}\nSURE_SCHEMA_VERSION=${SCHEMA}\n' > /v/.sure-runtime; echo uploaded > /v/upload.txt"
+docker run -d --rm --name "${RUN}-sureseed" -v "${volume}:/var/lib/postgresql/data" \
+  -e POSTGRES_USER=sure_user -e POSTGRES_PASSWORD=sure_password -e POSTGRES_DB=sure_production postgres:16 >/dev/null
+wait_tcp "${RUN}-sureseed" && docker exec "${RUN}-sureseed" psql -X -q -U sure_user -d sure_production -c "
+    CREATE TABLE schema_migrations (version varchar PRIMARY KEY);
+    INSERT INTO schema_migrations VALUES ('${SCHEMA}');
+    CREATE TABLE e2e_canary (v text);
+    INSERT INTO e2e_canary VALUES ('from-16');"
+docker stop "${RUN}-sureseed" >/dev/null
+
+out=$(upgrade)
+check_has "upgrade succeeds" "Triton Finance now runs on PostgreSQL 18" "$out"
+check_upgraded sure
+bundle=$(find backups -mindepth 2 -maxdepth 2 -name '*-pre-upgrade' | head -n 1)
+check_has "the backup names the Sure image that can run it" "\"image\": \"${SURE_IMAGE}\"" "$(docker run --rm -v "${dir}/${bundle}:/b" alpine cat /b/manifest.json)"
+
+# A bundle written by Sure's own backup command.
+docker run --rm -v "${dir}/${bundle}:/b" alpine sh -c "cd /b && sed -i 's/triton_finance_version/sure_version/' manifest.json &&
+  find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS"
+db_sql "INSERT INTO e2e_canary VALUES ('later')" >/dev/null
+docker compose stop web worker >/dev/null 2>&1
+check_has "a Sure backup restores" "Restored a backup of Sure 0.0.0-" "$(sh "$SB" restore latest --yes 2>&1)"
+check_eq "its data is back" "from-16" "$(canary)"
+
+section "8. Going back to Sure: a backup taken before the move, into a new folder"
+dir="${WORK}/sureback"
+mkdir -p "$dir" && cd "$dir" || exit 1
+sed 's/triton_finance/sure/g' "${REPO}/compose.example.yml" > compose.yml
+printf 'COMPOSE_PROJECT_NAME=%s\nSECRET_KEY_BASE=test\nOPENAI_ACCESS_TOKEN=\n' "${RUN}-sureback" > .env
+write_override "$dir"
+sed -i "s#image: postgres:18#image: ${SURE_IMAGE}#" compose.override.yml
+docker compose up -d --wait db web >/dev/null 2>&1
+sure_sql() { docker compose exec -T db psql -X -q -t -A -h 127.0.0.1 -U sure_user -d sure_production -c "$1" 2>&1; }
+sure_sql "CREATE TABLE schema_migrations (version varchar PRIMARY KEY); INSERT INTO schema_migrations VALUES ('${SCHEMA}'); CREATE TABLE e2e_canary (v text); INSERT INTO e2e_canary VALUES ('sure')"
+check_has "the backup is taken from the running Sure" "Done:" "$(sh "$SB" create 2>&1)"
+bundle=$(find "${dir}/backups" -mindepth 2 -maxdepth 2 -name '*-manual' | head -n 1)
+docker run --rm -v "${dir}/backups:/b" alpine chmod -R a+rX /b
+target="${WORK}/sureagain${RUN}"
+out=$(sh "${bundle}/restore.sh" --target "$target" --port 39517 --with-worker --yes --no-start 2>&1)
+command=$(printf '%s\n' "$out" | sed -n 's/.*\(docker compose up -d db redis && .* --yes\) && .*/\1/p')
+cd "$target" && check "the printed restore command works" sh -c "$command"
+check_eq "Sure's data is back under its own names" "sure" "$(sure_sql "SELECT v FROM e2e_canary")"
 
 # -----------------------------------------------------------------------------
 

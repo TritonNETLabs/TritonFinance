@@ -1,0 +1,86 @@
+#!/bin/sh
+# Lets an install of Sure, the app Triton Finance is based on, start on this
+# image without manual steps. Run by bin/docker-entrypoint before db:prepare.
+#
+# Sure's compose file defaulted to another database user, password and name, and
+# PostgreSQL only reads those settings when it creates its data directory. With
+# the current compose file the login would fail, or db:prepare would create an
+# empty database next to the real one. So when the configured database does not
+# exist but Sure's does, create the configured role and rename the database.
+#
+# Only settings left at the current defaults are looked up under the old ones; a
+# value set in .env is used as it is. Does nothing on any other database.
+set -eu
+
+[ -z "${DATABASE_URL:-}" ] || exit 0
+[ -n "${DB_HOST:-}" ] && [ -n "${POSTGRES_USER:-}" ] && [ -n "${POSTGRES_PASSWORD:-}" ] || exit 0
+command -v psql >/dev/null 2>&1 || exit 0
+
+POSTGRES_DB=${POSTGRES_DB:-triton_finance_production}
+old_user=$POSTGRES_USER
+old_password=$POSTGRES_PASSWORD
+old_db=$POSTGRES_DB
+[ "$old_user" != triton_finance_user ] || old_user=sure_user
+[ "$old_password" != triton_finance_password ] || old_password=sure_password
+[ "$old_db" != triton_finance_production ] || old_db=sure_production
+export POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD old_db
+
+export PGHOST="$DB_HOST" PGPORT="${DB_PORT:-5432}" PGCONNECT_TIMEOUT=10
+
+log() { echo "[adopt-sure-database] $*"; }
+die() {
+  echo "[adopt-sure-database] ERROR: $*" >&2
+  echo "[adopt-sure-database] No data was changed. See \"Moving from Sure\" in docs/hosting/docker.md." >&2
+  exit 1
+}
+run_sql() { psql -X -q -t -A -v ON_ERROR_STOP=1 -d "${1:-postgres}"; }
+can_connect() { PGUSER=$1 PGPASSWORD=$2 psql -X -q -d "$3" -c "SELECT 1" >/dev/null 2>&1; }
+# The names reach SQL as psql variables, which quote them.
+database_exists() {
+  [ "$(printf '%s\n' '\getenv name '"$1" "SELECT count(*) FROM pg_database WHERE datname = :'name';" | run_sql)" = 1 ]
+}
+
+# The usual case, and every start after the first.
+! can_connect "$POSTGRES_USER" "$POSTGRES_PASSWORD" "$POSTGRES_DB" || exit 0
+
+new_role=false
+if can_connect "$POSTGRES_USER" "$POSTGRES_PASSWORD" postgres; then
+  export PGUSER="$POSTGRES_USER" PGPASSWORD="$POSTGRES_PASSWORD"
+elif can_connect "$old_user" "$old_password" postgres; then
+  export PGUSER="$old_user" PGPASSWORD="$old_password"
+  new_role=true
+else
+  # Not a Sure database, or not reachable: Rails reports what is wrong.
+  exit 0
+fi
+
+rename=false
+if ! database_exists POSTGRES_DB; then
+  database_exists old_db || exit 0
+  [ "$(echo "SELECT to_regclass('public.schema_migrations') IS NOT NULL;" | run_sql "$old_db")" = t ] || exit 0
+  rename=true
+fi
+
+# One transaction, so a failure leaves the role and the name as they were. The
+# role is a superuser like the one the PostgreSQL image creates.
+{
+  echo 'BEGIN;'
+  if [ "$new_role" = true ]; then
+    cat <<'SQL'
+\getenv role POSTGRES_USER
+\getenv password POSTGRES_PASSWORD
+CREATE ROLE :"role" LOGIN SUPERUSER PASSWORD :'password';
+SQL
+  fi
+  if [ "$rename" = true ]; then
+    cat <<'SQL'
+\getenv from old_db
+\getenv to POSTGRES_DB
+ALTER DATABASE :"from" RENAME TO :"to";
+SQL
+  fi
+  echo 'COMMIT;'
+} | run_sql || die "found the Sure database ${old_db} but could not take it over (see above). If another app is still connected to it, stop that app first."
+
+[ "$rename" != true ] || log "Renamed the database ${old_db} to ${POSTGRES_DB}."
+[ "$new_role" != true ] || log "Created the database user ${POSTGRES_USER}."

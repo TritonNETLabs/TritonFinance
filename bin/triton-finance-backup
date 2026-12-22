@@ -48,6 +48,16 @@ STORAGE_DIR=${TRITON_FINANCE_STORAGE_DIR:-/rails/storage}
 CONFIG_DIR=${TRITON_FINANCE_CONFIG_DIR:-/config}
 STAMP_FILE="${STORAGE_DIR}/.triton-finance-runtime"
 IMAGE_REPO=${TRITON_FINANCE_IMAGE_REPO:-ghcr.io/tritonnetlabs/tritonfinance}
+VERSION_FILE=/rails/.triton-finance-version
+
+# Moving from Sure, the app Triton Finance is based on: the last backup before
+# the switch, and upgrade-postgres, run in Sure's image, which stamps its version
+# under other names. The bundle then has to name the image that can run it.
+if [ ! -f "$VERSION_FILE" ] && [ -f /rails/.sure-version ]; then
+  VERSION_FILE=/rails/.sure-version
+  STAMP_FILE="${STORAGE_DIR}/.sure-runtime"
+  IMAGE_REPO=${TRITON_FINANCE_IMAGE_REPO:-ghcr.io/we-promise/sure}
+fi
 
 BACKUP_SCHEDULE=${BACKUP_SCHEDULE:-0 2 * * *}
 BACKUP_KEEP_DAYS=${BACKUP_KEEP_DAYS:-7}
@@ -166,7 +176,7 @@ storage_mounted() {
 }
 
 stamp_value() {
-  sed -n "s/^$1=//p" "$STAMP_FILE" 2>/dev/null | head -n 1
+  sed -n -e "s/^TRITON_FINANCE_$1=//p" -e "s/^SURE_$1=//p" "$STAMP_FILE" 2>/dev/null | head -n 1
 }
 
 # --- create ------------------------------------------------------------------
@@ -203,8 +213,8 @@ cmd_create() {
   # only if the database is still at that schema, otherwise the stamp is stale
   # (e.g. the image was swapped but web has not booted the new one yet).
   if [ -f "$STAMP_FILE" ]; then
-    stamp_version=$(stamp_value TRITON_FINANCE_VERSION)
-    stamp_schema=$(stamp_value TRITON_FINANCE_SCHEMA_VERSION)
+    stamp_version=$(stamp_value VERSION)
+    stamp_schema=$(stamp_value SCHEMA_VERSION)
     if [ -n "$version" ] && [ "$version" != "$stamp_version" ]; then
       die "--version ${version} disagrees with the running app (${stamp_version}); drop --version"
     fi
@@ -212,11 +222,11 @@ cmd_create() {
       die "database schema ${db_schema} does not match the app's stamped schema ${stamp_schema} (version ${stamp_version}). Start the web service so it re-stamps, then retry."
     fi
     version=$stamp_version
-    commit=${commit:-$(stamp_value TRITON_FINANCE_COMMIT)}
-  elif [ -z "$version" ] && [ -f /rails/.triton-finance-version ] && [ -f /rails/db/schema.rb ]; then
+    commit=${commit:-$(stamp_value COMMIT)}
+  elif [ -z "$version" ] && [ -f "$VERSION_FILE" ] && [ -f /rails/db/schema.rb ]; then
     # Running in a Triton Finance image that predates stamping: use the image's own
     # version, but only if the database is at that version's schema.
-    image_version=$(tr -d '[:space:]' < /rails/.triton-finance-version)
+    image_version=$(tr -d '[:space:]' < "$VERSION_FILE")
     image_schema=$(sed -n 's/.*define(version: \([0-9_]*\)).*/\1/p' /rails/db/schema.rb | tr -d _)
     if [ "$image_schema" != "$db_schema" ]; then
       die "database schema ${db_schema} does not match this image (Triton Finance ${image_version}, schema ${image_schema}). Run the backup with the image the app runs on, or pass --version."
@@ -260,7 +270,7 @@ cmd_create() {
 
   if storage_mounted; then
     log "Archiving file storage..."
-    (umask 077 && tar -C "$STORAGE_DIR" --numeric-owner --exclude=./.triton-finance-runtime -czf "${tmp_dir}/storage.tar.gz" .)
+    (umask 077 && tar -C "$STORAGE_DIR" --numeric-owner --exclude=./.triton-finance-runtime --exclude=./.sure-runtime -czf "${tmp_dir}/storage.tar.gz" .)
   else
     warn "${STORAGE_DIR} is not mounted; uploaded files are NOT included"
   fi
@@ -431,6 +441,8 @@ cmd_restore() {
   (cd "$dir" && sha256sum -c SHA256SUMS >/dev/null) || die "checksum verification failed for ${dir}"
 
   version=$(manifest_value "$dir" triton_finance_version)
+  # A bundle Sure's own backup made. The app migrates it when it starts.
+  [ -n "$version" ] || sure_version=$(manifest_value "$dir" sure_version)
   image=$(manifest_value "$dir" image)
   image_by_commit=$(manifest_value "$dir" image_by_commit)
 
@@ -569,6 +581,10 @@ cmd_restore() {
     log "Restored Triton Finance ${version}."
     return 0
   fi
+  if [ -n "${sure_version:-}" ]; then
+    log "Restored a backup of Sure ${sure_version}. Start Triton Finance to upgrade it: docker compose up -d"
+    return 0
+  fi
   log "Restored Triton Finance ${version}. Next, on the host:"
   log "  1. Run the app on ${image}${image_by_commit:+ (or ${image_by_commit} for non-release builds)}:"
   if [ -f "${CONFIG_DIR}/compose.restore.yml" ]; then
@@ -660,6 +676,7 @@ cmd_recover() {
   version=$(manifest_value "$bundle" triton_finance_version)
   image=$(manifest_value "$bundle" image)
   created=$(manifest_value "$bundle" created_at)
+  [ -n "$version" ] || version=$(manifest_value "$bundle" sure_version)
   [ -n "$version" ] && [ -n "$image" ] || die "cannot read version and image from ${bundle}/manifest.json"
   [ -f "${bundle}/config/.env" ] || die "the bundle has no config/.env; restore it by hand (see docs/hosting/docker.md)"
   compose_file=""
@@ -667,6 +684,10 @@ cmd_recover() {
     [ -f "${bundle}/config/${f}" ] && { compose_file=$f; break; }
   done
   [ -n "$compose_file" ] || die "the bundle has no compose file; restore it by hand (see docs/hosting/docker.md)"
+  # The network and database defaults of the bundle's own compose file, which is
+  # Sure's in a backup taken before moving from it.
+  names=triton_finance
+  ! grep -q '^  sure_net:' "${bundle}/config/${compose_file}" || names=sure
 
   log "Backup: Triton Finance ${version}, taken ${created:-at an unknown time} (${image})"
   log "Verifying checksums..."
@@ -779,14 +800,14 @@ services:
       - .:/config:ro
     environment:
       POSTGRES_HOST: db
-      POSTGRES_USER: \${POSTGRES_USER:-triton_finance_user}
-      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD:-triton_finance_password}
-      POSTGRES_DB: \${POSTGRES_DB:-triton_finance_production}
+      POSTGRES_USER: \${POSTGRES_USER:-${names}_user}
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD:-${names}_password}
+      POSTGRES_DB: \${POSTGRES_DB:-${names}_production}
     depends_on:
       db:
         condition: service_healthy
     networks:
-      - triton_finance_net
+      - ${names}_net
 EOF
   env_set "${target}/.env" COMPOSE_PROJECT_NAME "$project"
   env_set "${target}/.env" COMPOSE_FILE "$compose_files"
@@ -980,6 +1001,15 @@ host_run() {
   storage=$(inspect '{{range .Mounts}}{{if eq .Destination "/rails/storage"}}{{if eq .Type "volume"}}{{.Name}}{{else}}{{.Source}}{{end}}{{end}}{{end}}')
   container_env=$(inspect '{{range .Config.Env}}{{println .}}{{end}}')
   env_of() { printf '%s\n' "$container_env" | sed -n "s/^$1=//p" | tail -n 1; }
+  # upgrade-postgres restores into a new server, which has the credentials of
+  # the current compose file; the web container may still have older ones.
+  server_env=""
+  [ -z "${TRITON_FINANCE_HOST_DB_CONTAINER:-}" ] \
+    || server_env=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$TRITON_FINANCE_HOST_DB_CONTAINER")
+  db_env_of() {
+    server_value=$(printf '%s\n' "$server_env" | sed -n "s/^$1=//p" | tail -n 1)
+    printf '%s\n' "${server_value:-$(env_of "$1")}"
+  }
 
   backups=$(backups_dir_for "$workdir")
   mkdir -p "$backups"
@@ -998,9 +1028,9 @@ host_run() {
     echo "POSTGRES_HOST=${TRITON_FINANCE_HOST_DB:-$(env_of DB_HOST)}"
     [ -z "${TRITON_FINANCE_RECOVER:-}" ] || echo "TRITON_FINANCE_RECOVER=${TRITON_FINANCE_RECOVER}"
     echo "POSTGRES_PORT=${TRITON_FINANCE_HOST_PORT:-$(env_of DB_PORT)}"
-    echo "POSTGRES_USER=$(env_of POSTGRES_USER)"
-    echo "POSTGRES_PASSWORD=$(env_of POSTGRES_PASSWORD)"
-    echo "POSTGRES_DB=$(env_of POSTGRES_DB)"
+    echo "POSTGRES_USER=$(db_env_of POSTGRES_USER)"
+    echo "POSTGRES_PASSWORD=$(db_env_of POSTGRES_PASSWORD)"
+    echo "POSTGRES_DB=$(db_env_of POSTGRES_DB)"
     echo "BUILD_COMMIT_SHA=$(env_of BUILD_COMMIT_SHA)"
     for v in BACKUP_KEEP_DAYS INSTANCE_ID; do
       val=$(env_get "${workdir}/.env" "$v")
@@ -1379,7 +1409,7 @@ then fix what made the earlier run fail and run upgrade-postgres again, or, to s
   stamped=no
   if [ -n "$storage" ]; then
     stamped=$(docker run --rm --user 0 --entrypoint sh -v "${storage}:/s:ro" "$running_image" \
-      -c "[ -f /s/${STAMP_FILE##*/} ] && echo yes || echo no" 2>/dev/null)
+      -c "[ -f /s/.triton-finance-runtime ] || [ -f /s/.sure-runtime ] && echo yes || echo no" 2>/dev/null)
   fi
   case "$web_started" in 0001-01-01*) web_started="" ;; esac
   if [ "$stamped" != yes ] && [ -z "$web_started" ]; then
@@ -1586,7 +1616,7 @@ then fix what made the earlier run fail and run upgrade-postgres again, or, to s
 
   restore_status=0
   # The uploaded files are in place already; only the database moves.
-  TRITON_FINANCE_HOST_IMAGE=$tool_image TRITON_FINANCE_HOST_DB=$new_db_name TRITON_FINANCE_HOST_NETWORK=$new_db_net TRITON_FINANCE_RECOVER=1 \
+  TRITON_FINANCE_HOST_IMAGE=$tool_image TRITON_FINANCE_HOST_DB=$new_db_name TRITON_FINANCE_HOST_DB_CONTAINER=$new_db TRITON_FINANCE_HOST_NETWORK=$new_db_net TRITON_FINANCE_RECOVER=1 \
     host_run restore "$bundle_id" --yes --database-only || restore_status=$?
   if [ "$restore_status" -ne 0 ]; then
     warn "restoring into PostgreSQL ${target_major} failed"

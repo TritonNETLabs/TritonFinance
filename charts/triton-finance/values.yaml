@@ -6,6 +6,10 @@
 
 nameOverride: ""
 fullnameOverride: ""
+# A release installed with the Sure chart keeps its resource and database names, so
+# upgrading it keeps its data. Empty: detected in the cluster. Set it to true when
+# the chart is rendered without cluster access, for example by Argo CD.
+upgradeFromSure: ""
 
 image:
   repository: ghcr.io/tritonnetlabs/tritonfinance

@@ -39,7 +39,7 @@ jobs:
           persist-credentials: false
 
       - name: shellcheck
-        run: shellcheck -s sh --severity=warning bin/triton-finance-backup bin/db-version-check.sh test/shell/triton_finance_backup_e2e.sh test/shell/triton_finance_backup_preflight.sh
+        run: shellcheck -s sh --severity=warning bin/triton-finance-backup bin/db-version-check.sh test/shell/triton_finance_backup_e2e.sh test/shell/triton_finance_backup_preflight.sh bin/adopt-sure-database test/shell/adopt_sure_database.sh
 
       - name: Preflight regression tests (no Docker)
         run: sh test/shell/triton_finance_backup_preflight.sh
@@ -49,6 +49,9 @@ jobs:
           for f in compose.example.yml compose.example.ai.yml; do
             SECRET_KEY_BASE=x OPENAI_ACCESS_TOKEN=x docker compose -f "$f" config -q
           done
+
+      - name: Take over a Sure database
+        run: sh test/shell/adopt_sure_database.sh
 
       - name: End-to-end tests
         run: sh test/shell/triton_finance_backup_e2e.sh

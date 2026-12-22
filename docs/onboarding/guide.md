@@ -20,7 +20,7 @@ This guide also covers the differences between **asset** and **liability** accou
 Once Triton Finance is installed, open a browser and navigate to [localhost:3000](http://localhost:3000).<br />
 On a fresh install you will land directly on the **Create account** page (pictured below) - there is no separate sign-up step.
 
-<img width="1280" height="713" alt="Landing page on a fresh install." src="assets/guide-create-account.png" />
+<img width="1280" height="595" alt="Landing page on a fresh install." src="assets/guide-create-account.png" />
 <br />
 <br />
 

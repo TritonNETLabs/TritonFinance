@@ -2,7 +2,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: {{ default (printf "%s-db" (include "triton-finance.fullname" .)) .Values.cnpg.cluster.name }}
+  name: {{ include "triton-finance.cnpgClusterName" . }}
   labels:
     {{- include "triton-finance.labels" . | nindent 4 }}
 spec:
@@ -87,13 +87,13 @@ spec:
   {{- end }}
   bootstrap:
     initdb:
-      database: {{ .Values.cnpg.cluster.appDatabase | default "triton_finance" }}
-      owner: {{ .Values.cnpg.cluster.appUser | default "triton_finance" }}
+      database: {{ include "triton-finance.cnpgAppDatabase" . }}
+      owner: {{ include "triton-finance.cnpgAppUser" . }}
       secret:
         name: {{ .Values.cnpg.cluster.existingSecret | default (default (printf "%s-db-app" (include "triton-finance.fullname" .)) .Values.cnpg.cluster.secret.name) }}
       postInitSQL:
-        - {{ printf "GRANT CONNECT ON DATABASE postgres TO \"%s\";" (.Values.cnpg.cluster.appUser | default "triton_finance") | quote }}
-        - {{ printf "ALTER ROLE \"%s\" CREATEDB;" (.Values.cnpg.cluster.appUser | default "triton_finance") | quote }}
+        - {{ printf "GRANT CONNECT ON DATABASE postgres TO \"%s\";" (include "triton-finance.cnpgAppUser" .) | quote }}
+        - {{ printf "ALTER ROLE \"%s\" CREATEDB;" (include "triton-finance.cnpgAppUser" .) | quote }}
   {{- $secretName := .Values.cnpg.cluster.existingSecret | default (default (printf "%s-db-app" (include "triton-finance.fullname" .)) .Values.cnpg.cluster.secret.name) }}
   {{- if not .Values.cnpg.cluster.existingSecret }}
   enableSuperuserAccess: false
@@ -111,6 +111,6 @@ metadata:
     {{- include "triton-finance.labels" . | nindent 4 }}
 type: Opaque
 stringData:
-  {{ .Values.cnpg.cluster.secret.usernameKey | default "username" }}: {{ .Values.cnpg.cluster.appUser | default "triton_finance" }}
+  {{ .Values.cnpg.cluster.secret.usernameKey | default "username" }}: {{ include "triton-finance.cnpgAppUser" . }}
   {{ .Values.cnpg.cluster.secret.passwordKey | default "password" }}: {{ randAlphaNum 24 | quote }}
 {{- end }}
