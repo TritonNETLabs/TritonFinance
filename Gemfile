@@ -48,7 +48,7 @@ gem "rack-mini-profiler"
 gem "sentry-ruby"
 gem "sentry-rails"
 gem "sentry-sidekiq"
-gem "posthog-rails", "~> 3.28.10", require: false
+gem "posthog-rails", "~> 3.29.0", require: false
 gem "logtail-rails"
 if ENV["SKYLIGHT_ENABLED"] == "true"
   gem "skylight", group: :development, require: false
@@ -57,7 +57,7 @@ else
 end
 
 # Active Storage
-gem "aws-sdk-s3", "~> 1.248.0", require: false
+gem "aws-sdk-s3", "~> 1.249.0", require: false
 gem "google-cloud-storage", "~> 1.63", require: false
 gem "image_processing", ">= 2.2.1"
 # ImageProcessing 2 makes its backends optional; Active Storage uses Vips.
