@@ -11,13 +11,13 @@ jobs:
   security-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Install Helm
-        uses: azure/setup-helm@dda3372f752e03dde6b3237bc9431cdc2f7a02a2 # v5.0.0
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
           version: v3.21.4
 
@@ -30,7 +30,7 @@ jobs:
           helm dependency build charts/triton-finance
 
       - name: Pipelock Scan
-        uses: pipelab-org/pipelock@556048c1c18d84f7d61d28f686220178a4ff2c4d # v3.8.0
+        uses: pipelab-org/pipelock@c502ad059fba99532c4cf1c76fdec435f280872d # v3.9.0
         with:
           version: '3.8.0'
           scan-diff: 'true'
