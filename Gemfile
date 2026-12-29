@@ -48,7 +48,7 @@ gem "rack-mini-profiler"
 gem "sentry-ruby"
 gem "sentry-rails"
 gem "sentry-sidekiq"
-gem "posthog-rails", "~> 3.28.10", require: false
+gem "posthog-rails", "~> 3.30.3", require: false
 gem "logtail-rails"
 if ENV["SKYLIGHT_ENABLED"] == "true"
   gem "skylight", group: :development, require: false
@@ -57,7 +57,7 @@ else
 end
 
 # Active Storage
-gem "aws-sdk-s3", "~> 1.248.0", require: false
+gem "aws-sdk-s3", "~> 1.250.0", require: false
 gem "google-cloud-storage", "~> 1.63", require: false
 gem "image_processing", ">= 2.2.1"
 # ImageProcessing 2 makes its backends optional; Active Storage uses Vips.
@@ -96,8 +96,8 @@ gem "rqrcode", "~> 3.2"
 gem "webauthn", "~> 3.4"
 gem "websocket-driver", "~> 0.9"
 gem "activerecord-import"
-gem "rubyzip", "~> 3.7"
-gem "pdf-reader", "~> 2.16"
+gem "rubyzip", "~> 3.9"
+gem "pdf-reader", "~> 2.17"
 
 # OpenID Connect, OAuth & SAML authentication
 gem "omniauth", "~> 2.4"
@@ -116,7 +116,7 @@ gem "ruby-openai"
 gem "anthropic", "~> 1.0"
 # AI transports (app/models/ai/transport). RubyLLM's API changes between minor releases, so
 # Gemfile.lock holds the version the AI tests run against; a contract test checks the API Triton Finance uses.
-gem "ruby_llm", "~> 2.2", ">= 2.2.3"
+gem "ruby_llm", "~> 2.3"
 gem "opentelemetry-sdk", "~> 1.14"
 gem "opentelemetry-exporter-otlp", "~> 0.37"
 
